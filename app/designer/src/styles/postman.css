@@ -1,0 +1,348 @@
+/* ── "Try in Postman" pane ────────────────────────────────────────────────
+   A copy-paste-ready API request in the right panel. Postman's orange is the
+   accent; everything else stays on the design tokens so both themes work. */
+
+.postman-pane {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* hero */
+.pm-hero {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(255, 108, 55, 0.10), rgba(255, 108, 55, 0.03));
+    border: 1px solid rgba(255, 108, 55, 0.25);
+}
+
+.pm-hero-badge {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #ff6c37, #e2531f);
+    box-shadow: 0 2px 8px rgba(255, 108, 55, 0.35);
+}
+
+.pm-hero h4 {
+    margin: 0 0 2px;
+    font-size: 13px;
+}
+
+.pm-hero p {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+/* quick start */
+.pm-quick {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+}
+
+.pm-quick-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.pm-quick-steps b {
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    margin-right: 4px;
+    border-radius: 50%;
+    font-size: 9.5px;
+    color: #fff;
+    background: #ff6c37;
+}
+
+.pm-hint {
+    margin: 0;
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+/* publish warning */
+.pm-warn {
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--chip-draft-fg);
+    background: var(--chip-draft-bg);
+    border: 1px solid var(--chip-draft-bd);
+}
+
+/* cards */
+.pm-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    padding: 11px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pm-card-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Postman-style URL bar */
+.pm-urlbar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 7px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    min-width: 0;
+}
+
+.pm-method {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: #ff6c37;
+    padding: 3px 7px;
+    border-radius: 5px;
+}
+
+.pm-url {
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: rtl;
+    /* ellipsis on the LEFT: the endpoint tail is the interesting part */
+    text-align: left;
+}
+
+/* section labels inside a card */
+.pm-sec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pm-sec i {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+/* header rows */
+.pm-headers {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.pm-hrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    min-width: 0;
+    background: var(--panel);
+}
+
+.pm-hrow+.pm-hrow {
+    border-top: 1px solid var(--line);
+}
+
+.pm-hkey {
+    flex: none;
+    font-size: 11px;
+    color: var(--accent);
+}
+
+.pm-hval {
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* dark code block (stays dark in both themes — mono means data) */
+.pm-code {
+    margin: 0;
+    padding: 10px 11px;
+    border-radius: 8px;
+    background: var(--graphite-2);
+    color: #dbe3ee;
+    font-size: 10.5px;
+    line-height: 1.55;
+    max-height: 240px;
+    overflow: auto;
+    white-space: pre;
+}
+
+/* copy buttons */
+.pm-copy {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 7px;
+    font-size: 11px;
+    border-radius: 6px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: color 0.1s, border-color 0.1s, background 0.1s;
+}
+
+.pm-copy:hover:not(:disabled) {
+    color: var(--ink);
+    border-color: var(--line);
+    background: var(--paper);
+}
+
+.pm-copy.done {
+    color: var(--ok);
+}
+
+.pm-copy.primary {
+    justify-content: center;
+    padding: 8px 12px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #ff6c37, #e2531f);
+    border: 1px solid #e2531f;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(255, 108, 55, 0.28);
+}
+
+.pm-copy.primary:hover:not(:disabled) {
+    color: #fff;
+    filter: brightness(1.06);
+    border-color: #e2531f;
+    background: linear-gradient(135deg, #ff6c37, #e2531f);
+}
+
+.pm-copy.primary.done {
+    background: var(--ok);
+    border-color: var(--ok);
+    box-shadow: none;
+}
+
+/* response card */
+.pm-resp {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink);
+}
+
+.pm-quota {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px dashed var(--line);
+}
+
+.pm-quota b {
+    color: var(--ink);
+    font-size: 11px;
+}
+
+/* empty state (no key in this browser) */
+.pm-empty {
+    margin: auto 0;
+    text-align: center;
+    padding: 28px 18px;
+}
+
+.pm-empty-badge {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 10px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #ff6c37, #e2531f);
+}
+
+.pm-empty h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+}
+
+.pm-empty p {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+/* ── dark theme ── */
+[data-theme='dark'] .pm-quick,
+[data-theme='dark'] .pm-card {
+    background: #1b1e23;
+}
+
+[data-theme='dark'] .pm-urlbar,
+[data-theme='dark'] .pm-hrow,
+[data-theme='dark'] .pm-quota {
+    background: #14161a;
+}
+
+[data-theme='dark'] .pm-copy:hover:not(:disabled) {
+    background: #24272d;
+}
+
+[data-theme='dark'] .pm-hero {
+    background: linear-gradient(135deg, rgba(255, 108, 55, 0.14), rgba(255, 108, 55, 0.04));
+    border-color: rgba(255, 108, 55, 0.32);
+}

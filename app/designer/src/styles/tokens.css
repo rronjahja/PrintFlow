@@ -1,0 +1,222 @@
+/* ── PDF Form Designer — design tokens ─────────────────────────────────
+   The paper is the hero: a white A4 sheet on a graphite pasteboard with
+   pt rulers and crop marks, pre-press style. UI chrome stays quiet
+   (cool grays, IBM Plex), selection is process cyan, primary actions
+   plate blue. Bindings and coordinates are always monospace: mono
+   means "data" everywhere in this tool. */
+
+:root {
+  --graphite: #26292e;
+  /* pasteboard around the sheet */
+  --graphite-2: #1e2125;
+  --panel: #f4f5f7;
+  /* side panels */
+  --paper: #ffffff;
+  --ink: #181a1e;
+  --muted: #69707c;
+  --line: #d8dbe1;
+  --accent: #2456c4;
+  /* plate blue: primary actions */
+  --accent-ink: #ffffff;
+  --select: #0fa3c2;
+  /* process cyan: selection only */
+  --danger: #b3372b;
+  --ok: #2e7d43;
+  --warn: #a8650a;
+  --chip-DRAFT: #a8650a;
+  --chip-PUBLISHED: #2e7d43;
+  --chip-ARCHIVED: #69707c;
+  --chip-ACTIVE: #2e7d43;
+  /* Soft, high-legibility status badges (tinted bg + dark text) */
+  --chip-draft-bg: #fef3c7;
+  --chip-draft-fg: #92600b;
+  --chip-draft-bd: #f3d78a;
+  --chip-pub-bg: #dcfce7;
+  --chip-pub-fg: #15803d;
+  --chip-pub-bd: #a7e3bf;
+  --chip-arch-bg: #eef1f5;
+  --chip-arch-fg: #556174;
+  --chip-arch-bd: #d6dce4;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ── Dark theme ─────────────────────────────────────────────────────────
+   Toggled via <html data-theme="dark">. The A4 sheet stays white — the
+   paper is the product; everything around it goes graphite. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --graphite: #1a1c20;
+  --graphite-2: #131519;
+  --panel: #17191d;
+  --paper: #ffffff;
+  --ink: #e7e9ee;
+  --muted: #98a1ae;
+  --line: #32363e;
+  --accent: #5b8def;
+  --accent-ink: #ffffff;
+  --select: #26bcdb;
+  --danger: #e2685b;
+  --ok: #4cc07a;
+  --warn: #d99a3d;
+  --chip-draft-bg: #3a2f14; --chip-draft-fg: #ecc367; --chip-draft-bd: #57471f;
+  --chip-pub-bg:   #123020; --chip-pub-fg:   #62d492; --chip-pub-bd:   #1f4a31;
+  --chip-arch-bg:  #24272d; --chip-arch-fg:  #aab3c0; --chip-arch-bd:  #383d45;
+}
+
+html[data-theme='dark'] button {
+  background: #24272d;
+}
+
+html[data-theme='dark'] button:hover:not(:disabled) {
+  border-color: #4b515b;
+}
+
+html[data-theme='dark'] button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+html[data-theme='dark'] button.primary:hover:not(:disabled) {
+  background: #4a7de0;
+}
+
+/* Publish stays green in dark too (must beat the .primary rule above) */
+html[data-theme='dark'] button.primary.publish {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+html[data-theme='dark'] button.primary.publish:hover:not(:disabled) {
+  background: #3aa564;
+}
+
+html[data-theme='dark'] button.danger {
+  border-color: #5b3b37;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background: #1e2127;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.spacer {
+  flex: 1;
+}
+
+button {
+  font: inherit;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: #b9bec8;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+button.primary:hover:not(:disabled) {
+  background: #1d49a8;
+}
+
+button.primary.publish {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+button.primary.publish:hover:not(:disabled) {
+  background: #256b39;
+}
+
+/* Compact icon-only toolbar buttons (undo/redo) */
+.toolbar .icon-btn.tb {
+  width: 32px;
+  height: 30px;
+  border-radius: 7px;
+}
+
+button.danger {
+  color: var(--danger);
+  border-color: #e3c4bf;
+}
+
+button.icon {
+  padding: 2px 8px;
+}
+
+button.linkish {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 0 4px;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+input.mono,
+textarea.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}

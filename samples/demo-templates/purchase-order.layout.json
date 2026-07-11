@@ -1,0 +1,1067 @@
+{
+  "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+      "top": 30,
+      "right": 30,
+      "bottom": 30,
+      "left": 30
+    },
+    "background": "#f6f8fc",
+    "sheetX": 250,
+    "canvasWidth": 750,
+    "canvasHeight": 900
+  },
+  "theme": {
+    "colors": {
+      "primary": "#1f3a8a",
+      "primaryDark": "#152a63",
+      "accent": "#0ea5a3",
+      "ink": "#0f172a",
+      "muted": "#64748b",
+      "line": "#e2e8f0",
+      "soft": "#f1f5f9",
+      "chip": "#eef2ff",
+      "gold": "#b45309",
+      "paper": "#ffffff",
+      "danger": "#b3372b"
+    }
+  },
+  "metadata": {
+    "title": "Purchase Order",
+    "author": "Invasoft PrintFlow",
+    "subject": "Purchase Order",
+    "keywords": "purchase order, procurement, PrintFlow"
+  },
+  "dataSources": [
+    {
+      "id": "default",
+      "label": "Order",
+      "kind": "paste"
+    }
+  ],
+  "windows": [
+    {
+      "id": "Z",
+      "name": "Decor",
+      "type": "FREE_SECTION",
+      "x": 0,
+      "y": 0,
+      "width": 595,
+      "height": 842,
+      "repeatOnEveryPage": true,
+      "elements": [
+        {
+          "id": "bg",
+          "type": "BACKGROUND",
+          "fill": "#f6f8fc",
+          "fullPage": true,
+          "opacity": 1
+        },
+        {
+          "id": "topband",
+          "type": "RECTANGLE",
+          "x": 0,
+          "y": 0,
+          "width": 595,
+          "height": 10,
+          "fill": "@primary"
+        },
+        {
+          "id": "frame",
+          "type": "PAGE_BORDER",
+          "inset": 18,
+          "borderColor": "@primary",
+          "borderWidth": 1,
+          "cornerRadius": 10
+        },
+        {
+          "id": "wm",
+          "type": "WATERMARK",
+          "binding": "status",
+          "fullPage": true,
+          "angle": -32,
+          "opacity": 0.06,
+          "color": "@primary",
+          "fontSize": 90,
+          "bold": true
+        }
+      ]
+    },
+    {
+      "id": "A",
+      "name": "Header",
+      "type": "HEADER",
+      "x": 30,
+      "y": 32,
+      "width": 535,
+      "height": 104,
+      "elements": [
+        {
+          "id": "logo",
+          "type": "IMAGE",
+          "x": 0,
+          "y": 8,
+          "width": 150,
+          "height": 52,
+          "url": "buyer.logoUrl",
+          "fit": "contain"
+        },
+        {
+          "id": "buyerName",
+          "type": "TEXT",
+          "binding": "buyer.name",
+          "x": 0,
+          "y": 64,
+          "width": 250,
+          "fontSize": 12,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "buyerTag",
+          "type": "TEXT",
+          "binding": "buyer.tagline",
+          "x": 0,
+          "y": 85,
+          "width": 260,
+          "fontSize": 8,
+          "color": "@muted"
+        },
+        {
+          "id": "title",
+          "type": "TEXT",
+          "text": "PURCHASE ORDER",
+          "x": 300,
+          "y": 5,
+          "width": 231,
+          "fontSize": 22,
+          "bold": true,
+          "color": "@primary",
+          "alignment": "right",
+          "height": 31
+        },
+        {
+          "id": "emblemDisc",
+          "type": "ELLIPSE",
+          "x": 265,
+          "y": 0,
+          "width": 30,
+          "height": 30,
+          "fill": "@accent",
+          "opacity": 0.15
+        },
+        {
+          "id": "emblemStar",
+          "type": "POLYGON",
+          "x": 270,
+          "y": 5,
+          "width": 20,
+          "height": 20,
+          "sides": 5,
+          "fill": "@accent"
+        },
+        {
+          "id": "poLbl",
+          "type": "TEXT",
+          "text": "PO No.",
+          "x": 445,
+          "y": 40,
+          "width": 85,
+          "fontSize": 9,
+          "color": "@muted",
+          "alignment": "right",
+          "height": 13
+        },
+        {
+          "id": "poNo",
+          "type": "TEXT",
+          "binding": "po.number",
+          "x": 180,
+          "y": 50,
+          "width": 355,
+          "fontSize": 13,
+          "bold": true,
+          "color": "@ink",
+          "alignment": "right"
+        },
+        {
+          "id": "barcode",
+          "type": "BARCODE",
+          "binding": "po.number",
+          "x": 360,
+          "y": 74,
+          "width": 175,
+          "height": 24,
+          "symbology": "code128",
+          "showText": false
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Parties",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 146,
+      "width": 535,
+      "height": 118,
+      "elements": [
+        {
+          "id": "partyDiv",
+          "type": "DIVIDER",
+          "text": "ORDER PARTIES",
+          "x": 0,
+          "y": 5,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f6f8fc",
+          "thickness": 1,
+          "lineStyle": "solid"
+        },
+        {
+          "id": "supPanel",
+          "type": "RECTANGLE",
+          "x": 0,
+          "y": 22,
+          "width": 167,
+          "height": 92,
+          "fill": "@paper",
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "supHead",
+          "type": "TEXT",
+          "text": "SUPPLIER",
+          "x": 12,
+          "y": 32,
+          "width": 143,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@accent"
+        },
+        {
+          "id": "supName",
+          "type": "TEXT",
+          "binding": "supplier.name",
+          "x": 12,
+          "y": 46,
+          "width": 143,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "supL1",
+          "type": "TEXT",
+          "binding": "supplier.street",
+          "x": 12,
+          "y": 62,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "supL2",
+          "type": "TEXT",
+          "binding": "supplier.city",
+          "x": 12,
+          "y": 76,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "supL3",
+          "type": "TEXT",
+          "binding": "supplier.country",
+          "x": 12,
+          "y": 90,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "billPanel",
+          "type": "RECTANGLE",
+          "x": 184,
+          "y": 22,
+          "width": 167,
+          "height": 92,
+          "fill": "@paper",
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "billHead",
+          "type": "TEXT",
+          "text": "BILL TO",
+          "x": 196,
+          "y": 32,
+          "width": 143,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@accent"
+        },
+        {
+          "id": "billName",
+          "type": "TEXT",
+          "binding": "buyer.name",
+          "x": 196,
+          "y": 46,
+          "width": 143,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "billL1",
+          "type": "TEXT",
+          "binding": "buyer.street",
+          "x": 196,
+          "y": 62,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "billL2",
+          "type": "TEXT",
+          "binding": "buyer.city",
+          "x": 196,
+          "y": 76,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "billL3",
+          "type": "TEXT",
+          "binding": "buyer.country",
+          "x": 196,
+          "y": 90,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "shipPanel",
+          "type": "RECTANGLE",
+          "x": 368,
+          "y": 22,
+          "width": 167,
+          "height": 92,
+          "fill": "@paper",
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "shipHead",
+          "type": "TEXT",
+          "text": "SHIP TO",
+          "x": 380,
+          "y": 32,
+          "width": 143,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@accent"
+        },
+        {
+          "id": "shipName",
+          "type": "TEXT",
+          "binding": "shipTo.name",
+          "x": 380,
+          "y": 46,
+          "width": 143,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "shipL1",
+          "type": "TEXT",
+          "binding": "shipTo.street",
+          "x": 380,
+          "y": 62,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "shipL2",
+          "type": "TEXT",
+          "binding": "shipTo.city",
+          "x": 380,
+          "y": 76,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "shipL3",
+          "type": "TEXT",
+          "binding": "shipTo.country",
+          "x": 380,
+          "y": 90,
+          "width": 143,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "flowArrow",
+          "type": "ARROW",
+          "x": 175,
+          "y": 65,
+          "width": 8,
+          "height": 10,
+          "direction": "right",
+          "thickness": 2,
+          "color": "@muted"
+        },
+        {
+          "id": "flowArrow2",
+          "type": "ARROW",
+          "x": 355,
+          "y": 65,
+          "width": 8,
+          "height": 10,
+          "direction": "right",
+          "thickness": 2,
+          "color": "@muted"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Meta",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 272,
+      "width": 535,
+      "height": 58,
+      "elements": [
+        {
+          "id": "payChip",
+          "type": "RECTANGLE",
+          "x": 5,
+          "y": 10,
+          "width": 124,
+          "height": 30,
+          "fill": "@chip",
+          "borderColor": "#dbe3ff",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "payLbl",
+          "type": "TEXT",
+          "text": "PAYMENT TERMS",
+          "x": 10,
+          "y": 0,
+          "width": 110,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "payVal",
+          "type": "TEXT",
+          "binding": "po.paymentTerms",
+          "x": 10,
+          "y": 20,
+          "width": 110,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "incChip",
+          "type": "RECTANGLE",
+          "x": 135,
+          "y": 10,
+          "width": 124,
+          "height": 30,
+          "fill": "@chip",
+          "borderColor": "#dbe3ff",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "incLbl",
+          "type": "TEXT",
+          "text": "INCOTERMS",
+          "x": 145,
+          "y": 0,
+          "width": 110,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "incVal",
+          "type": "TEXT",
+          "binding": "po.incoterms",
+          "x": 150,
+          "y": 20,
+          "width": 110,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "curChip",
+          "type": "RECTANGLE",
+          "x": 275,
+          "y": 10,
+          "width": 124,
+          "height": 30,
+          "fill": "@chip",
+          "borderColor": "#dbe3ff",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "curLbl",
+          "type": "TEXT",
+          "text": "CURRENCY",
+          "x": 285,
+          "y": 0,
+          "width": 110,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "curVal",
+          "type": "TEXT",
+          "binding": "po.currency",
+          "x": 285,
+          "y": 20,
+          "width": 110,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "datChip",
+          "type": "RECTANGLE",
+          "x": 410,
+          "y": 10,
+          "width": 124,
+          "height": 30,
+          "fill": "@chip",
+          "borderColor": "#dbe3ff",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "datLbl",
+          "type": "TEXT",
+          "text": "PRINTED",
+          "x": 420,
+          "y": 0,
+          "width": 110,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "datVal",
+          "type": "CURRENT_DATE",
+          "x": 420,
+          "y": 20,
+          "width": 110,
+          "fontSize": 10,
+          "color": "@ink",
+          "format": "date_long"
+        },
+        {
+          "id": "liDiv",
+          "type": "DIVIDER",
+          "text": "LINE ITEMS",
+          "x": 0,
+          "y": 50,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f6f8fc",
+          "thickness": 1
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Line items",
+      "type": "TABLE",
+      "x": 30,
+      "y": 338,
+      "width": 535,
+      "height": 188,
+      "binding": "items",
+      "grow": true,
+      "rowHeight": 20,
+      "repeatHeader": true,
+      "background": "@paper",
+      "borderColor": "@line",
+      "borderWidth": 1,
+      "cornerRadius": 8,
+      "columns": [
+        {
+          "label": "#",
+          "binding": "pos",
+          "width": 24,
+          "align": "center"
+        },
+        {
+          "label": "SKU",
+          "binding": "sku",
+          "width": 62
+        },
+        {
+          "label": "Description",
+          "binding": "description",
+          "width": 150
+        },
+        {
+          "label": "Qty",
+          "binding": "qty",
+          "width": 34,
+          "align": "right",
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "label": "Unit",
+          "binding": "unit",
+          "width": 34,
+          "align": "center"
+        },
+        {
+          "label": "Unit Price",
+          "binding": "unitPrice",
+          "width": 66,
+          "align": "right",
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        },
+        {
+          "label": "Tax",
+          "binding": "taxRate",
+          "width": 34,
+          "align": "right",
+          "format": "percent",
+          "decimals": 0
+        },
+        {
+          "label": "Amount",
+          "binding": "amount",
+          "width": 66,
+          "align": "right",
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Notes",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 536,
+      "width": 300,
+      "height": 160,
+      "elements": [
+        {
+          "id": "callout",
+          "type": "CALLOUT",
+          "text": "Please quote this PO number on all invoices, packing slips and delivery notes. Goods delivered after the agreed date may be refused.",
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 36,
+          "fill": "#eef7f7",
+          "accentColor": "@accent",
+          "accentWidth": 4,
+          "padding": 10,
+          "fontSize": 8,
+          "color": "@ink"
+        },
+        {
+          "id": "notesHead",
+          "type": "TEXT",
+          "text": "NOTES",
+          "x": 5,
+          "y": 40,
+          "width": 120,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@muted"
+        },
+        {
+          "id": "notesBody",
+          "type": "TEXT",
+          "binding": "notes",
+          "x": 5,
+          "y": 50,
+          "width": 224,
+          "fontSize": 8,
+          "color": "@ink"
+        },
+        {
+          "id": "qr",
+          "type": "QR_CODE",
+          "binding": "po.trackingUrl",
+          "x": 15,
+          "y": 75,
+          "width": 85,
+          "height": 89,
+          "qrVariant": "qr",
+          "ecLevel": "M",
+          "margin": 1
+        },
+        {
+          "id": "qrCap",
+          "type": "TEXT",
+          "text": "Track order",
+          "x": 15,
+          "y": 65,
+          "width": 60,
+          "fontSize": 6,
+          "color": "@muted"
+        },
+        {
+          "id": "sig",
+          "type": "SIGNATURE",
+          "binding": "buyer.approver",
+          "x": 150,
+          "y": 115,
+          "width": 140,
+          "label": "Authorized by",
+          "showDate": true,
+          "dateLabel": "Date",
+          "color": "@ink",
+          "labelColor": "@muted"
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Totals",
+      "type": "TOTALS",
+      "x": 345,
+      "y": 536,
+      "width": 220,
+      "height": 160,
+      "background": "@paper",
+      "borderColor": "@line",
+      "borderWidth": 1,
+      "cornerRadius": 8,
+      "elements": [
+        {
+          "id": "subL",
+          "type": "TEXT",
+          "text": "Subtotal",
+          "x": 12,
+          "y": 12,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted",
+          "bold": false
+        },
+        {
+          "id": "subV",
+          "type": "TEXT",
+          "binding": "totals.subtotal",
+          "x": 110,
+          "y": 12,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": false,
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        },
+        {
+          "id": "disL",
+          "type": "TEXT",
+          "text": "Discount",
+          "x": 12,
+          "y": 30,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted",
+          "bold": false
+        },
+        {
+          "id": "disV",
+          "type": "TEXT",
+          "binding": "totals.discount",
+          "x": 110,
+          "y": 30,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": false,
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        },
+        {
+          "id": "taxL",
+          "type": "TEXT",
+          "text": "Tax (19%)",
+          "x": 12,
+          "y": 48,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted",
+          "bold": false
+        },
+        {
+          "id": "taxV",
+          "type": "TEXT",
+          "binding": "totals.tax",
+          "x": 110,
+          "y": 48,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": false,
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        },
+        {
+          "id": "shpL",
+          "type": "TEXT",
+          "text": "Shipping",
+          "x": 12,
+          "y": 66,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted",
+          "bold": false
+        },
+        {
+          "id": "shpV",
+          "type": "TEXT",
+          "binding": "totals.shipping",
+          "x": 110,
+          "y": 66,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": false,
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2
+        },
+        {
+          "id": "tLine",
+          "type": "LINE",
+          "x": 12,
+          "y": 86,
+          "width": 196,
+          "orientation": "horizontal",
+          "lineStyle": "solid",
+          "thickness": 1,
+          "color": "@line"
+        },
+        {
+          "id": "grandBg",
+          "type": "RECTANGLE",
+          "x": 5,
+          "y": 105,
+          "width": 208,
+          "height": 34,
+          "fill": "@primary",
+          "cornerRadius": 6
+        },
+        {
+          "id": "grandL",
+          "type": "TEXT",
+          "text": "TOTAL",
+          "x": 20,
+          "y": 115,
+          "width": 90,
+          "fontSize": 12,
+          "bold": true,
+          "color": "#ffffff"
+        },
+        {
+          "id": "grandV",
+          "type": "TEXT",
+          "binding": "totals.grand",
+          "x": 90,
+          "y": 115,
+          "width": 120,
+          "fontSize": 13,
+          "bold": true,
+          "alignment": "right",
+          "color": "#ffffff",
+          "format": "currency",
+          "currency": "EUR",
+          "currencySymbol": "€",
+          "symbolPos": "after",
+          "decimals": 2,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "Approvals divider",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 710,
+      "width": 535,
+      "height": 16,
+      "elements": [
+        {
+          "id": "apprDiv",
+          "type": "DIVIDER",
+          "text": "APPROVALS & SIGN-OFF",
+          "x": 0,
+          "y": 10,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f6f8fc",
+          "thickness": 1
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "Approvals",
+      "type": "SUBFORM",
+      "x": 30,
+      "y": 730,
+      "width": 535,
+      "height": 50,
+      "binding": "approvals",
+      "itemHeight": 18,
+      "itemSeparator": true,
+      "template": [
+        {
+          "id": "aRole",
+          "type": "TEXT",
+          "binding": "role",
+          "x": 0,
+          "y": 2,
+          "width": 130,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "aName",
+          "type": "TEXT",
+          "binding": "name",
+          "x": 134,
+          "y": 2,
+          "width": 180,
+          "fontSize": 9,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "aDate",
+          "type": "TEXT",
+          "binding": "date",
+          "x": 320,
+          "y": 2,
+          "width": 100,
+          "fontSize": 9,
+          "color": "@ink",
+          "format": "date_medium"
+        },
+        {
+          "id": "aStatus",
+          "type": "TEXT",
+          "binding": "status",
+          "x": 430,
+          "y": 2,
+          "width": 105,
+          "fontSize": 9,
+          "bold": true,
+          "color": "@accent",
+          "alignment": "right",
+          "format": "uppercase"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Footer",
+      "type": "FOOTER",
+      "x": 30,
+      "y": 786,
+      "width": 535,
+      "height": 34,
+      "elements": [
+        {
+          "id": "fLine",
+          "type": "LINE",
+          "x": 0,
+          "y": 0,
+          "width": 535,
+          "orientation": "horizontal",
+          "thickness": 1,
+          "color": "@line"
+        },
+        {
+          "id": "fLeft",
+          "type": "TEXT",
+          "binding": "buyer.name",
+          "x": 0,
+          "y": 8,
+          "width": 280,
+          "fontSize": 7,
+          "color": "@muted"
+        },
+        {
+          "id": "fMid",
+          "type": "TEXT",
+          "binding": "buyer.legal",
+          "x": 0,
+          "y": 18,
+          "width": 360,
+          "fontSize": 7,
+          "color": "@muted"
+        },
+        {
+          "id": "fPage",
+          "type": "PAGE_NUMBER",
+          "x": 375,
+          "y": 20,
+          "width": 155,
+          "fontSize": 8,
+          "color": "@muted",
+          "alignment": "right"
+        }
+      ]
+    }
+  ]
+}

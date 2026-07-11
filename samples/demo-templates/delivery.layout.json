@@ -1,0 +1,1066 @@
+{
+  "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+      "top": 30,
+      "right": 30,
+      "bottom": 30,
+      "left": 30
+    },
+    "background": "#f4f8f7",
+    "sheetX": 250,
+    "canvasWidth": 750,
+    "canvasHeight": 900
+  },
+  "theme": {
+    "colors": {
+      "primary": "#0d5c63",
+      "primaryDark": "#0a464c",
+      "accent": "#f2a541",
+      "coral": "#e2583e",
+      "ink": "#13201f",
+      "muted": "#6b7b7a",
+      "line": "#dbe5e4",
+      "soft": "#eef5f4",
+      "chip": "#e7f2f1",
+      "paper": "#ffffff",
+      "ok": "#2f9e6f",
+      "warn": "#d9822b",
+      "white": "#ffffff"
+    }
+  },
+  "metadata": {
+    "title": "Delivery Note",
+    "author": "Invasoft PrintFlow",
+    "subject": "Delivery Note",
+    "keywords": "delivery note, dispatch, logistics, PrintFlow"
+  },
+  "windows": [
+    {
+      "id": "Z",
+      "name": "Decor",
+      "type": "FREE_SECTION",
+      "x": 0,
+      "y": 0,
+      "width": 595,
+      "height": 842,
+      "repeatOnEveryPage": true,
+      "elements": [
+        {
+          "id": "bg",
+          "type": "BACKGROUND",
+          "fill": "#f4f8f7",
+          "fullPage": true,
+          "opacity": 1
+        },
+        {
+          "id": "rail",
+          "type": "RECTANGLE",
+          "x": 0,
+          "y": 0,
+          "width": 12,
+          "height": 842,
+          "fill": "@primary"
+        },
+        {
+          "id": "railAccent",
+          "type": "RECTANGLE",
+          "x": 12,
+          "y": 0,
+          "width": 3,
+          "height": 842,
+          "fill": "@accent"
+        },
+        {
+          "id": "frame",
+          "type": "PAGE_BORDER",
+          "inset": 24,
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "wm",
+          "type": "WATERMARK",
+          "binding": "status",
+          "fullPage": true,
+          "angle": -28,
+          "opacity": 0.05,
+          "color": "@primary",
+          "fontSize": 86,
+          "bold": true
+        }
+      ]
+    },
+    {
+      "id": "A",
+      "name": "Header",
+      "type": "HEADER",
+      "x": 30,
+      "y": 30,
+      "width": 535,
+      "height": 92,
+      "background": "@primary",
+      "cornerRadius": 10,
+      "elements": [
+        {
+          "id": "logo",
+          "type": "IMAGE",
+          "x": 18,
+          "y": 16,
+          "width": 120,
+          "height": 40,
+          "url": "sender.logoUrl",
+          "fit": "contain"
+        },
+        {
+          "id": "senderName",
+          "type": "TEXT",
+          "binding": "sender.name",
+          "x": 18,
+          "y": 60,
+          "width": 250,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@white"
+        },
+        {
+          "id": "emDisc",
+          "type": "ELLIPSE",
+          "x": 250,
+          "y": 20,
+          "width": 34,
+          "height": 34,
+          "fill": "@accent"
+        },
+        {
+          "id": "emStar",
+          "type": "POLYGON",
+          "x": 256,
+          "y": 26,
+          "width": 22,
+          "height": 22,
+          "sides": 5,
+          "fill": "@white"
+        },
+        {
+          "id": "emTri",
+          "type": "TRIANGLE",
+          "x": 263,
+          "y": 46,
+          "width": 8,
+          "height": 6,
+          "direction": "down",
+          "fill": "@primaryDark"
+        },
+        {
+          "id": "title",
+          "type": "TEXT",
+          "text": "DELIVERY NOTE",
+          "x": 180,
+          "y": 16,
+          "width": 337,
+          "fontSize": 21,
+          "bold": true,
+          "color": "@white",
+          "alignment": "right"
+        },
+        {
+          "id": "dnLbl",
+          "type": "TEXT",
+          "text": "Delivery Note No.",
+          "x": 300,
+          "y": 46,
+          "width": 217,
+          "fontSize": 8,
+          "color": "#bfe0dd",
+          "alignment": "right",
+          "height": 11
+        },
+        {
+          "id": "dnNo",
+          "type": "TEXT",
+          "binding": "note.number",
+          "x": 300,
+          "y": 56,
+          "width": 217,
+          "fontSize": 13,
+          "bold": true,
+          "color": "@white",
+          "alignment": "right"
+        },
+        {
+          "id": "poRef",
+          "type": "TEXT",
+          "binding": "note.poRef",
+          "x": 300,
+          "y": 74,
+          "width": 217,
+          "fontSize": 8,
+          "color": "#bfe0dd",
+          "alignment": "right"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Route",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 134,
+      "width": 535,
+      "height": 106,
+      "elements": [
+        {
+          "id": "routeDiv",
+          "type": "DIVIDER",
+          "text": "SHIPMENT ROUTE",
+          "x": 0,
+          "y": 5,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f4f8f7",
+          "thickness": 1
+        },
+        {
+          "id": "fromPanel",
+          "type": "RECTANGLE",
+          "x": 5,
+          "y": 20,
+          "width": 232,
+          "height": 84,
+          "fill": "@paper",
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "fromDot",
+          "type": "ELLIPSE",
+          "x": 12,
+          "y": 30,
+          "width": 10,
+          "height": 10,
+          "fill": "@muted"
+        },
+        {
+          "id": "fromHead",
+          "type": "TEXT",
+          "text": "SHIP FROM",
+          "x": 28,
+          "y": 30,
+          "width": 190,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@muted"
+        },
+        {
+          "id": "fromName",
+          "type": "TEXT",
+          "binding": "sender.name",
+          "x": 12,
+          "y": 48,
+          "width": 208,
+          "fontSize": 11,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "fromL1",
+          "type": "TEXT",
+          "binding": "sender.street",
+          "x": 12,
+          "y": 64,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "fromL2",
+          "type": "TEXT",
+          "binding": "sender.city",
+          "x": 12,
+          "y": 78,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "fromL3",
+          "type": "TEXT",
+          "binding": "sender.country",
+          "x": 12,
+          "y": 90,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "toPanel",
+          "type": "RECTANGLE",
+          "x": 303,
+          "y": 18,
+          "width": 227,
+          "height": 84,
+          "fill": "@paper",
+          "borderColor": "@line",
+          "borderWidth": 1,
+          "cornerRadius": 8
+        },
+        {
+          "id": "toDot",
+          "type": "ELLIPSE",
+          "x": 315,
+          "y": 30,
+          "width": 10,
+          "height": 10,
+          "fill": "@primary"
+        },
+        {
+          "id": "toHead",
+          "type": "TEXT",
+          "text": "DELIVER TO",
+          "x": 331,
+          "y": 30,
+          "width": 190,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "toName",
+          "type": "TEXT",
+          "binding": "consignee.name",
+          "x": 315,
+          "y": 48,
+          "width": 208,
+          "fontSize": 11,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "toL1",
+          "type": "TEXT",
+          "binding": "consignee.street",
+          "x": 315,
+          "y": 64,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "toL2",
+          "type": "TEXT",
+          "binding": "consignee.city",
+          "x": 315,
+          "y": 78,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "toL3",
+          "type": "TEXT",
+          "binding": "consignee.country",
+          "x": 315,
+          "y": 90,
+          "width": 208,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "routeArrow",
+          "type": "ARROW",
+          "x": 260,
+          "y": 60,
+          "width": 39,
+          "height": 12,
+          "direction": "right",
+          "thickness": 2.5,
+          "color": "@accent"
+        },
+        {
+          "id": "truckDot",
+          "type": "ELLIPSE",
+          "x": 245,
+          "y": 60,
+          "width": 10,
+          "height": 10,
+          "fill": "@accent"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Meta",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 248,
+      "width": 535,
+      "height": 60,
+      "elements": [
+        {
+          "id": "carC",
+          "type": "RECTANGLE",
+          "x": 5,
+          "y": 5,
+          "width": 124,
+          "height": 32,
+          "fill": "@chip",
+          "borderColor": "#cfe4e2",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "carL",
+          "type": "TEXT",
+          "text": "CARRIER",
+          "x": 10,
+          "y": 10,
+          "width": 108,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "carV",
+          "type": "TEXT",
+          "binding": "shipment.carrier",
+          "x": 10,
+          "y": 20,
+          "width": 108,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "trkC",
+          "type": "RECTANGLE",
+          "x": 135,
+          "y": 5,
+          "width": 124,
+          "height": 31,
+          "fill": "@chip",
+          "borderColor": "#cfe4e2",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "trkL",
+          "type": "TEXT",
+          "text": "TRACKING NO.",
+          "x": 140,
+          "y": 10,
+          "width": 108,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "trkV",
+          "type": "TEXT",
+          "binding": "shipment.tracking",
+          "x": 140,
+          "y": 20,
+          "width": 108,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "mthC",
+          "type": "RECTANGLE",
+          "x": 275,
+          "y": 5,
+          "width": 125,
+          "height": 32,
+          "fill": "@chip",
+          "borderColor": "#cfe4e2",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "mthL",
+          "type": "TEXT",
+          "text": "SHIP METHOD",
+          "x": 280,
+          "y": 10,
+          "width": 108,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "mthV",
+          "type": "TEXT",
+          "binding": "shipment.method",
+          "x": 285,
+          "y": 20,
+          "width": 108,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "datC",
+          "type": "RECTANGLE",
+          "x": 405,
+          "y": 5,
+          "width": 124,
+          "height": 33,
+          "fill": "@chip",
+          "borderColor": "#cfe4e2",
+          "borderWidth": 1,
+          "cornerRadius": 6
+        },
+        {
+          "id": "datL",
+          "type": "TEXT",
+          "text": "DELIVERY DATE",
+          "x": 440,
+          "y": 10,
+          "width": 80,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@primary",
+          "height": 10
+        },
+        {
+          "id": "datV",
+          "type": "CURRENT_DATE",
+          "x": 435,
+          "y": 20,
+          "width": 57,
+          "fontSize": 10,
+          "bold": true,
+          "color": "@primary",
+          "format": "date_medium",
+          "height": 13
+        },
+        {
+          "id": "liDiv",
+          "type": "DIVIDER",
+          "text": "DELIVERED ITEMS",
+          "x": 0,
+          "y": 50,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f4f8f7",
+          "thickness": 1
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Line items",
+      "type": "TABLE",
+      "x": 30,
+      "y": 312,
+      "width": 535,
+      "height": 150,
+      "binding": "items",
+      "grow": true,
+      "rowHeight": 20,
+      "repeatHeader": true,
+      "background": "@paper",
+      "borderColor": "@line",
+      "borderWidth": 1,
+      "cornerRadius": 8,
+      "columns": [
+        {
+          "label": "#",
+          "binding": "pos",
+          "width": 24,
+          "align": "center"
+        },
+        {
+          "label": "SKU",
+          "binding": "sku",
+          "width": 74
+        },
+        {
+          "label": "Description",
+          "binding": "description",
+          "width": 193
+        },
+        {
+          "label": "Ordered",
+          "binding": "ordered",
+          "width": 54,
+          "align": "right",
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "label": "Delivered",
+          "binding": "delivered",
+          "width": 58,
+          "align": "right",
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "label": "Back-ord.",
+          "binding": "backordered",
+          "width": 56,
+          "align": "right",
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "label": "Unit",
+          "binding": "unit",
+          "width": 32,
+          "align": "center"
+        },
+        {
+          "label": "Status",
+          "binding": "status",
+          "width": 44,
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Notes",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 480,
+      "width": 300,
+      "height": 130,
+      "elements": [
+        {
+          "id": "callout",
+          "type": "CALLOUT",
+          "text": "Please check all packages against this note on arrival. Report shortages or damage within 48 hours quoting the delivery note number.",
+          "x": 0,
+          "y": 0,
+          "width": 297,
+          "height": 47,
+          "fill": "#fdf3e3",
+          "accentColor": "@warn",
+          "accentWidth": 4,
+          "padding": 10,
+          "fontSize": 8,
+          "color": "@ink"
+        },
+        {
+          "id": "nHead",
+          "type": "TEXT",
+          "text": "DELIVERY INSTRUCTIONS",
+          "x": 0,
+          "y": 62,
+          "width": 200,
+          "fontSize": 7,
+          "bold": true,
+          "color": "@muted"
+        },
+        {
+          "id": "nBody",
+          "type": "TEXT",
+          "binding": "notes",
+          "x": 0,
+          "y": 74,
+          "width": 232,
+          "fontSize": 8,
+          "color": "@ink"
+        },
+        {
+          "id": "qr",
+          "type": "QR_CODE",
+          "binding": "shipment.trackUrl",
+          "x": 248,
+          "y": 62,
+          "width": 52,
+          "height": 52,
+          "qrVariant": "qr",
+          "ecLevel": "M",
+          "margin": 1
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Summary",
+      "type": "TOTALS",
+      "x": 345,
+      "y": 475,
+      "width": 220,
+      "height": 135,
+      "background": "@paper",
+      "borderColor": "@line",
+      "borderWidth": 1,
+      "cornerRadius": 8,
+      "elements": [
+        {
+          "id": "sHead",
+          "type": "TEXT",
+          "text": "SHIPMENT SUMMARY",
+          "x": 12,
+          "y": 10,
+          "width": 196,
+          "fontSize": 8,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "ordL",
+          "type": "TEXT",
+          "text": "Total ordered",
+          "x": 12,
+          "y": 28,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "ordV",
+          "type": "TEXT",
+          "binding": "summary.ordered",
+          "x": 110,
+          "y": 28,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": true,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "id": "delL",
+          "type": "TEXT",
+          "text": "Total delivered",
+          "x": 12,
+          "y": 44,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "delV",
+          "type": "TEXT",
+          "binding": "summary.delivered",
+          "x": 110,
+          "y": 44,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ok",
+          "bold": true,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "id": "bakL",
+          "type": "TEXT",
+          "text": "Back-ordered",
+          "x": 12,
+          "y": 60,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "bakV",
+          "type": "TEXT",
+          "binding": "summary.backordered",
+          "x": 110,
+          "y": 60,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@warn",
+          "bold": true,
+          "format": "number",
+          "decimals": 0
+        },
+        {
+          "id": "sWL",
+          "type": "TEXT",
+          "text": "Total weight",
+          "x": 12,
+          "y": 76,
+          "width": 110,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "sWV",
+          "type": "TEXT",
+          "binding": "summary.weight",
+          "x": 110,
+          "y": 76,
+          "width": 98,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink",
+          "bold": true
+        },
+        {
+          "id": "pkgBg",
+          "type": "RECTANGLE",
+          "x": 5,
+          "y": 100,
+          "width": 208,
+          "height": 30,
+          "fill": "@primary",
+          "cornerRadius": 6
+        },
+        {
+          "id": "pkgL",
+          "type": "TEXT",
+          "text": "PACKAGES",
+          "x": 15,
+          "y": 110,
+          "width": 110,
+          "fontSize": 11,
+          "bold": true,
+          "color": "@white"
+        },
+        {
+          "id": "pkgV",
+          "type": "TEXT",
+          "binding": "summary.packages",
+          "x": 100,
+          "y": 110,
+          "width": 93,
+          "fontSize": 14,
+          "bold": true,
+          "alignment": "right",
+          "color": "@white",
+          "format": "number",
+          "decimals": 0,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "Pkg divider",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 620,
+      "width": 535,
+      "height": 16,
+      "elements": [
+        {
+          "id": "pkgDiv",
+          "type": "DIVIDER",
+          "text": "PACKAGE MANIFEST",
+          "x": 0,
+          "y": 5,
+          "width": 535,
+          "color": "@primary",
+          "labelBackground": "#f4f8f7",
+          "thickness": 1
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "Packages",
+      "type": "SUBFORM",
+      "x": 30,
+      "y": 640,
+      "width": 535,
+      "height": 56,
+      "binding": "packages",
+      "itemHeight": 18,
+      "itemSeparator": true,
+      "template": [
+        {
+          "id": "pId",
+          "type": "TEXT",
+          "binding": "id",
+          "x": 0,
+          "y": 2,
+          "width": 90,
+          "fontSize": 9,
+          "bold": true,
+          "color": "@ink"
+        },
+        {
+          "id": "pType",
+          "type": "TEXT",
+          "binding": "type",
+          "x": 96,
+          "y": 2,
+          "width": 120,
+          "fontSize": 9,
+          "color": "@muted"
+        },
+        {
+          "id": "pDims",
+          "type": "TEXT",
+          "binding": "dims",
+          "x": 220,
+          "y": 2,
+          "width": 130,
+          "fontSize": 9,
+          "color": "@ink"
+        },
+        {
+          "id": "pWeight",
+          "type": "TEXT",
+          "binding": "weight",
+          "x": 350,
+          "y": 2,
+          "width": 80,
+          "fontSize": 9,
+          "alignment": "right",
+          "color": "@ink"
+        },
+        {
+          "id": "pContents",
+          "type": "TEXT",
+          "binding": "contents",
+          "x": 436,
+          "y": 2,
+          "width": 99,
+          "fontSize": 8,
+          "color": "@muted",
+          "alignment": "right"
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "Proof of delivery",
+      "type": "FREE_SECTION",
+      "x": 30,
+      "y": 715,
+      "width": 535,
+      "height": 84,
+      "background": "@soft",
+      "borderColor": "@primary",
+      "borderWidth": 1,
+      "cornerRadius": 8,
+      "elements": [
+        {
+          "id": "podHead",
+          "type": "TEXT",
+          "text": "PROOF OF DELIVERY",
+          "x": 14,
+          "y": 8,
+          "width": 250,
+          "fontSize": 9,
+          "bold": true,
+          "color": "@primary"
+        },
+        {
+          "id": "condChk",
+          "type": "RECTANGLE",
+          "x": 300,
+          "y": 8,
+          "width": 14,
+          "height": 14,
+          "fill": "@paper",
+          "borderColor": "@ok",
+          "borderWidth": 1.5,
+          "cornerRadius": 3
+        },
+        {
+          "id": "condTick",
+          "type": "POLYGON",
+          "x": 302,
+          "y": 10,
+          "width": 10,
+          "height": 10,
+          "sides": 3,
+          "fill": "@ok"
+        },
+        {
+          "id": "condTxt",
+          "type": "TEXT",
+          "text": "Goods received in good condition",
+          "x": 320,
+          "y": 10,
+          "width": 210,
+          "fontSize": 8,
+          "color": "@ink"
+        },
+        {
+          "id": "sigDeliver",
+          "type": "SIGNATURE",
+          "binding": "deliveredBy",
+          "x": 14,
+          "y": 40,
+          "width": 230,
+          "label": "Delivered by (driver)",
+          "showDate": true,
+          "dateLabel": "Date",
+          "color": "@ink",
+          "labelColor": "@muted"
+        },
+        {
+          "id": "sigReceive",
+          "type": "SIGNATURE",
+          "binding": "receivedBy",
+          "x": 290,
+          "y": 40,
+          "width": 230,
+          "label": "Received by (name & signature)",
+          "showDate": true,
+          "dateLabel": "Date",
+          "color": "@ink",
+          "labelColor": "@muted"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Footer",
+      "type": "FOOTER",
+      "x": 30,
+      "y": 810,
+      "width": 535,
+      "height": 32,
+      "elements": [
+        {
+          "id": "fLine",
+          "type": "LINE",
+          "x": 0,
+          "y": 0,
+          "width": 535,
+          "orientation": "horizontal",
+          "thickness": 1,
+          "color": "@line"
+        },
+        {
+          "id": "fLegal",
+          "type": "TEXT",
+          "binding": "sender.legal",
+          "x": 0,
+          "y": 8,
+          "width": 360,
+          "fontSize": 7,
+          "color": "@muted"
+        },
+        {
+          "id": "fBar",
+          "type": "BARCODE",
+          "binding": "note.number",
+          "x": 250,
+          "y": 8,
+          "width": 150,
+          "height": 18,
+          "symbology": "code128",
+          "showText": false
+        },
+        {
+          "id": "fPage",
+          "type": "PAGE_NUMBER",
+          "x": 410,
+          "y": 10,
+          "width": 125,
+          "fontSize": 8,
+          "color": "@muted",
+          "alignment": "right"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+/* ── Pasteboard, rulers, sheet ── */
+.desk {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.04), transparent 60%),
+    var(--graphite);
+}
+
+.desk-inner {
+  position: relative;
+  width: max-content;
+  padding: 40px 300px 300px 40px;
+}
+
+.ruler {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ruler.h {
+  height: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.ruler.v {
+  width: 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.ruler .tick {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.ruler.h .tick {
+  bottom: 0;
+  width: 1px;
+  height: 5px;
+}
+
+.ruler.v .tick {
+  right: 0;
+  height: 1px;
+  width: 5px;
+}
+
+.ruler .tick.major {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.ruler.h .tick.major {
+  height: 9px;
+}
+
+.ruler.v .tick.major {
+  width: 9px;
+}
+
+.ruler .tick-label {
+  position: absolute;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ruler.h .tick-label {
+  bottom: 9px;
+  transform: translateX(-50%);
+}
+
+/* Right-anchored just left of the sheet; integer margin avoids the half-pixel blur a
+   translateY(-50%) causes, and the ~2px extra gap keeps the leading digit clearly readable. */
+.ruler.v .tick-label {
+  right: 11px;
+  margin-top: -5px;
+}
+
+.sheet {
+  position: relative;
+  background: var(--paper);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+/* crop marks at the sheet corners — the pre-press signature */
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--select);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sheet::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.sheet::after {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.sheet.readonly {
+  filter: saturate(0.85);
+}
+
+/* ── Windows on the sheet ── */
+.win {
+  position: absolute;
+  border: 1px solid #b9c2d4;
+  background: rgba(36, 86, 196, 0.03);
+  cursor: grab;
+  touch-action: none;
+}
+
+.win:hover {
+  border-color: #8da0c4;
+}
+
+.win.selected {
+  border: 1.5px solid var(--select);
+  box-shadow: 0 0 0 3px rgba(15, 163, 194, 0.18);
+  z-index: 3;
+}
+
+.win.dragging {
+  opacity: 0.85;
+  z-index: 4;
+  cursor: grabbing;
+}
+
+.sheet.readonly .win {
+  cursor: default;
+}
+
+.win-tag {
+  position: absolute;
+  top: -16px;
+  left: -1px;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1;
+  padding: 3px 5px;
+  background: #5d6878;
+  color: #fff;
+  border-radius: 2px 2px 0 0;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win.selected .win-tag {
+  background: var(--select);
+}
+
+/* window-type hue strip on the left edge */
+.win::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+.t-HEADER::before {
+  background: #5b6ee1;
+}
+
+.t-ADDRESS::before {
+  background: #2e9e83;
+}
+
+.t-METADATA::before {
+  background: #b07a2a;
+}
+
+.t-TABLE::before {
+  background: #7a4fb3;
+}
+
+.t-TOTALS::before {
+  background: #c2554f;
+}
+
+.t-FOOTER::before {
+  background: #5a7184;
+}
+
+.t-FREE_SECTION::before {
+  background: #8a8f98;
+}
+
+.win-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2px 4px;
+  overflow: hidden;
+}
+
+.el {
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el .b {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.el.abs {
+  position: absolute;
+}
+
+.el.draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.el.selected {
+  outline: 1px solid var(--select);
+  outline-offset: 1px;
+  background: rgba(15, 163, 194, 0.08);
+}
+
+.tbl-preview {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 9px;
+  table-layout: fixed;
+}
+
+.tbl-preview th,
+.tbl-preview td {
+  border-bottom: 1px solid var(--line);
+  padding: 2px 4px;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tbl-preview th {
+  border-bottom: 1.5px solid #9aa3b1;
+  font-weight: 600;
+}
+
+.tbl-preview td {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  background: var(--select);
+  border: 2px solid #fff;
+  border-radius: 2px;
+  cursor: nwse-resize;
+  z-index: 6;
+  touch-action: none;
+}
+
+
+/* multi-selected element outline (align/distribute) */
+.el.multi {
+  outline: 2px dashed var(--select, #0fa3c2);
+  outline-offset: 1px;
+}
+
+.el.multi.selected {
+  outline-style: solid;
+}
+
+/* marquee (rubber-band) selection box */
+.marquee {
+  position: absolute;
+  z-index: 50;
+  border: 1px solid var(--select, #0fa3c2);
+  background: color-mix(in srgb, var(--select, #0fa3c2) 12%, transparent);
+  pointer-events: none;
+}
+
+/* window in a multi-selection */
+.win.multi {
+  outline: 2px dashed var(--select, #0fa3c2);
+  outline-offset: 2px;
+}
+
+.win.multi.selected {
+  outline-style: solid;
+}
+
+/* ruler guide lines on the sheet (designer-only) */
+.page-guide {
+  position: absolute;
+  z-index: 45;
+}
+
+.page-guide.v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #12b5c9;
+  cursor: ew-resize;
+}
+
+.page-guide.h {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #12b5c9;
+  cursor: ns-resize;
+}
+
+.page-guide::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
+.ruler.addable {
+  cursor: copy;
+}
+
+/* grouped element hint */
+.el.grouped {
+  outline: 1px dotted rgba(120, 90, 200, 0.6);
+  outline-offset: 1px;
+}

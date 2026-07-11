@@ -1,0 +1,261 @@
+/* ── Dark theme surface overrides ──────────────────────────────────────
+   tokens.css flips the variables; this file re-maps the components that
+   hardcode light backgrounds. Grouped by surface role so future additions
+   are one selector away. Light mode is untouched. */
+
+/* Chrome bars — kept one step lighter than the body (var(--panel) #17191d),
+   mirroring the #fff-on-#f4f5f7 separation of light mode. */
+[data-theme='dark'] .toolbar,
+[data-theme='dark'] .app-footer {
+    background: #1e2127;
+}
+
+[data-theme='dark'] .brand-name,
+[data-theme='dark'] .toolbar .doc-title {
+    color: var(--ink);
+}
+
+/* ── The sheet is print output — pin it to the LIGHT palette regardless of
+   theme so nothing on the paper (windows, text, guides, crop marks) shifts. */
+[data-theme='dark'] .sheet {
+    color-scheme: light;
+    --graphite: #26292e;
+    --graphite-2: #1e2125;
+    --panel: #f4f5f7;
+    --paper: #ffffff;
+    --ink: #181a1e;
+    --muted: #69707c;
+    --line: #d8dbe1;
+    --accent: #2456c4;
+    --accent-ink: #ffffff;
+    --select: #0fa3c2;
+    --danger: #b3372b;
+    --ok: #2e7d43;
+    --warn: #a8650a;
+    color: var(--ink);
+}
+
+/* Cards & raised surfaces */
+[data-theme='dark'] .tpl-card,
+[data-theme='dark'] .palette-item,
+[data-theme='dark'] .empty,
+[data-theme='dark'] .stat-card,
+[data-theme='dark'] .stat-chart,
+[data-theme='dark'] .stat-errors td,
+[data-theme='dark'] .dialog,
+[data-theme='dark'] .rules-table,
+[data-theme='dark'] .menu-pop,
+[data-theme='dark'] .appmenu-pop,
+[data-theme='dark'] .modal-backdrop .dsw,
+[data-theme='dark'] .theme-panel,
+[data-theme='dark'] .cp-pop,
+[data-theme='dark'] .btn-file,
+[data-theme='dark'] .icon-btn,
+[data-theme='dark'] .search-box,
+[data-theme='dark'] .col-collapse,
+[data-theme='dark'] .align-btn,
+[data-theme='dark'] .align-to-seg button,
+[data-theme='dark'] .arrange-row button,
+[data-theme='dark'] .align-text-btn,
+[data-theme='dark'] .aqr-prev i,
+[data-theme='dark'] .empty-state .empty-icon {
+    background: #22252b;
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+[data-theme='dark'] .tpl-card:hover {
+    border-color: #464c56;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='dark'] .icon-btn {
+    color: #aab3c0;
+}
+
+[data-theme='dark'] .icon-btn:hover,
+[data-theme='dark'] .col-collapse:hover,
+[data-theme='dark'] button.ghost:hover,
+[data-theme='dark'] .btn-file:hover {
+    background: #2b2f36;
+    color: var(--ink);
+    border-color: #4b515b;
+}
+
+[data-theme='dark'] .icon-btn.danger {
+    color: #e08a80;
+}
+
+[data-theme='dark'] .icon-btn.danger:hover {
+    background: #38221f;
+    border-color: #5b3b37;
+    color: #eda49b;
+}
+
+/* Panel expand/collapse pills (right rail + tab rail) — were hardcoded #fff */
+[data-theme='dark'] .col-rail,
+[data-theme='dark'] .tabs .tab-collapse {
+    background: #22252b;
+    border-color: var(--line);
+    color: #aab3c0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='dark'] .col-rail:hover,
+[data-theme='dark'] .tabs .tab-collapse:hover {
+    background: #2b2f36;
+    color: var(--ink);
+    border-color: #4b515b;
+}
+
+[data-theme='dark'] .col-rail.left {
+    border-right-color: var(--line);
+}
+
+[data-theme='dark'] .col-rail.right {
+    border-left-color: var(--line);
+}
+
+/* Quiet inset surfaces */
+[data-theme='dark'] .rules-table th,
+[data-theme='dark'] .chip-prev,
+[data-theme='dark'] .chip.more,
+[data-theme='dark'] .spacing-row .stepper-btns button,
+[data-theme='dark'] .win-icon {
+    background: #262a31;
+    border-color: var(--line);
+    color: #aab3c0;
+}
+
+[data-theme='dark'] .rules-table.examples td,
+[data-theme='dark'] .dsw-detail,
+[data-theme='dark'] .data-tree,
+[data-theme='dark'] .dt-hint,
+[data-theme='dark'] .empty-state {
+    background: #1c1f24;
+    border-color: var(--line);
+}
+
+[data-theme='dark'] .file-table tbody tr:hover {
+    background: #23262c;
+}
+
+/* Data tree / sample-data highlights — were light blue/purple on white */
+[data-theme='dark'] .dt-node:hover:not(:disabled) {
+    background: #232a38;
+}
+
+[data-theme='dark'] .dt-node.in-bound {
+    background: #292236;
+}
+
+[data-theme='dark'] .dt-node.in-bound:hover:not(:disabled) {
+    background: #342a4a;
+}
+
+/* Tinted feedback surfaces */
+[data-theme='dark'] .banner {
+    background: #322a14;
+    border-color: #57471f;
+    color: #e6c476;
+}
+
+[data-theme='dark'] .issue.error,
+[data-theme='dark'] .dsw-error,
+[data-theme='dark'] .code-error,
+[data-theme='dark'] .el-id-input.invalid,
+[data-theme='dark'] .contrast-badge.fail {
+    background: #3a2320;
+    color: #eda49b;
+}
+
+[data-theme='dark'] .issue.warning,
+[data-theme='dark'] .contrast-badge.AA,
+[data-theme='dark'] .alink-prev em {
+    background: #33290f;
+    color: #e6c476;
+}
+
+[data-theme='dark'] .badge.warn {
+    background: #3a2320;
+    color: #eda49b;
+}
+
+[data-theme='dark'] .dt-badge {
+    background: #2e2440;
+    color: #c9aef2;
+}
+
+[data-theme='dark'] .btnlike.danger:hover:not(:disabled) {
+    background: #38221f;
+}
+
+/* Toasts hardcode white text; keep the plate dark in dark mode too */
+[data-theme='dark'] .toast {
+    background: #2a2e36;
+}
+
+/* App menu specifics */
+[data-theme='dark'] .appmenu-pop {
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='dark'] .menu-item:hover,
+[data-theme='dark'] .seg-theme button:hover {
+    background: #2b2f36;
+}
+
+[data-theme='dark'] .seg-theme button.active {
+    background: #31363e;
+    border-color: #4b515b;
+    color: var(--ink);
+}
+
+/* ── Scrollbars: dark everywhere in the chrome (the sheet resets to light) ── */
+[data-theme='dark'] ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+    background: #131519;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background: #3a3f49;
+    border-radius: 6px;
+    border: 3px solid #131519;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+    background: #4b515b;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-corner {
+    background: #131519;
+}
+
+[data-theme='dark'] * {
+    scrollbar-color: #3a3f49 #131519;
+}
+
+/* The paper keeps light native UI (scrollbars, controls) even in dark mode */
+[data-theme='dark'] .sheet ::-webkit-scrollbar-track,
+[data-theme='dark'] .sheet ::-webkit-scrollbar-corner {
+    background: #e9ecf1;
+}
+
+[data-theme='dark'] .sheet ::-webkit-scrollbar-thumb {
+    background: #c4cbd4;
+    border: 3px solid #e9ecf1;
+}
+
+[data-theme='dark'] .sheet * {
+    scrollbar-color: #c4cbd4 #e9ecf1;
+}
+
+/* Template-card thumbnail surface (the per-type icon tint is set inline) */
+[data-theme='dark'] .tpl-thumb {
+    background: #22252b;
+    border-color: var(--line);
+}

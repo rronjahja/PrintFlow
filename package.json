@@ -1,0 +1,22 @@
+{
+  "name": "printflow-mysql",
+  "version": "1.0.0",
+  "description": "PrintFlow PDF form designer & generation service — standalone Node.js + MySQL runtime",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node -e \"require('./scripts/init-db')()\""
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0",
+    "dotenv": "^16.4.5",
+    "uuid": "^9.0.1",
+    "pdfkit": "^0.15.0",
+    "qrcode": "^1.5.3",
+    "bwip-js": "^4.5.1",
+    "pdfjs-dist": "3.11.174"
+  },
+  "optionalDependencies": {}
+}

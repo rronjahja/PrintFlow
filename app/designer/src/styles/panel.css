@@ -1,0 +1,734 @@
+/* ── Right panel ── */
+.side {
+  width: 296px;
+  flex: none;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  --prop-num-w: 74px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 9px 4px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+
+.tabs button.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.pform {
+  padding: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pform h4 {
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.prow>span:first-child {
+  width: 76px;
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.prow input[type='text'],
+.prow input:not([type]),
+.prow input[type='number'],
+.prow select {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Number field with a unit suffix ("pt") pinned inside the input's right edge.
+   The input FILLS its cell, so the digits are never cramped. */
+.num-unit {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--prop-num-w, 74px);
+  min-width: var(--prop-num-w, 74px);
+  max-width: var(--prop-num-w, 74px);
+}
+
+.num-unit input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  flex: none;
+  padding-right: 22px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.num-unit input[type='number']::-webkit-outer-spin-button,
+.num-unit input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.num-unit .unit {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* No native spinner arrows on paired-row number inputs — they steal width. */
+.prow2 input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.prow2 input[type='number']::-webkit-outer-spin-button,
+.prow2 input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+/* Checkbox row inside the page/sheet properties */
+.prow-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.prow-check input {
+  flex: none;
+}
+
+/* Paired number rows (canvas size, sheet position, element/window X-Y).
+   Auto-fit grid: two fields sit side-by-side whenever a pair fits the panel,
+   and stack top/bottom otherwise. Grid columns always fit the container, so
+   nothing ever overflows or clips (unlike the old flex-wrap approach). */
+.prow2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 8px;
+}
+
+.prow2 .prow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-bottom: 0;
+}
+
+.prow2 .prow>span:first-child {
+  width: 52px;
+  flex: none;
+}
+
+.prow2 .prow>input[type='number'],
+.prow2 .prow>.num-unit {
+  flex: none;
+  width: var(--prop-num-w, 74px);
+  min-width: var(--prop-num-w, 74px);
+  max-width: var(--prop-num-w, 74px);
+}
+
+.prow2 .prow>.num-unit input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.panel-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cols-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cols-head .over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.cols-head.cols-head-tip {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+}
+
+.cols-head.cols-head-tip>span:first-child {
+  flex: none;
+}
+
+.cols-head.cols-head-tip .spacer {
+  flex: 1;
+}
+
+.cols-head.cols-head-tip .info-tip {
+  flex: none;
+}
+
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  flex: none;
+  vertical-align: middle;
+}
+
+.info-tip-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.info-tip-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.info-tip-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.col-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 38px 74px 30px 22px 20px;
+  gap: 3px;
+  margin-bottom: 4px;
+  align-items: center;
+}
+
+/* nested rows have no format/align selects → binding gets that space */
+.col-row.nested {
+  grid-template-columns: 1fr 1.4fr 40px auto 22px 20px;
+}
+
+.col-row input,
+.col-row select {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 4px;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.cols-editor>button {
+  margin-top: 4px;
+}
+
+.el-list {
+  margin-top: 6px;
+}
+
+.el-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 4px;
+  padding: 6px 8px;
+}
+
+.el-item .muted {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.el-add button {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.pform>.danger {
+  margin-top: 14px;
+}
+
+/* ── Data & checks ── */
+.data-panel {
+  padding: 12px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 10%);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  gap: 8px;
+}
+
+.data-main {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 6px minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+
+.data-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.data-section .cols-head {
+  flex: none;
+  margin-top: 0;
+}
+
+.data-lock-hint {
+  flex: none;
+  margin: 4px 0;
+}
+
+.tree-host {
+  flex: 1 1 0;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.data-split-resizer {
+  height: 6px;
+  min-height: 6px;
+  cursor: row-resize;
+  position: relative;
+  margin: 0;
+}
+
+.data-split-resizer::before {
+  content: '';
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.data-split-resizer:hover::before {
+  background: var(--muted);
+}
+
+.data-panel textarea,
+.data-panel .json-edit {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  height: auto !important;
+  resize: none;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.data-panel textarea.invalid,
+.data-panel .json-edit.invalid {
+  border-color: var(--danger);
+}
+
+.data-json-error {
+  flex: none;
+  margin-top: 6px;
+}
+
+.data-action-btn {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 3px 5px;
+  white-space: nowrap;
+}
+
+.data-action-btn.active-tool {
+  font-weight: 600;
+}
+
+.checks-block {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.checks-block.empty {
+  background: transparent;
+  pointer-events: none;
+}
+
+.checks-block .cols-head {
+  flex: none;
+  margin-top: 0;
+}
+
+.issues-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.issue {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.issue.error {
+  background: #fae8e6;
+  color: #7c2018;
+}
+
+.issue.warning {
+  background: #fdf3e3;
+  color: #6d4d0c;
+}
+
+.issue.ok {
+  background: #e7f3ea;
+  color: #1d5e30;
+}
+
+.issue .linkish {
+  font-size: 11px;
+}
+
+.checks-block .issue {
+  margin: 3px 0;
+  padding: 5px 7px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* ── Status bar & toasts ── */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 5px 14px;
+  background: var(--graphite-2);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.statusbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusbar select {
+  background: var(--graphite);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+}
+
+.toasts {
+  position: fixed;
+  bottom: 38px;
+  right: 16px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--ink);
+  color: #fff;
+  padding: 9px 13px;
+  border-radius: 5px;
+  max-width: 340px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+  border-left: 3px solid var(--accent);
+}
+
+.toast.success {
+  border-left-color: var(--ok);
+}
+
+.toast.error {
+  border-left-color: var(--danger);
+}
+
+.toast-detail {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-top: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 160ms ease-out;
+  }
+
+  @keyframes toast-in {
+    from {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+  }
+}
+
+/* ── Align / distribute panel (multi-select) ─────────────────────────── */
+.align-panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.align-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.align-head strong {
+  font-size: 13px;
+}
+
+.align-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.align-label {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+}
+
+.align-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.align-btn {
+  width: 30px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #d5d9e0);
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2733;
+  cursor: pointer;
+  transition: background .1s ease, border-color .1s ease, color .1s ease;
+}
+
+.align-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent, #2456c4) 10%, #fff);
+  border-color: var(--accent, #2456c4);
+  color: var(--accent, #2456c4);
+}
+
+.align-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.align-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line, #d5d9e0);
+  margin: 0 3px;
+}
+
+.spacing-row .stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line, #d5d9e0);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.spacing-row .stepper input {
+  width: 46px;
+  border: 0;
+  padding: 3px 5px;
+  font-size: 11px;
+  text-align: right;
+}
+
+.spacing-row .stepper input::-webkit-outer-spin-button,
+.spacing-row .stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.spacing-row .stepper-btns {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line, #d5d9e0);
+}
+
+.spacing-row .stepper-btns button {
+  border: 0;
+  background: #f4f6fa;
+  font-size: 8px;
+  line-height: 1;
+  padding: 0 5px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.spacing-row .stepper-btns button:hover {
+  background: color-mix(in srgb, var(--accent, #2456c4) 12%, #fff);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line, #d5d9e0);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.align-to-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: #fff;
+  padding: 5px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.align-to-seg button+button {
+  border-left: 1px solid var(--line, #d5d9e0);
+}
+
+.align-to-seg button.on {
+  background: var(--accent, #2456c4);
+  color: #fff;
+}
+
+.align-to-seg button.dim {
+  opacity: 0.6;
+}
+
+/* z-order arrange row */
+.arrange-row {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.arrange-row button {
+  border: 1px solid var(--line, #d5d9e0);
+  border-radius: 5px;
+  background: #fff;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.arrange-row button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent, #2456c4) 10%, #fff);
+  border-color: var(--accent, #2456c4);
+}
+
+/* align panel text buttons (group/ungroup) + hints */
+.align-text-btn {
+  border: 1px solid var(--line, #d5d9e0);
+  border-radius: 6px;
+  background: #fff;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.align-text-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent, #2456c4) 10%, #fff);
+  border-color: var(--accent, #2456c4);
+}
+
+.align-hint {
+  font-size: 10px;
+  margin-left: 4px;
+}
