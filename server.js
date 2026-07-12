@@ -33,6 +33,7 @@ app.use(express.json({ limit: '10mb' }));
 const demoKeys = require('./lib/demo-keys');
 app.use(demoKeys.middleware());
 app.use(demoKeys.router());
+app.use(demoKeys.readOnlyGuard()); // no key → read-only showcase of the 'default' tenant
 const T = (req) => req.tenantId || 'default';
 
 /* ── Designer UI (built Vite app) ─────────────────────────────────────── */
@@ -361,6 +362,12 @@ const PORT = Number(process.env.PORT || 4004);
     try { await require('./lib/seed')(); } catch (err) {
       console.error('[printflow] seeding failed:', err.message);
     }
+  }
+  // anonymous visitors browse the 'default' tenant: give it the three examples
+  try {
+    await require('./lib/demo-seed-templates').ensureDemoExamples('default');
+  } catch (err) {
+    console.error('[printflow] default example seeding failed:', err.message);
   }
   app.listen(PORT, () => {
     console.log(`[printflow] Node.js + MySQL server on http://localhost:${PORT}`);

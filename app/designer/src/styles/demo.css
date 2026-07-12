@@ -513,3 +513,46 @@
     background: #22252b;
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
 }
+
+/* ── read-only showcase (no API key) ─────────────────────────────────── */
+.pf-lock-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 1px solid #f0cf8a;
+  border-left: 4px solid #DAA33C;
+  border-radius: 8px;
+  background: #fdf6e7;
+  color: #5c4a22;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pf-lock-bar strong { color: #3d3115; }
+.pf-lock-icon { font-size: 20px; line-height: 1; }
+.pf-lock-cta {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: #a97717;
+  white-space: nowrap;
+}
+.pf-lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #f0cf8a;
+  border-radius: 50px;
+  background: #fdf6e7;
+  color: #7a5f1f;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+}
+@media (max-width: 900px) {
+  .pf-lock-bar { flex-wrap: wrap; }
+  .pf-lock-cta { margin-left: 0; }
+}

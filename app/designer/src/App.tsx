@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createTemplate, deleteTemplate, duplicateTemplate, importTemplatePdf, listTemplates, renameTemplate } from './core/api';
+import { createTemplate, deleteTemplate, duplicateTemplate, importTemplatePdf, isReadOnly, listTemplates, renameTemplate } from './core/api';
 import { StatsView } from './components/StatsView';
 import type { Template } from './core/types';
 import { Designer } from './components/Designer';
@@ -7,6 +7,8 @@ import { TemplateSettingsModal } from './components/TemplateSettingsModal';
 import { IconChart, IconCheck, IconCopy, IconDoc, IconGear, IconMoon, IconPencil, IconPlus, IconRename, IconSearch, IconSliders, IconSun, IconTrash, IconTypeCertificate, IconTypeDeliveryNote, IconTypeGeneric, IconTypeInvoice, IconTypePurchaseOrder, IconTypeQuotation, IconTypeReport, IconUpload } from './components/AppIcons';
 import { AppFooter, BrandLogo, PRODUCT_DESCRIPTION, PRODUCT_TAGLINE } from './components/Brand';
 import { DemoUsageBadge, PricingMenu } from './components/DemoAccess';
+
+const LOCK_MSG = 'An API key is required. Click "Request Demo" in the toolbar to get a free one.';
 
 /* Per-document-type card thumbnail: distinct icon + eye-catching tint.
    Colours are mid-tones chosen to read on both the white and dark cards. */
@@ -55,6 +57,7 @@ function TemplateList({
   const [templates, setTemplates] = useState<Template[] | null>(null);
   const [name, setName] = useState('');
   const [docType, setDocType] = useState('INVOICE');
+  const locked = isReadOnly();
   const [busy, setBusy] = useState(false);
   const [settingsFor, setSettingsFor] = useState<Template | null>(null);
   const [query, setQuery] = useState('');
@@ -141,6 +144,18 @@ function TemplateList({
         </div>
       </div>
 
+      {locked && (
+        <div className="pf-lock-bar">
+          <span className="pf-lock-icon">&#128274;</span>
+          <div>
+            <strong>Read-only preview.</strong> Open any example below, inspect every element on the
+            sheet and hit <strong>Preview &amp; check</strong> to render the real PDF from its sample data.
+            Creating, editing, publishing and generating need an API key.
+          </div>
+          <span className="pf-lock-cta">Request Demo in the toolbar &#8594;</span>
+        </div>
+      )}
+
       <div className="new-form">
         <input
           placeholder="New template name, e.g. invoice-standard"
@@ -148,24 +163,26 @@ function TemplateList({
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && create()}
           style={{ flex: 1 }}
+          disabled={locked}
+          title={locked ? LOCK_MSG : undefined}
         />
-        <select value={docType} onChange={(e) => setDocType(e.target.value)}>
+        <select value={docType} onChange={(e) => setDocType(e.target.value)} disabled={locked}>
           {['INVOICE', 'PURCHASE_ORDER', 'DELIVERY_NOTE', 'QUOTATION', 'REPORT', 'CERTIFICATE'].map(
             (t) => (
               <option key={t}>{t}</option>
             )
           )}
         </select>
-        <button className="primary with-icon" onClick={create} disabled={busy || !name.trim()}>
+        <button className="primary with-icon" onClick={create} disabled={locked || busy || !name.trim()} title={locked ? LOCK_MSG : undefined}>
           <IconPlus /> Create template
         </button>
-        <label className={`btn-file with-icon${busy ? ' disabled' : ''}`} title="Upload an example PDF and the template is extracted automatically: logo, shapes, colors and text open as a draft for review.">
+        <label className={`btn-file with-icon${busy || locked ? ' disabled' : ''}`} title={locked ? LOCK_MSG : 'Upload an example PDF and the template is extracted automatically: logo, shapes, colors and text open as a draft for review.'}>
           <IconUpload /> Import PDF
           <input
             type="file"
             accept="application/pdf"
             style={{ display: 'none' }}
-            disabled={busy}
+            disabled={busy || locked}
             onChange={async (e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
@@ -254,20 +271,24 @@ function TemplateList({
             </div>
             <div className="tpl-actions">
               <button className="primary with-icon" onClick={() => onOpen(t.ID)}>
-                <IconPencil /> Edit
+                <IconPencil /> {locked ? 'View' : 'Edit'}
               </button>
-              <button className="icon-btn" onClick={() => setRenaming({ id: t.ID, value: t.name })} title="Rename template">
-                <IconRename />
-              </button>
-              <button className="icon-btn" onClick={() => setSettingsFor(t)} title="Settings: file name pattern, locale">
-                <IconGear />
-              </button>
-              <button className="icon-btn" onClick={() => duplicate(t.ID)} title="Duplicate template">
-                <IconCopy />
-              </button>
-              <button className="icon-btn danger" onClick={() => remove(t)} title="Delete template">
-                <IconTrash />
-              </button>
+              {!locked && (
+                <>
+                  <button className="icon-btn" onClick={() => setRenaming({ id: t.ID, value: t.name })} title="Rename template">
+                    <IconRename />
+                  </button>
+                  <button className="icon-btn" onClick={() => setSettingsFor(t)} title="Settings: file name pattern, locale">
+                    <IconGear />
+                  </button>
+                  <button className="icon-btn" onClick={() => duplicate(t.ID)} title="Duplicate template">
+                    <IconCopy />
+                  </button>
+                  <button className="icon-btn danger" onClick={() => remove(t)} title="Delete template">
+                    <IconTrash />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         );

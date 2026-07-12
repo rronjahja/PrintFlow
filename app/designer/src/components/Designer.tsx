@@ -88,6 +88,7 @@ export function Designer({
   const hasDemoKey = !!api.getDemoKey();
   useEffect(() => { if (!hasDemoKey && tab === 'postman') setTab('props'); }, [hasDemoKey, tab]);
   const [issues, setIssues] = useState<ClientIssue[] | null>(null);
+  const locked = api.isReadOnly(); // no API key: read-only showcase
   const [busy, setBusy] = useState<string | null>(null);
   const sheetEl = useRef<HTMLDivElement | null>(null);
 
@@ -836,7 +837,11 @@ export function Designer({
           </span>}
         </span>
         <span className="vr" />
-        {readOnly ? (
+        {locked ? (
+          <span className="pf-lock-chip" title='An API key is required. Click "Request Demo" in the toolbar to get a free one.'>
+            &#128274; Read-only &middot; API key needed to edit
+          </span>
+        ) : readOnly ? (
           <button className="primary" onClick={newDraft} disabled={busy !== null}>New draft version</button>
         ) : (
           <>

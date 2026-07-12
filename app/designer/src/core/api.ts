@@ -13,6 +13,11 @@ export function setDemoKey(key: string | null) {
   if (key) localStorage.setItem(DEMO_KEY_STORAGE, key);
   else localStorage.removeItem(DEMO_KEY_STORAGE);
 }
+/** No demo key stored -> the app is a read-only showcase (server enforces it too). */
+export function isReadOnly(): boolean {
+  return !getDemoKey();
+}
+
 function demoHeaders(): Record<string, string> {
   const k = getDemoKey();
   return k ? { 'x-demo-key': k } : {};

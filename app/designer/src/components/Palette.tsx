@@ -60,14 +60,6 @@ export function Palette({
         />
       ))}
 
-      <h3>Document</h3>
-
-      <PaletteItem
-        id="new-page:WATERMARK"
-        label="Watermark"
-        iconSvg={ELEMENT_ICON_SVGS.WATERMARK}
-      />
-
       {([
         [
           'Content',
@@ -119,8 +111,7 @@ export function Palette({
         </>
       )}
       <p className="palette-hint">
-        Drag Watermark anywhere onto the sheet.
-        Other content belongs inside a window.
+        Content belongs inside a window.
         Save any window as a reusable block from
         its properties.
       </p>

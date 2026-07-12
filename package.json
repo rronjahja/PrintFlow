@@ -7,7 +7,9 @@
     "start": "node server.js",
     "db:init": "node -e \"require('./scripts/init-db')()\""
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "express": "^4.19.2",
     "mysql2": "^3.11.0",
@@ -16,7 +18,8 @@
     "pdfkit": "^0.15.0",
     "qrcode": "^1.5.3",
     "bwip-js": "^4.5.1",
-    "pdfjs-dist": "3.11.174"
+    "pdfjs-dist": "3.11.174",
+    "nodemailer": "^6.9.14"
   },
   "optionalDependencies": {}
 }
