@@ -516,43 +516,101 @@
 
 /* ── read-only showcase (no API key) ─────────────────────────────────── */
 .pf-lock-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 18px;
-  padding: 14px 18px;
-  border: 1px solid #f0cf8a;
-  border-left: 4px solid #DAA33C;
-  border-radius: 8px;
-  background: #fdf6e7;
-  color: #5c4a22;
-  font-size: 13.5px;
-  line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    border: 1px solid #f0cf8a;
+    border-left: 4px solid #DAA33C;
+    border-radius: 8px;
+    background: #fdf6e7;
+    color: #5c4a22;
+    font-size: 13.5px;
+    line-height: 1.5;
 }
-.pf-lock-bar strong { color: #3d3115; }
-.pf-lock-icon { font-size: 20px; line-height: 1; }
+
+.pf-lock-bar strong {
+    color: #3d3115;
+}
+
+.pf-lock-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
 .pf-lock-cta {
-  margin-left: auto;
-  flex: 0 0 auto;
-  font-weight: 600;
-  color: #a97717;
-  white-space: nowrap;
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: #a97717;
+    white-space: nowrap;
 }
+
 .pf-lock-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1px solid #f0cf8a;
-  border-radius: 50px;
-  background: #fdf6e7;
-  color: #7a5f1f;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: help;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid #f0cf8a;
+    border-radius: 50px;
+    background: #fdf6e7;
+    color: #7a5f1f;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: help;
 }
+
 @media (max-width: 900px) {
-  .pf-lock-bar { flex-wrap: wrap; }
-  .pf-lock-cta { margin-left: 0; }
+    .pf-lock-bar {
+        flex-wrap: wrap;
+    }
+
+    .pf-lock-cta {
+        margin-left: 0;
+    }
+}
+
+
+/* ── greeting badge lives on the left, next to the logo ──────────────── */
+.brandbar .demo-badge-wrap {
+    margin-left: 14px;
+}
+
+/* ── spent quota: the Request Demo button turns into a nudge ─────────── */
+.pricing-btn.spent {
+    background: #DAA33C;
+    border-color: #DAA33C;
+    color: #ffffff;
+    animation: pf-spent-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes pf-spent-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(218, 163, 60, 0.5);
+    }
+
+    70% {
+        box-shadow: 0 0 0 12px rgba(218, 163, 60, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(218, 163, 60, 0);
+    }
+}
+
+
+/* ── badge: greeting + licensee side by side ─────────────────────────── */
+.demo-badge-company {
+    white-space: nowrap;
+    opacity: 0.92;
+}
+
+@media (max-width: 1100px) {
+
+    .demo-badge-company,
+    .demo-badge-company+.demo-badge-sep {
+        display: none;
+    }
 }

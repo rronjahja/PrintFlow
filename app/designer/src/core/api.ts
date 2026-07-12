@@ -11,11 +11,22 @@ export function getDemoKey(): string | null {
 }
 export function setDemoKey(key: string | null) {
   if (key) localStorage.setItem(DEMO_KEY_STORAGE, key);
-  else localStorage.removeItem(DEMO_KEY_STORAGE);
+  else { localStorage.removeItem(DEMO_KEY_STORAGE); localStorage.removeItem('printflow-demo-exhausted'); }
+  notifyDemoChange();
 }
-/** No demo key stored -> the app is a read-only showcase (server enforces it too). */
+const EXHAUSTED_FLAG = 'printflow-demo-exhausted';
+
+/** Key added, removed or spent: everything showing licence state re-reads itself. */
+export const DEMO_CHANGE_EVENT = 'printflow-demo-change';
+export function notifyDemoChange() {
+  try { window.dispatchEvent(new Event(DEMO_CHANGE_EVENT)); } catch { /* SSR */ }
+}
+
+/** Read-only when there is no key, or when the key's PDF quota is spent.
+ *  Mirrors the server guard; the server is still the authority. */
 export function isReadOnly(): boolean {
-  return !getDemoKey();
+  if (!getDemoKey()) return true;
+  return localStorage.getItem(EXHAUSTED_FLAG) === '1';
 }
 
 function demoHeaders(): Record<string, string> {
@@ -24,6 +35,8 @@ function demoHeaders(): Record<string, string> {
 }
 
 export interface DemoUsage {
+  status?: string;
+  exhausted?: boolean;
   firstName: string;
   lastName: string;
   email: string;
@@ -51,7 +64,14 @@ export async function getDemoUsage(key?: string): Promise<DemoUsage> {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new Error(body?.error?.message ?? `Request failed (${res.status})`);
-  return body as DemoUsage;
+  const usage = body as DemoUsage;
+  try {
+    const spent = usage.exhausted ?? (usage.generations.used >= usage.generations.max);
+    const was = localStorage.getItem(EXHAUSTED_FLAG) === '1';
+    localStorage.setItem(EXHAUSTED_FLAG, spent ? '1' : '0');
+    if (spent !== was) notifyDemoChange();
+  } catch { /* private mode */ }
+  return usage;
 }
 
 async function http<T>(url: string, init?: RequestInit): Promise<T> {

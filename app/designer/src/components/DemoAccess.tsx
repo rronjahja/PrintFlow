@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Notify } from '../App';
-import { DemoUsage, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
+import {DEMO_CHANGE_EVENT, DemoUsage, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
 import { IconCheck } from './AppIcons';
 
 /** Small inline icons local to the demo-access UI (same stroke style as AppIcons). */
@@ -170,7 +170,7 @@ function InsertKeyModal({ onClose, notify, onActivated }: {
     setError(null);
     try {
       const u = await getDemoUsage(k); // validates before saving
-      setDemoKey(k);
+      setDemoKey(k);                    // broadcasts DEMO_CHANGE_EVENT
       setUsage(u);
       notify('success', `Welcome, ${u.firstName}!`, 'Your demo workspace is active.');
     } catch (e) {
@@ -180,10 +180,15 @@ function InsertKeyModal({ onClose, notify, onActivated }: {
     }
   };
 
+  /* The key is live the moment `usage` is set. Whichever way this modal is
+     dismissed - the X, the backdrop, Escape or "Start designing" - the parent
+     has to hear about it, or the toolbar keeps showing the old state. */
+  const finish = () => { if (usage) onActivated(); onClose(); };
+
   return (
-    <ModalPortal onClose={onClose}>
+    <ModalPortal onClose={finish}>
       <div className="demo-modal" role="dialog" aria-modal="true" aria-label="Insert API key">
-        <button className="demo-close" aria-label="Close" onClick={onClose}>×</button>
+        <button className="demo-close" aria-label="Close" onClick={finish}>×</button>
         <div className="demo-hero">
           <div className="demo-hero-badge"><IconKey /></div>
           <h2>Insert your API key</h2>
@@ -206,7 +211,7 @@ function InsertKeyModal({ onClose, notify, onActivated }: {
             </div>
             <p className="demo-fineprint">Your licence badge now lives in the toolbar.</p>
             <div className="demo-actions">
-              <button className="primary" onClick={() => { onActivated(); onClose(); }}>Start designing</button>
+              <button className="primary" onClick={finish}>Start designing</button>
             </div>
           </div>
         ) : (
@@ -235,8 +240,8 @@ function InsertKeyModal({ onClose, notify, onActivated }: {
 export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
   const [usage, setUsage] = useState<DemoUsage | null>(null);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(!!getDemoKey());
   const ref = useRef<HTMLDivElement | null>(null);
-  const active = !!getDemoKey();
 
   const load = useCallback(() => {
     if (!getDemoKey()) { setUsage(null); return; }
@@ -244,6 +249,14 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
   }, []);
 
   useEffect(load, [load, refreshToken]);
+
+  /* a key was inserted, removed or spent anywhere in the app */
+  useEffect(() => {
+    const onChange = () => { setActive(!!getDemoKey()); load(); };
+    window.addEventListener(DEMO_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(DEMO_CHANGE_EVENT, onChange);
+  }, [load]);
+
   useEffect(() => {
     if (!active) return;
     const t = window.setInterval(load, 20000);
@@ -278,7 +291,9 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
     <div className="demo-badge-wrap" ref={ref}>
       <button className={`demo-badge${full ? ' full' : ''}`} title="Demo licence — click for details" onClick={() => setOpen((o) => !o)}>
         <span className="demo-badge-dot" />
-        <span className="demo-badge-licensee">Licensed to <b>{licensedTo}</b></span>
+        <span className="demo-badge-licensee">Hello <b>{usage.firstName}</b></span>
+        <span className="demo-badge-sep" />
+        <span className="demo-badge-company">Licensed to <b>{licensedTo}</b></span>
         <span className="demo-badge-sep" />
         <span className="demo-badge-count mono">{g.used}/{g.max}</span>
         <span className="demo-badge-unit">outputs</span>
@@ -289,7 +304,12 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
           <div className="demo-pop-head">{licensedTo}<span>{usage.email}</span></div>
           <div className="demo-pop-row"><span>PDF outputs</span><b className="mono">{g.used}/{g.max}</b></div>
           <div className="demo-pop-row"><span>Templates</span><b className="mono">{t.used}/{t.max}</b></div>
-          {full && <div className="demo-pop-full">All demo outputs used — contact us for a full licence.</div>}
+          {full && (
+            <div className="demo-pop-full">
+              All {g.max} demo outputs are used, so the workspace is read-only.
+              Request a new demo key from the toolbar to keep building.
+            </div>
+          )}
           <button className="linkish demo-remove" onClick={() => { setDemoKey(null); window.location.reload(); }}>
             Remove key from this browser
           </button>
@@ -300,7 +320,30 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
 }
 
 /* ── Toolbar dropdown: Request Demo ──────────────────────────────────── */
-export function PricingMenu({ notify, onKeyActivated }: { notify: Notify; onKeyActivated: () => void }) {
+export function PricingMenu({ notify, onKeyActivated, refreshToken }: {
+  notify: Notify;
+  onKeyActivated: () => void;
+  refreshToken?: number;
+}) {
+  /* A live key hides this menu. A spent key brings it back, so the visitor can ask for another. */
+  const [hasKey, setHasKey] = useState(!!getDemoKey());
+  const [spent, setSpent] = useState(false);
+
+  const sync = useCallback(() => {
+    const k = !!getDemoKey();
+    setHasKey(k);
+    if (!k) { setSpent(false); return; }
+    getDemoUsage()
+      .then((u) => setSpent(u.exhausted ?? (u.generations.used >= u.generations.max)))
+      .catch(() => setSpent(false));
+  }, []);
+
+  useEffect(sync, [sync, refreshToken]);
+  useEffect(() => {
+    window.addEventListener(DEMO_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(DEMO_CHANGE_EVENT, sync);
+  }, [sync]);
+
   const [open, setOpen] = useState(false);
   const [modal, setModal] = useState<'request' | 'insert' | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -314,10 +357,14 @@ export function PricingMenu({ notify, onKeyActivated }: { notify: Notify; onKeyA
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
 
+  // licensed and still has outputs left: nothing to ask for.
+  // never disappear while one of our own modals is open, or it would unmount with us.
+  if (hasKey && !spent && !modal) return null;
+
   return (
     <div className="appmenu" ref={ref}>
-      <button className="pricing-btn with-icon" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <IconRocket /> Request Demo
+      <button className={`pricing-btn with-icon${spent ? ' spent' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <IconRocket /> {spent ? 'Request New Demo Key' : 'Request Demo'}
       </button>
       {open && (
         <div className="appmenu-pop pricing-pop" role="menu">

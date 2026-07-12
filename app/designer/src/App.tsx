@@ -413,9 +413,13 @@ export default function App() {
         <>
           <div className="toolbar brandbar">
             <BrandLogo />
-            <span className="spacer" />
             <DemoUsageBadge refreshToken={demoRefresh} />
-            <PricingMenu notify={notify} onKeyActivated={() => { setDemoRefresh((n) => n + 1); setView({ page: 'list' }); window.location.reload(); }} />
+            <span className="spacer" />
+            <PricingMenu
+              notify={notify}
+              refreshToken={demoRefresh}
+              onKeyActivated={() => { setDemoRefresh((n) => n + 1); setView({ page: 'list' }); window.location.reload(); }}
+            />
             <AppMenu
               theme={theme}
               onTheme={setTheme}
