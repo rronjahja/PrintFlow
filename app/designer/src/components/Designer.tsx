@@ -133,20 +133,33 @@ export function Designer({
     [templateId]
   );
 
+  /* Load ONCE per template.
+     This effect dispatches { type: 'load' }, which replaces the whole layout with
+     whatever is stored on the server. If it ever re-runs while the user is editing,
+     every unsaved window and element is silently thrown away. It used to re-run on
+     any re-render, because `onBack` arrived as a fresh arrow function each time and
+     sat in the dependency array: adding a bound element fired a toast -> App
+     re-rendered -> new onBack -> reload -> the work vanished.
+     The ref makes that impossible regardless of how the props are passed. */
+  const loadedFor = useRef<string | null>(null);
   useEffect(() => {
+    if (loadedFor.current === templateId) return;
+    loadedFor.current = templateId;
     load().catch((e) => {
       const code = String((e as { code?: string })?.code ?? '');
       const msg = String(e?.message ?? e);
       // Template was deleted or its ID is stale (e.g. after a redeploy that reset the DB).
       // Don't strand the user on a dead template — send them back to the list.
       if (code === '404' || /\b404\b|not found/i.test(msg)) {
+        loadedFor.current = null; // let a retry happen if they come back
         notify('error', 'Template not found', 'It may have been deleted. Returning to your templates.');
         onBack();
       } else {
+        loadedFor.current = null;
         notify('error', 'Could not load template', msg);
       }
     });
-  }, [load, notify, onBack]);
+  }, [templateId, load, notify, onBack]);
 
   const switchVersion = async (v: TemplateVersion) => {
     if (state.dirty && !window.confirm('Discard unsaved changes?')) return;

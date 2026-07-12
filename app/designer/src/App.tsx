@@ -6,7 +6,7 @@ import { Designer } from './components/Designer';
 import { TemplateSettingsModal } from './components/TemplateSettingsModal';
 import { IconChart, IconCheck, IconCopy, IconDoc, IconGear, IconMoon, IconPencil, IconPlus, IconRename, IconSearch, IconSliders, IconSun, IconTrash, IconTypeCertificate, IconTypeDeliveryNote, IconTypeGeneric, IconTypeInvoice, IconTypePurchaseOrder, IconTypeQuotation, IconTypeReport, IconUpload } from './components/AppIcons';
 import { AppFooter, BrandLogo, PRODUCT_DESCRIPTION, PRODUCT_TAGLINE } from './components/Brand';
-import { DemoUsageBadge, PricingMenu } from './components/DemoAccess';
+import { DemoUsageBadge, PricingMenu, DemoLicensee } from './components/DemoAccess';
 
 const LOCK_MSG = 'An API key is required. Click "Request Demo" in the toolbar to get a free one.';
 
@@ -407,6 +407,11 @@ export default function App() {
     window.setTimeout(() => setToasts((ts) => ts.filter((t) => t.id !== id)), 5200);
   }, []);
 
+  /* Must be referentially stable. Designer's load effect depends on it, and a
+     fresh arrow on every render re-runs that effect, which re-fetches the saved
+     version and throws away unsaved work. */
+  const goToList = useCallback(() => setView({ page: 'list' }), []);
+
   return (
     <div className="shell">
       {view.page === 'list' ? (
@@ -415,6 +420,7 @@ export default function App() {
             <BrandLogo />
             <DemoUsageBadge refreshToken={demoRefresh} />
             <span className="spacer" />
+            <DemoLicensee refreshToken={demoRefresh} />
             <PricingMenu
               notify={notify}
               refreshToken={demoRefresh}
@@ -436,7 +442,7 @@ export default function App() {
       ) : (
         <Designer
           templateId={view.id}
-          onBack={() => setView({ page: 'list' })}
+          onBack={goToList}
           notify={notify}
         />
       )}

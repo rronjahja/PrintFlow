@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Notify } from '../App';
-import {DEMO_CHANGE_EVENT, DemoUsage, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
+import { DEMO_CHANGE_EVENT, DemoUsage, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
 import { IconCheck } from './AppIcons';
 
 /** Small inline icons local to the demo-access UI (same stroke style as AppIcons). */
@@ -293,8 +293,6 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
         <span className="demo-badge-dot" />
         <span className="demo-badge-licensee">Hello <b>{usage.firstName}</b></span>
         <span className="demo-badge-sep" />
-        <span className="demo-badge-company">Licensed to <b>{licensedTo}</b></span>
-        <span className="demo-badge-sep" />
         <span className="demo-badge-count mono">{g.used}/{g.max}</span>
         <span className="demo-badge-unit">outputs</span>
         <i className="demo-badge-bar"><i style={{ width: `${pct}%` }} /></i>
@@ -320,6 +318,33 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
 }
 
 /* ── Toolbar dropdown: Request Demo ──────────────────────────────────── */
+/** "Licensed to <company>" — quiet, grey, no chrome. Sits by the settings button. */
+export function DemoLicensee({ refreshToken }: { refreshToken?: number }) {
+  const [usage, setUsage] = useState<DemoUsage | null>(null);
+  const [active, setActive] = useState(!!getDemoKey());
+
+  const load = useCallback(() => {
+    if (!getDemoKey()) { setUsage(null); return; }
+    getDemoUsage().then(setUsage).catch(() => setUsage(null));
+  }, []);
+
+  useEffect(load, [load, refreshToken]);
+  useEffect(() => {
+    const onChange = () => { setActive(!!getDemoKey()); load(); };
+    window.addEventListener(DEMO_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(DEMO_CHANGE_EVENT, onChange);
+  }, [load]);
+
+  if (!active || !usage) return null;
+  const licensedTo = usage.licensedTo ?? usage.company ?? `${usage.firstName} ${usage.lastName}`;
+
+  return (
+    <span className="demo-licensee" title={`Licensed to ${licensedTo}`}>
+      Licensed to <b>{licensedTo}</b>
+    </span>
+  );
+}
+
 export function PricingMenu({ notify, onKeyActivated, refreshToken }: {
   notify: Notify;
   onKeyActivated: () => void;
