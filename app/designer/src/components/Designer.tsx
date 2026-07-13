@@ -96,6 +96,17 @@ export function Designer({
   const versions = template?.versions ?? [];
   const version = versions.find((v) => v.ID === versionId) ?? null;
   const readOnly = !version || version.status !== 'DRAFT';
+
+  /* E-invoicing only applies to invoices. The tab stays available for a template
+     that already has a config, so it can still be inspected or turned off after
+     someone changed the document type. */
+  const showEInvoice =
+    (template?.documentType || '').toUpperCase() === 'INVOICE' || !!state.layout.einvoice?.enabled;
+
+  /* don't strand the user on a tab that just disappeared */
+  useEffect(() => {
+    if (!showEInvoice && tab === 'einvoice') setTab('props');
+  }, [showEInvoice, tab]);
   const snap = useCallback((v: number) => (grid ? Math.round(v / 5) * 5 : Math.round(v)), [grid]);
   const pages = layoutPages(state.layout);
   useEffect(() => { if (currentPage > pages) setCurrentPage(pages); }, [pages, currentPage]);
@@ -433,7 +444,7 @@ export function Designer({
   const clipboard = useRef<{ kind: 'window' | 'element'; data: LayoutWindow | LayoutElement } | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
-  const [sideW, setSideW] = useState(296);
+  const [sideW, setSideW] = useState(381);   
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const sideDrag = useRef<{ x: number; w: number } | null>(null);
@@ -945,7 +956,9 @@ export function Designer({
                   Data{issues?.length ? ` (${issues.length})` : ''}
                 </button>
                 <button className={tab === 'preview' ? 'active' : ''} onClick={() => setTab('preview')}>Preview</button>
-                <button className={`tab-einvoice${tab === 'einvoice' ? ' active' : ''}`} onClick={() => setTab('einvoice')}>E-Invoice</button>
+                {showEInvoice && (
+                  <button className={`tab-einvoice${tab === 'einvoice' ? ' active' : ''}`} onClick={() => setTab('einvoice')}>E-Invoice</button>
+                )}
                 {hasDemoKey && (
                   <button className={`tab-postman${tab === 'postman' ? ' active' : ''}`} onClick={() => setTab('postman')}>Try in Postman</button>
                 )}

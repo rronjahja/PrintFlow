@@ -71,9 +71,9 @@
     letter-spacing: 0.02em;
     padding: 3px 8px;
     border-radius: 999px;
-    color: #1d49a8;
-    background: rgba(36, 86, 196, 0.12);
-    border: 1px solid rgba(36, 86, 196, 0.35);
+    color: #0b8a5c;
+    background: rgba(16, 163, 108, 0.12);
+    border: 1px solid rgba(16, 163, 108, 0.35);
     white-space: nowrap;
 }
 
@@ -93,12 +93,12 @@
 
 .ei-checkrow em {
     font-style: normal;
-    color: #1d49a8;
+    color: #0b8a5c;
     font-weight: 700;
 }
 
 .ei-ok {
-    color: #2456c4;
+    color: #10a36c;
     display: grid;
     place-items: center;
 }
@@ -263,8 +263,8 @@
     font-weight: 700;
     padding: 8px 12px;
     border-radius: 8px;
-    border: 1px solid #1d49a8;
-    background: linear-gradient(135deg, #3a72e0, #1d49a8);
+    border: 1px solid #0b8a5c;
+    background: linear-gradient(135deg, #12b57a, #0b8a5c);
     color: #fff;
     cursor: pointer;
     transition: filter 0.15s ease;
@@ -289,9 +289,9 @@
 }
 
 .ei-status.ok {
-    color: #173d8c;
-    background: rgba(36, 86, 196, 0.13);
-    border: 1px solid rgba(36, 86, 196, 0.4);
+    color: #0b6b48;
+    background: rgba(16, 163, 108, 0.13);
+    border: 1px solid rgba(16, 163, 108, 0.4);
 }
 
 .ei-status.fail {
@@ -422,15 +422,19 @@
 }
 
 /* accent text needs a lighter blue on dark surfaces */
-[data-theme='dark'] .ei-chip,
-[data-theme='dark'] .ei-checkrow em,
-[data-theme='dark'] .ei-ok,
 [data-theme='dark'] .ei-download:hover,
 [data-theme='dark'] .tabs .tab-einvoice,
 [data-theme='dark'] .tabs .tab-einvoice.active {
     color: #5b8def;
 }
 
+/* the validation badges stay green: they read as "passed", not as brand accent */
+[data-theme='dark'] .ei-chip,
+[data-theme='dark'] .ei-checkrow em,
+[data-theme='dark'] .ei-ok {
+    color: #7ee2b8;
+}
+
 [data-theme='dark'] .ei-status.ok {
-    color: #a8c8ff;
+    color: #7ee2b8;
 }

@@ -46,10 +46,20 @@
   background: transparent;
 }
 
+/* The numeric fields share the row's spare width instead of being pinned, so a
+   wider properties panel gives wider inputs (4- and 5-digit canvas sizes stay
+   readable). --prop-num-w is the floor. The pt suffix and the spinner arrows
+   keep their reserved lanes on the right (see .num-unit above). */
+.pform .prow2>.prow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .pform .prow2 .prow>.num-unit {
-  width: 86px;
-  min-width: 86px;
-  max-width: 86px;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: var(--prop-num-w, 92px);
+  max-width: none;
 }
 
 .pform input[type='number']::-webkit-outer-spin-button,

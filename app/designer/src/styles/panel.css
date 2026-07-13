@@ -1,6 +1,6 @@
 /* ── Right panel ── */
 .side {
-  width: 296px;
+  width: 371px;
   flex: none;
   background: var(--panel);
   border-left: 1px solid var(--line);
@@ -8,7 +8,7 @@
   flex-direction: column;
   min-height: 0;
 
-  --prop-num-w: 74px;
+  --prop-num-w: 92px;
 }
 
 .tabs {
@@ -157,12 +157,20 @@
   flex: none;
 }
 
+/* The number fields SHARE the row's spare width instead of being pinned to a
+   fixed px value, so a wider properties panel actually means wider inputs
+   (4-digit canvas sizes stay readable). --prop-num-w is now the floor. */
+.prow2 .prow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .prow2 .prow>input[type='number'],
 .prow2 .prow>.num-unit {
-  flex: none;
-  width: var(--prop-num-w, 74px);
+  flex: 1 1 auto;
+  width: auto;
   min-width: var(--prop-num-w, 74px);
-  max-width: var(--prop-num-w, 74px);
+  max-width: none;
 }
 
 .prow2 .prow>.num-unit input[type='number'] {
