@@ -278,3 +278,121 @@ export async function updateTemplateSettings(
 ): Promise<void> {
   await http(`${ODATA}/Templates(${id})`, { method: 'PATCH', body: JSON.stringify(patch) });
 }
+/* ── e-invoice (ZUGFeRD / Factur-X) ─────────────────────────────────── */
+
+export interface EInvoiceFinding {
+  rule: string;
+  level: 'error' | 'warning';
+  ok: boolean;
+  message: string;
+  hint?: string;
+}
+
+export interface EInvoiceCheckResult {
+  standard: string;
+  profile: string;
+  conformance: string;
+  xmlFileName: string;
+  xml: string;
+  model: {
+    number?: string;
+    issueDate?: string;
+    currency: string;
+    seller?: string;
+    buyer?: string;
+    lines: number;
+    totals: { lineTotal?: number; taxBasisTotal?: number; taxTotal?: number; grandTotal?: number; duePayable?: number };
+    taxBreakdown: { category: string; rate: number; basis: number; tax: number }[];
+  };
+  preflight: {
+    ok: boolean;
+    rulesChecked: number;
+    errors: EInvoiceFinding[];
+    warnings: EInvoiceFinding[];
+    checks: EInvoiceFinding[];
+  };
+}
+
+/** Stateless EN 16931 compliance check for the current (unsaved) config + sample data. */
+export async function einvoiceCheck(einvoice: unknown, data: unknown): Promise<EInvoiceCheckResult> {
+  return http('/api/v1/einvoice/check', { method: 'POST', body: JSON.stringify({ einvoice, data }) });
+}
+
+/* ── e-invoice checker (receiving side) ─────────────────────────────── */
+
+export interface ParsedParty {
+  name?: string;
+  street?: string;
+  zip?: string;
+  city?: string;
+  country?: string;
+  vatId?: string;
+  taxNumber?: string;
+  email?: string;
+}
+
+export interface ParsedTaxGroup {
+  category?: string;
+  rate?: number;
+  basis?: number;
+  tax?: number;
+  exemptionReason?: string;
+  exemptionReasonCode?: string;
+}
+
+export interface EInvoiceParseResult {
+  source: { type: 'pdf' | 'xml'; fileName?: string; embeddedFileName?: string; attachments?: string[] };
+  syntax: 'CII' | 'UBL';
+  standard: string;
+  guideline?: string;
+  profile: string;
+  profileLabel: string;
+  typeCodeLabel?: string;
+  ok: boolean;
+  invoice: {
+    number?: string;
+    typeCode?: string;
+    issueDate?: string;
+    dueDate?: string;
+    deliveryDate?: string;
+    currency?: string;
+    buyerReference?: string;
+    seller: ParsedParty;
+    buyer: ParsedParty;
+    payment: { iban?: string; bic?: string };
+    lines: { id: string; name?: string; quantity?: number; unit?: string; unitPrice?: number; netAmount?: number; taxCategory?: string; taxPercent?: number }[];
+    allowances: { amount?: number; reason?: string }[];
+    charges: { amount?: number; reason?: string }[];
+    taxBreakdown: ParsedTaxGroup[];
+    totals: {
+      lineTotal?: number; allowanceTotal?: number; chargeTotal?: number;
+      taxBasisTotal?: number; taxTotal?: number; rounding?: number;
+      grandTotal?: number; prepaid?: number; duePayable?: number;
+    };
+  };
+  findings: {
+    ok: boolean;
+    rulesChecked: number;
+    errors: EInvoiceFinding[];
+    warnings: EInvoiceFinding[];
+    checks: EInvoiceFinding[];
+  };
+}
+
+/** Sends an incoming invoice (PDF or XML) to the stateless parse endpoint. */
+export async function parseEInvoiceFile(file: File): Promise<EInvoiceParseResult> {
+  const isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+  const res = await fetch(`/api/v1/einvoice/parse?name=${encodeURIComponent(file.name)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': isPdf ? 'application/pdf' : 'application/xml' },
+    body: file
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || (body && body.error)) {
+    const err = (body && body.error) || {};
+    const e = new Error(err.message || `Request failed (${res.status})`) as Error & { code?: string };
+    e.code = err.code;
+    throw e;
+  }
+  return body as EInvoiceParseResult;
+}

@@ -49,6 +49,12 @@ if (designerDist) {
   app.get('/', (_req, res) => res.redirect('/designer/'));
 }
 
+/* ── public e-invoice checker (lead magnet, no login) ─────────────────── */
+// The checker lives inside the designer SPA (shared design system). These are
+// the short, shareable URLs that land on it.
+app.get('/e-rechnung-pruefen', (_req, res) => res.redirect(302, '/designer/e-rechnung-pruefen'));
+app.get('/pruefen', (_req, res) => res.redirect(301, '/e-rechnung-pruefen'));
+
 /* ── OData surface (templates, versions, blocks, events, assets, logs) ── */
 app.use(require('./lib/odata-shim').router());
 
@@ -89,6 +95,50 @@ app.post('/api/v1/templates/:templateId/generate', async (req, res) => {
   }
 });
 
+/** E-invoice only: returns the raw factur-x.xml (application/xml) for a
+ *  template with an enabled e-invoice config — for Peppol/email/portal
+ *  pipelines that don't need the PDF wrapper. Append ?format=json for a JSON
+ *  envelope with contentBase64 + the preflight report. Same key + quota
+ *  semantics as /generate. */
+app.post('/api/v1/templates/:templateId/einvoice.xml', async (req, res) => {
+  try {
+    if (!req.demo && demoKeys.publicMode()) {
+      return res.status(401).json(demoKeys.apiKeyRequiredBody());
+    }
+    if (req.demo) {
+      const okQuota = await demoKeys.consumeGeneration(req.demo);
+      if (!okQuota) {
+        const r = await demoKeys.quotaExceededResponse(req.demo);
+        return res.status(r.status).json(r.body);
+      }
+    }
+    const { version = 'latest', data } = req.body || {};
+    const result = await generation.generateEInvoiceXml({
+      templateKey: req.params.templateId, version, data,
+      user: (req.user && req.user.id) || 'api-user', tenantId: T(req)
+    });
+    if (String(req.query.format || '').toLowerCase() === 'json') {
+      const out = {
+        fileName: result.fileName,
+        mimeType: result.mimeType,
+        contentBase64: Buffer.from(result.xml, 'utf8').toString('base64'),
+        standard: result.standard,
+        profile: result.profile,
+        preflight: result.preflight,
+        status: 'SUCCESS'
+      };
+      if (req.demo) out.demo = await demoKeys.currentUsage(req.demo);
+      return res.json(out);
+    }
+    res.set('Content-Disposition', `inline; filename="${result.fileName}"`);
+    res.set('X-EInvoice-Profile', result.profile);
+    res.type('application/xml').send(result.xml);
+  } catch (err) {
+    if (req.demo) await demoKeys.refundGeneration(req.demo); // failed run doesn't count
+    sendError(res, err);
+  }
+});
+
 app.post('/api/v1/templates/:templateId/validate', async (req, res) => {
   try {
     const result = await generation.validate({
@@ -112,6 +162,68 @@ app.post('/api/v1/template-versions/:versionId/preview', async (req, res) => {
     res.json(result);
   } catch (err) { sendError(res, err); }
 });
+
+/* ── e-invoice (ZUGFeRD / Factur-X) compliance check ──────────────────── */
+// Stateless: the Designer sends the current (unsaved) einvoice config + the
+// sample data; the response is the EN 16931 preflight report + the CII XML.
+app.post('/api/v1/einvoice/check', async (req, res) => {
+  try {
+    const { einvoice, data } = req.body || {};
+    res.json(generation.einvoiceCheck({ einvoice, data }));
+  } catch (err) { sendError(res, err); }
+});
+
+/* ── e-invoice receiving: parse + audit an incoming invoice ───────────── */
+// Accepts a ZUGFeRD/Factur-X PDF or bare XML (CII or UBL, so XRechnung files
+// work too). Extracts the embedded factur-x.xml, parses it and audits the
+// declared values against the EN 16931 calculation rules. Stateless: the
+// file is processed in memory and never stored. Public (it powers the free
+// checker page), so writes nothing and is rate limited per client IP.
+const parseHits = new Map(); // ip -> [timestamps]
+function parseRateLimited(ip) {
+  const max = Number(process.env.EINVOICE_PARSE_RATE_MAX || 60);
+  const windowMs = Number(process.env.EINVOICE_PARSE_RATE_WINDOW_MS || 60 * 60 * 1000);
+  const now = Date.now();
+  const hits = (parseHits.get(ip) || []).filter((t) => now - t < windowMs);
+  if (hits.length >= max) { parseHits.set(ip, hits); return true; }
+  hits.push(now);
+  parseHits.set(ip, hits);
+  if (parseHits.size > 10000) {
+    for (const [k, v] of parseHits) if (!v.length || now - v[v.length - 1] > windowMs) parseHits.delete(k);
+  }
+  return false;
+}
+
+app.post('/api/v1/einvoice/parse',
+  express.raw({ type: ['application/pdf', 'application/xml', 'text/xml', 'application/octet-stream'], limit: '15mb' }),
+  async (req, res) => {
+    try {
+      if (parseRateLimited(req.ip)) {
+        return res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many checks from this address. Please try again later.' } });
+      }
+      let buf, name;
+      if (Buffer.isBuffer(req.body) && req.body.length) {
+        buf = req.body;
+        name = req.query.name;
+      } else {
+        const b = req.body || {};
+        if (!b.contentBase64) {
+          return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: "Send the file as the request body (Content-Type: application/pdf or application/xml) or as JSON with 'contentBase64'." } });
+        }
+        buf = Buffer.from(b.contentBase64, 'base64');
+        name = b.fileName;
+      }
+      const { parseEInvoice } = require('./lib/einvoice-parse');
+      const result = await parseEInvoice(buf, name);
+      res.json(result);
+    } catch (err) {
+      if (err && err.code && !(err instanceof AppError)) {
+        return sendError(res, new AppError(err.code, err.message));
+      }
+      sendError(res, err);
+    }
+  });
+
 
 const previewHtml = async (req, res) => {
   try {

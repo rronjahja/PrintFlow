@@ -1,0 +1,106 @@
+{
+  "invoice": {
+    "kind": "INVOICE",
+    "number": "RE-2026-0148",
+    "date": "2026-07-13",
+    "deliveryDate": "2026-06-30",
+    "dueDate": "2026-08-12",
+    "currency": "EUR",
+    "buyerReference": "04011000-12345-67",
+    "poNumber": "BST-2026-3391",
+    "note": "Vielen Dank für Ihren Auftrag. Zahlbar ohne Abzug bis zum 12.08.2026 unter Angabe der Rechnungsnummer."
+  },
+
+  "seller": {
+    "name": "Nordlicht Software GmbH",
+    "street": "Speicherstraße 14",
+    "zip": "20457",
+    "city": "Hamburg",
+    "country": "DE",
+    "vatId": "DE812345678",
+    "taxNumber": "22/815/04711",
+    "email": "rechnung@nordlicht-software.de",
+    "contactName": "Lena Brandt",
+    "phone": "+49 40 987654-20",
+    "footerText": "Nordlicht Software GmbH · Speicherstraße 14 · 20457 Hamburg · Geschäftsführer: Lena Brandt · Amtsgericht Hamburg HRB 145 872 · USt-IdNr. DE812345678"
+  },
+
+  "buyer": {
+    "name": "Rheinbau Immobilien AG",
+    "street": "Konrad-Adenauer-Ufer 41",
+    "cityLine": "50668 Köln",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "vatId": "DE199887766",
+    "email": "kreditoren@rheinbau-ag.de"
+  },
+
+  "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "terms": "Zahlbar innerhalb von 30 Tagen netto, ohne Abzug.",
+    "qr": "BCD\n002\n1\nSCT\nBYLADEM1001\nNordlicht Software GmbH\nDE02120300000000202051\nEUR23994.80\n\n\nRechnung RE-2026-0148"
+  },
+
+  "items": [
+    {
+      "description": "PrintFlow Enterprise – Jahreslizenz (unbegrenzte Dokumente)",
+      "quantity": 1,
+      "unit": "C62",
+      "unitLabel": "Stück",
+      "unitPrice": 12000,
+      "amount": 12000,
+      "taxPercent": 19,
+      "taxLabel": "19 %"
+    },
+    {
+      "description": "Implementierung & Customizing der Rechnungsvorlagen",
+      "quantity": 24,
+      "unit": "HUR",
+      "unitLabel": "Std.",
+      "unitPrice": 145,
+      "amount": 3480,
+      "taxPercent": 19,
+      "taxLabel": "19 %"
+    },
+    {
+      "description": "Schnittstelle SAP CPI – Einrichtung und Inbetriebnahme",
+      "quantity": 1,
+      "unit": "C62",
+      "unitLabel": "Pauschal",
+      "unitPrice": 2400,
+      "amount": 2400,
+      "taxPercent": 19,
+      "taxLabel": "19 %"
+    },
+    {
+      "description": "Anwenderschulung vor Ort (inkl. Reisekosten)",
+      "quantity": 2,
+      "unit": "DAY",
+      "unitLabel": "Tage",
+      "unitPrice": 980,
+      "amount": 1960,
+      "taxPercent": 19,
+      "taxLabel": "19 %"
+    },
+    {
+      "description": "Handbuch „E-Rechnung in der Praxis“ (gedruckt)",
+      "quantity": 15,
+      "unit": "C62",
+      "unitLabel": "Stück",
+      "unitPrice": 24,
+      "amount": 360,
+      "taxPercent": 7,
+      "taxLabel": "7 %"
+    }
+  ],
+
+  "totals": {
+    "net": 20200,
+    "vat19": 3769.6,
+    "vat7": 25.2,
+    "vat": 3794.8,
+    "gross": 23994.8
+  }
+}

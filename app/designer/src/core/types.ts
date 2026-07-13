@@ -323,6 +323,27 @@ export interface DataSourceRef {
   kind?: 'odata' | 'api' | 'paste';
 }
 
+/** ZUGFeRD / Factur-X e-invoice profiles supported by the server. */
+export type EInvoiceProfile = 'MINIMUM' | 'BASIC' | 'EN16931' | 'XRECHNUNG';
+
+/**
+ * E-invoice configuration stored in the layout. `map` holds binding paths for
+ * the invoice's logical fields (number, seller.name, lines, line.name, …).
+ * Values starting with '=' are literal constants (e.g. "=DE", "=19").
+ * Unset fields fall back to the server's default mapping.
+ */
+export interface EInvoiceConfig {
+  enabled: boolean;
+  profile: EInvoiceProfile;
+  map?: Record<string, string>;
+  /** VAT rate applied to lines without a mapped rate (e.g. 19) */
+  defaultTaxPercent?: number;
+  /** category for 0%-lines: Z (zero-rated, default), E (exempt), AE, K, G */
+  zeroTaxCategory?: string;
+  /** exemption reason text/code (BT-120/121) per category, overriding the built-in defaults */
+  exemptionReasons?: Record<string, { reason?: string; code?: string }>;
+}
+
 export interface Layout {
   page: PageConfig;
   /**
@@ -340,6 +361,8 @@ export interface Layout {
   metadata?: { title?: string; author?: string; subject?: string; keywords?: string };
   /** output options: pdfA emits tagged PDF/A-3b for archiving/accessibility */
   output?: { pdfA?: boolean };
+  /** e-invoice: embeds an EN 16931 Factur-X/ZUGFeRD XML into a PDF/A-3b document */
+  einvoice?: EInvoiceConfig;
   pageCount?: number;
   windows: LayoutWindow[];
   /** translations: { "de": { "Invoice": "Rechnung" }, ... } */

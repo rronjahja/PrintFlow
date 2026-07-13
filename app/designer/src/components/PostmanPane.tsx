@@ -5,7 +5,11 @@ import { IconCheck, IconCopy } from './AppIcons';
 /** "Try in Postman" — a copy-paste-ready request for this template's generate
  *  endpoint: URL, headers (incl. the visitor's own demo key) and the current
  *  sample data as the payload. One click copies an import-ready cURL command
- *  (Postman: Import → Raw text). */
+ *  (Postman: Import → Raw text).
+ *
+ *  Templates with an enabled e-invoice config additionally get a switch that
+ *  flips the example to POST …/einvoice.xml — the raw factur-x.xml instead of
+ *  the PDF. */
 
 /* Small local icons, same stroke style as AppIcons. */
 const ib = {
@@ -25,6 +29,9 @@ const IconEye = ({ off }: { off?: boolean }) => (
 );
 const IconKeySm = () => (
     <svg {...ib}><circle cx="5.4" cy="10.6" r="3" /><path d="M7.6 8.4L13.6 2.4M11 5l2 2M9 7l1.6 1.6" /></svg>
+);
+const IconXml = () => (
+    <svg {...ib}><path d="M5.5 5L2.8 8l2.7 3M10.5 5l2.7 3-2.7 3M9 3.5L7 12.5" /></svg>
 );
 
 /** Copy button with a transient "copied" state. */
@@ -54,20 +61,27 @@ function maskKey(k: string) {
 export function PostmanPane({
     templateName,
     sampleData,
-    hasPublished
+    hasPublished,
+    einvoiceEnabled
 }: {
     templateName: string;
     sampleData: string;
     hasPublished: boolean;
+    /** true when the template's layout has einvoice.enabled — shows the XML switch */
+    einvoiceEnabled?: boolean;
 }) {
     const demoKey = getDemoKey();
     const [showKey, setShowKey] = useState(false);
     const [usage, setUsage] = useState<DemoUsage | null>(null);
+    const [xmlMode, setXmlMode] = useState(false);
 
     useEffect(() => {
         if (!demoKey) return;
         getDemoUsage().then(setUsage).catch(() => setUsage(null));
     }, [demoKey]);
+
+    // template lost its e-invoice config while the switch was on
+    useEffect(() => { if (!einvoiceEnabled && xmlMode) setXmlMode(false); }, [einvoiceEnabled, xmlMode]);
 
     /* No key in this browser (edge case — the tab is normally hidden). */
     if (!demoKey) {
@@ -82,17 +96,21 @@ export function PostmanPane({
         );
     }
 
-    const url = `${window.location.origin}/api/v1/templates/${encodeURIComponent(templateName)}/generate`;
+    const endpoint = xmlMode ? 'einvoice.xml' : 'generate';
+    const url = `${window.location.origin}/api/v1/templates/${encodeURIComponent(templateName)}/${endpoint}`;
 
     let dataObj: unknown = {};
     try { dataObj = JSON.parse(sampleData); } catch { /* keep {} */ }
-    const body = JSON.stringify({ version: 'latest', returnMode: 'base64', data: dataObj }, null, 2);
+    const bodyObj = xmlMode
+        ? { version: 'latest', data: dataObj }
+        : { version: 'latest', returnMode: 'base64', data: dataObj };
+    const body = JSON.stringify(bodyObj, null, 2);
 
     const curl = [
         `curl -X POST "${url}"`,
         `  -H "Content-Type: application/json"`,
         `  -H "x-demo-key: ${demoKey}"`,
-        `  -d '${JSON.stringify({ version: 'latest', returnMode: 'base64', data: dataObj })}'`
+        `  -d '${JSON.stringify(bodyObj)}'`
     ].join(' \\\n');
 
     const remaining = usage ? Math.max(0, usage.generations.max - usage.generations.used) : null;
@@ -107,6 +125,31 @@ export function PostmanPane({
                     <p>Call this template from your own systems — everything below is ready to copy.</p>
                 </div>
             </div>
+
+            {/* e-invoice XML switch: only for templates with einvoice enabled */}
+            {einvoiceEnabled && (
+                <div className={`pm-mode${xmlMode ? ' on' : ''}`}>
+                    <span className="pm-mode-icon"><IconXml /></span>
+                    <div className="pm-mode-text">
+                        <b>E-Invoice XML</b>
+                        <span>
+                            {xmlMode
+                                ? <>Returns the raw <i className="mono">factur-x.xml</i> (EN&nbsp;16931) — no PDF.</>
+                                : <>Switch on to request the bare XML instead of the PDF/A-3b document.</>}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        className={`pm-switch${xmlMode ? ' on' : ''}`}
+                        role="switch"
+                        aria-checked={xmlMode}
+                        aria-label="Request the e-invoice XML instead of the PDF"
+                        onClick={() => setXmlMode((v) => !v)}
+                    >
+                        <span className="pm-switch-knob" />
+                    </button>
+                </div>
+            )}
 
             {/* fastest path */}
             <div className="pm-quick">
@@ -165,10 +208,21 @@ export function PostmanPane({
             {/* what comes back */}
             <div className="pm-card">
                 <div className="pm-card-title">Response</div>
-                <p className="pm-resp">
-                    A JSON body with the finished PDF in <span className="mono">contentBase64</span> —
-                    decode it to get the PDF bytes. Pin an exact version with <span className="mono">"version": 2</span>.
-                </p>
+                {xmlMode ? (
+                    <p className="pm-resp">
+                        The raw <span className="mono">factur-x.xml</span> (<span className="mono">application/xml</span>) —
+                        the EN 16931 invoice, ready for Peppol, email or portal upload. Append
+                        <span className="mono"> ?format=json</span> to the URL for a JSON envelope with
+                        <span className="mono"> contentBase64</span> and the preflight report. Fails with
+                        <span className="mono"> EINVOICE_PREFLIGHT_FAILED</span> if the data violates EN 16931.
+                    </p>
+                ) : (
+                    <p className="pm-resp">
+                        A JSON body with the finished PDF in <span className="mono">contentBase64</span> —
+                        decode it to get the PDF bytes. Pin an exact version with <span className="mono">"version": 2</span>.
+                        {einvoiceEnabled && <> E-invoice templates additionally carry the XML in <span className="mono">einvoice.xmlBase64</span>.</>}
+                    </p>
+                )}
                 {remaining !== null && usage && (
                     <div className="pm-quota">
                         <span>Each successful call uses one generation</span>

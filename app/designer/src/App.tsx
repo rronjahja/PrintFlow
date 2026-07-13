@@ -7,6 +7,9 @@ import { TemplateSettingsModal } from './components/TemplateSettingsModal';
 import { IconChart, IconCheck, IconCopy, IconDoc, IconGear, IconMoon, IconPencil, IconPlus, IconRename, IconSearch, IconSliders, IconSun, IconTrash, IconTypeCertificate, IconTypeDeliveryNote, IconTypeGeneric, IconTypeInvoice, IconTypePurchaseOrder, IconTypeQuotation, IconTypeReport, IconUpload } from './components/AppIcons';
 import { AppFooter, BrandLogo, PRODUCT_DESCRIPTION, PRODUCT_TAGLINE } from './components/Brand';
 import { DemoUsageBadge, PricingMenu, DemoLicensee } from './components/DemoAccess';
+import { About } from './components/About';
+import { AboutMenu, AboutSection } from './components/AboutMenu';
+import { EInvoiceChecker } from './components/EInvoiceChecker';
 
 const LOCK_MSG = 'An API key is required. Click "Request Demo" in the toolbar to get a free one.';
 
@@ -378,9 +381,33 @@ function AppMenu({
 
 /* ── App shell ──────────────────────────────────────────────────────── */
 export default function App() {
+  /* The checker has its own shareable URL (/designer/e-rechnung-pruefen), so a
+     cold load on that path opens it directly. Everything else starts at the list. */
+  const CHECKER_PATH = '/designer/e-rechnung-pruefen';
   const [view, setView] = useState<
-    { page: 'list' } | { page: 'designer'; id: string } | { page: 'stats' }
-  >({ page: 'list' });
+    | { page: 'list' }
+    | { page: 'designer'; id: string }
+    | { page: 'stats' }
+    | { page: 'about'; section: AboutSection }
+    | { page: 'checker' }
+  >(() => (window.location.pathname.replace(/\/$/, '') === CHECKER_PATH ? { page: 'checker' } : { page: 'list' }));
+
+  /* Keep the address bar honest for the checker, and support the back button. */
+  const openChecker = useCallback(() => {
+    window.history.pushState({}, '', CHECKER_PATH);
+    setView({ page: 'checker' });
+  }, []);
+  const leaveChecker = useCallback(() => {
+    window.history.pushState({}, '', '/designer/');
+    setView({ page: 'list' });
+  }, []);
+  useEffect(() => {
+    const onPop = () => {
+      setView(window.location.pathname.replace(/\/$/, '') === CHECKER_PATH ? { page: 'checker' } : { page: 'list' });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [lang, setLang] = useState<string>(() => localStorage.getItem('formalize-lang') ?? 'en');
   const [theme, setTheme] = useState<string>(() => localStorage.getItem('formalize-theme') ?? 'light');
@@ -421,6 +448,7 @@ export default function App() {
             <DemoUsageBadge refreshToken={demoRefresh} />
             <span className="spacer" />
             <DemoLicensee refreshToken={demoRefresh} />
+            <AboutMenu onOpen={(section) => setView({ page: 'about', section })} onOpenChecker={openChecker} />
             <PricingMenu
               notify={notify}
               refreshToken={demoRefresh}
@@ -439,6 +467,10 @@ export default function App() {
         </>
       ) : view.page === 'stats' ? (
         <StatsView onBack={() => setView({ page: 'list' })} notify={notify} />
+      ) : view.page === 'about' ? (
+        <About section={view.section} onBack={() => setView({ page: 'list' })} onOpenChecker={openChecker} />
+      ) : view.page === 'checker' ? (
+        <EInvoiceChecker onBack={leaveChecker} />
       ) : (
         <Designer
           templateId={view.id}

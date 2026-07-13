@@ -47,6 +47,7 @@ export type EditorAction =
   | { type: 'set-theme'; theme: Layout['theme'] }
   | { type: 'set-fonts'; fonts: Layout['fonts'] }
   | { type: 'set-output'; metadata: Layout['metadata']; output: Layout['output'] }
+  | { type: 'set-einvoice'; einvoice: Layout['einvoice'] }
   | { type: 'set-page-count'; count: number }
   | { type: 'set-i18n'; i18n: Record<string, Record<string, string>> }
   | { type: 'reorder-window'; id: string; direction: 1 | -1 } // render order = z-order
@@ -271,6 +272,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const output = action.output && action.output.pdfA ? action.output : undefined;
       return push(state, { layout: { ...state.layout, metadata, output } });
     }
+    case 'set-einvoice':
+      return push(state, { layout: { ...state.layout, einvoice: action.einvoice && (action.einvoice.enabled || (action.einvoice.map && Object.keys(action.einvoice.map).length)) ? action.einvoice : undefined } });
     case 'set-fonts':
       return push(state, { layout: { ...state.layout, fonts: action.fonts && action.fonts.length ? action.fonts : undefined } });
     case 'set-theme':

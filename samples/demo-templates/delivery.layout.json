@@ -79,17 +79,6 @@
           "borderColor": "@line",
           "borderWidth": 1,
           "cornerRadius": 8
-        },
-        {
-          "id": "wm",
-          "type": "WATERMARK",
-          "binding": "status",
-          "fullPage": true,
-          "angle": -28,
-          "opacity": 0.05,
-          "color": "@primary",
-          "fontSize": 86,
-          "bold": true
         }
       ]
     },

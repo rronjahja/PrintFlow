@@ -18,6 +18,7 @@ import { Canvas, type Guides } from './Canvas';
 import { DiffModal, HistoryModal } from './HistoryDiff';
 import { PreviewPane } from './PreviewPane';
 import { PostmanPane } from './PostmanPane';
+import { EInvoicePane } from './EInvoicePane';
 import { LayersPanel } from './LayersPanel';
 import { Modals } from './Modals';
 import { DataPanel } from './DataPanel';
@@ -84,7 +85,7 @@ export function Designer({
     api.listBlocks().then(setBlocks).catch(() => setBlocks([]));
   }, []);
   useEffect(() => { refreshBlocks(); }, [refreshBlocks]);
-  const [tab, setTab] = useState<'props' | 'data' | 'preview' | 'postman'>('props');
+  const [tab, setTab] = useState<'props' | 'data' | 'preview' | 'einvoice' | 'postman'>('props');
   const hasDemoKey = !!api.getDemoKey();
   useEffect(() => { if (!hasDemoKey && tab === 'postman') setTab('props'); }, [hasDemoKey, tab]);
   const [issues, setIssues] = useState<ClientIssue[] | null>(null);
@@ -944,6 +945,7 @@ export function Designer({
                   Data{issues?.length ? ` (${issues.length})` : ''}
                 </button>
                 <button className={tab === 'preview' ? 'active' : ''} onClick={() => setTab('preview')}>Preview</button>
+                <button className={`tab-einvoice${tab === 'einvoice' ? ' active' : ''}`} onClick={() => setTab('einvoice')}>E-Invoice</button>
                 {hasDemoKey && (
                   <button className={`tab-postman${tab === 'postman' ? ' active' : ''}`} onClick={() => setTab('postman')}>Try in Postman</button>
                 )}
@@ -956,6 +958,14 @@ export function Designer({
                   templateName={template.name}
                   sampleData={state.sampleData}
                   hasPublished={versions.some((v) => v.status === 'PUBLISHED')}
+                  einvoiceEnabled={!!state.layout.einvoice?.enabled}
+                />
+              ) : tab === 'einvoice' ? (
+                <EInvoicePane
+                  cfg={state.layout.einvoice}
+                  sampleData={state.sampleData}
+                  readOnly={readOnly}
+                  dispatch={dispatch}
                 />
               ) : tab === 'props' ? (
                 multi.length >= 2 ? (
