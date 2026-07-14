@@ -149,7 +149,9 @@
 }
 
 @keyframes chk-spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* verdict */
@@ -176,10 +178,12 @@
     opacity: 0.85;
 }
 
+/* A valid invoice is a PASS, not brand accent: green carries the meaning here,
+   the same way red carries it for a rejected file. */
 .chk-verdict.ok {
-    color: #173d8c;
-    background: rgba(36, 86, 196, 0.12);
-    border: 1px solid rgba(36, 86, 196, 0.4);
+    color: #0b6b48;
+    background: rgba(16, 163, 108, 0.12);
+    border: 1px solid rgba(16, 163, 108, 0.4);
 }
 
 .chk-verdict.warn {
@@ -263,8 +267,13 @@
     margin-top: 1px;
 }
 
-.chk-finding.err .chk-finding-icon { color: #c9483a; }
-.chk-finding.warn .chk-finding-icon { color: #b07d18; }
+.chk-finding.err .chk-finding-icon {
+    color: #c9483a;
+}
+
+.chk-finding.warn .chk-finding-icon {
+    color: #b07d18;
+}
 
 .chk-rule {
     font-size: 10.5px;
@@ -433,7 +442,7 @@
 }
 
 [data-theme='dark'] .chk-verdict.ok {
-    color: #a8c8ff;
+    color: #7ee2b8;
 }
 
 [data-theme='dark'] .chk-verdict.warn {
