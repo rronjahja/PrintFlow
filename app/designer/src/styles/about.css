@@ -39,7 +39,7 @@
     right: 0;
     z-index: 80;
     min-width: 290px;
-    background: #fff;
+    background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 12px;
     box-shadow: 0 10px 32px rgba(15, 23, 42, 0.14);
@@ -209,7 +209,7 @@
     padding: 22px 28px 70px;
 }
 
-.abt-scroll > section {
+.abt-scroll>section {
     max-width: 860px;
     margin: 0 auto 54px;
 }
@@ -430,7 +430,7 @@
     border: 1px solid rgba(36, 86, 196, 0.3);
 }
 
-.abt-checker > div:not(.abt-checker-icon) {
+.abt-checker>div:not(.abt-checker-icon) {
     flex: 1;
     min-width: 220px;
 }
@@ -532,8 +532,20 @@
 }
 
 /* dark theme */
+/* --paper is the white A4 sheet and stays white by design, so the dropdown
+   needs a real dark surface. Hover matches the About page nav highlight. */
 [data-theme='dark'] .about-pop {
-    background: var(--paper);
+    background: #1b1e23;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='dark'] .about-item:hover {
+    background: rgba(91, 141, 239, 0.14);
+}
+
+[data-theme='dark'] .about-item-icon {
+    background: rgba(91, 141, 239, 0.14);
+    border-color: rgba(91, 141, 239, 0.35);
 }
 
 /* ── dark theme (see checker.css: --paper stays white by design) ───────── */

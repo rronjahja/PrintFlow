@@ -270,10 +270,3 @@
   font-family: var(--mono);
 }
 
-.watermark-spacing {
-  margin-top: 2px;
-}
-
-.watermark-remove {
-  margin-top: 4px;
-}

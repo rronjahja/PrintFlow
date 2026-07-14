@@ -173,6 +173,14 @@ export function Designer({
     });
   }, [templateId, load, notify, onBack]);
 
+  /* Leave the editor without saving. Only asks when there is something to lose:
+     a confirm on an unchanged draft is pure friction. The draft row itself is
+     untouched, so the last saved state stays on the server. */
+  const cancelDraft = () => {
+    if (state.dirty && !window.confirm('Discard your unsaved changes and return to the template list?')) return;
+    onBack();
+  };
+
   const switchVersion = async (v: TemplateVersion) => {
     if (state.dirty && !window.confirm('Discard unsaved changes?')) return;
     setVersionId(v.ID);
@@ -444,7 +452,7 @@ export function Designer({
   const clipboard = useRef<{ kind: 'window' | 'element'; data: LayoutWindow | LayoutElement } | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
-  const [sideW, setSideW] = useState(381);   
+  const [sideW, setSideW] = useState(381);   // 296 + ~2cm
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const sideDrag = useRef<{ x: number; w: number } | null>(null);
@@ -870,6 +878,14 @@ export function Designer({
           <button className="primary" onClick={newDraft} disabled={busy !== null}>New draft version</button>
         ) : (
           <>
+            <button
+              className="ghost"
+              onClick={cancelDraft}
+              disabled={busy !== null}
+              title={state.dirty ? 'Discard unsaved changes and go back' : 'Go back to the template list'}
+            >
+              Discard draft
+            </button>
             <button onClick={() => void save()} disabled={busy !== null || !state.dirty}>
               Save draft
             </button>
