@@ -3,6 +3,7 @@
  *  You can also apply an existing rule from the library (created in another template). */
 import { useEffect, useState } from 'react';
 import type { Notify } from '../App';
+import { Backdrop } from './Backdrop';
 
 interface Rule {
     ID?: string;
@@ -94,8 +95,8 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
     const libraryUnapplied = library.filter((r) => !appliedIds.has(r.ID));
 
     return (
-        <div className="modal-backdrop" onClick={onClose}>
-            <div className="modal rules-modal" onClick={(e) => e.stopPropagation()}>
+        <Backdrop className="modal-backdrop" onClose={onClose}>
+            <div className="modal rules-modal">
                 <div className="tp-head">
                     <strong>Rules · {templateName}</strong>
                     <span className="spacer" />
@@ -107,7 +108,7 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
                 <p className="palette-hint">
                     Rules run before rendering, in priority order, for <strong>this template</strong>. Conditions use the same
                     expression language as element visibility (<span className="mono">totals.gross &gt; 10000</span>) plus{' '}
-                    <span className="mono">_meta.documentType</span>, <span className="mono">_meta.language</span>. A rule is shared —
+                    <span className="mono">_meta.documentType</span>, <span className="mono">_meta.language</span>. A rule is shared:
                     editing it here updates every template that applies it.
                 </p>
 
@@ -121,7 +122,7 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
                                     <td>{r.name}{r.ownerTemplateId && r.ownerTemplateId !== templateId ? <span className="chip shared" title="Shared from another template">shared</span> : null}</td>
                                     <td className="mono">{r.condition}</td>
                                     <td>{ACTION_LABELS[r.actionType]}{r.configJson ? <div className="mono cfg">{r.configJson}</div> : null}</td>
-                                    <td>{r.active ? '✓' : '—'}</td>
+                                    <td>{r.active ? '✓' : '-'}</td>
                                     <td className="rule-actions">
                                         <button className="linkish" onClick={() => startEdit(r)}>edit</button>
                                         <button className="linkish" onClick={() => unlink(r)} title="Remove from this template (keeps it for others)">remove</button>
@@ -129,7 +130,7 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
                                     </td>
                                 </tr>
                             ))}
-                            {applied.length === 0 && <tr><td colSpan={6} className="muted">No rules applied to this template yet — create one, or apply an existing rule.</td></tr>}
+                            {applied.length === 0 && <tr><td colSpan={6} className="muted">No rules applied to this template yet. Create one, or apply an existing rule.</td></tr>}
                         </tbody>
                     </table>
                 )}
@@ -155,8 +156,8 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
                 )}
 
                 {edit && (
-                    <div className="modal-backdrop nested" onClick={() => setEdit(null)}>
-                        <div className="modal dsw" onClick={(e) => e.stopPropagation()}>
+                    <Backdrop className="modal-backdrop nested" onClose={() => setEdit(null)}>
+                        <div className="modal dsw">
                             <div className="tp-head"><strong>{edit.ID ? 'Edit rule (shared)' : 'New rule'}</strong><span className="spacer" /><button onClick={() => setEdit(null)}>×</button></div>
                             <div className="tp-row"><span className="tp-name">Name</span><input style={{ flex: 1 }} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="German invoices use DE template" /></div>
                             <div className="tp-row"><span className="tp-name">Priority</span><input type="number" value={edit.priority} onChange={(e) => setEdit({ ...edit, priority: Number(e.target.value) })} style={{ width: 80 }} /><span className="muted" style={{ fontSize: 10 }}>lower runs first</span></div>
@@ -180,9 +181,9 @@ export function RulesModal({ templateId, templateName, onClose, notify }: {
                                 <button className="primary" disabled={busy || !edit.name.trim() || !edit.condition.trim()} onClick={save}>{busy ? 'Saving…' : 'Save rule'}</button>
                             </div>
                         </div>
-                    </div>
+                    </Backdrop>
                 )}
             </div>
-        </div>
+        </Backdrop>
     );
 }

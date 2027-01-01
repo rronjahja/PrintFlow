@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { parseEInvoiceFile, EInvoiceParseResult } from '../core/api';
 import { BrandLogo } from './Brand';
 
-/** "E-Rechnung pruefen": the public, no-login e-invoice checker.
+/** "E-Rechnung prüfen": the public, no-login e-invoice checker.
  *  Drop a PDF or XML, get an EN 16931 report. Stateless, nothing is stored. */
 
 const ic = {
@@ -23,14 +23,23 @@ const money = (v?: number, cur?: string) =>
         ? '\u2013'
         : `${v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${cur ? ` ${cur}` : ''}`;
 
-function Finding({ f, kind }: { f: { rule: string; message: string }; kind: 'err' | 'warn' }) {
+function Finding({ f, kind }: { f: { rule: string; message: string; messageDe?: string }; kind: 'err' | 'warn' }) {
     return (
         <div className={`chk-finding ${kind}`}>
             <span className="chk-finding-icon">{kind === 'err' ? <IconFail /> : <IconWarn />}</span>
-            <div><span className="chk-rule mono">{f.rule}</span> {f.message}</div>
+            <div><span className="chk-rule mono">{f.rule}</span> {f.messageDe ?? f.message}</div>
         </div>
     );
 }
+
+/** 2026-07-13 -> 13.07.2026 */
+const day = (v?: string) => v?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');
+
+/** The document type in German; other codes keep the label of the server. */
+const TYPES: Record<string, string> = {
+    '380': 'Rechnung', '381': 'Gutschrift (Storno)', '384': 'Korrekturrechnung', '389': 'Gutschrift (Selbstfakturierung)', '326': 'Teilrechnung',
+    '875': 'Abschlagsrechnung (Bau)', '876': 'Teilschlussrechnung (Bau)', '877': 'Schlussrechnung (Bau)'
+};
 
 function Meta({ label, value }: { label: string; value?: string }) {
     return (
@@ -50,7 +59,7 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
 
     const check = useCallback(async (file: File) => {
         if (file.size > 15 * 1024 * 1024) {
-            setError({ message: 'Die Datei ist groesser als 15 MB.', fileName: file.name });
+            setError({ message: 'Die Datei ist größer als 15 MB.', fileName: file.name });
             setResult(null);
             return;
         }
@@ -60,7 +69,8 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
         try {
             setResult(await parseEInvoiceFile(file));
         } catch (e) {
-            setError({ message: (e as Error).message, fileName: file.name });
+            const err = e as Error & { messageDe?: string };
+            setError({ message: err.messageDe ?? err.message, fileName: file.name });
         } finally {
             setBusy(false);
         }
@@ -90,9 +100,9 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
 
                     {/* hero */}
                     <div className="chk-hero">
-                        <h1>E-Rechnung pruefen</h1>
+                        <h1>E-Rechnung prüfen</h1>
                         <p>
-                            Laden Sie eine Rechnung als PDF oder XML hoch. Wir pruefen sofort, ob sie eine gueltige
+                            Laden Sie eine Rechnung als PDF oder XML hoch. Wir prüfen sofort, ob sie eine gültige
                             E-Rechnung nach EN 16931 ist: ZUGFeRD, Factur-X und XRechnung.
                         </p>
                         <div className="chk-chips">
@@ -133,14 +143,14 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                                         onChange={(e) => { const file = e.target.files?.[0]; if (file) check(file); }}
                                     />
                                 </div>
-                                <p className="chk-privacy">Die Datei wird nur zur Pruefung verarbeitet und nicht gespeichert.</p>
+                                <p className="chk-privacy">Die Datei wird nur zur Prüfung verarbeitet und nicht gespeichert.</p>
                             </>
                         )}
 
                         {busy && (
                             <div className="chk-busy">
                                 <div className="chk-spinner" />
-                                Rechnung wird geprueft ...
+                                Rechnung wird geprüft …
                             </div>
                         )}
 
@@ -149,11 +159,11 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                                 <div className="chk-verdict bad">
                                     <IconFail />
                                     <div>
-                                        Keine gueltige E-Rechnung
+                                        Keine gültige E-Rechnung
                                         <small>{error.fileName ? `${error.fileName}: ` : ''}{error.message}</small>
                                     </div>
                                 </div>
-                                <div className="chk-again"><button onClick={reset}>Weitere Rechnung pruefen</button></div>
+                                <div className="chk-again"><button onClick={reset}>Weitere Rechnung prüfen</button></div>
                             </>
                         )}
 
@@ -165,11 +175,11 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                                         {verdict === 'bad'
                                             ? `${f.errors.length} Problem${f.errors.length === 1 ? '' : 'e'} gefunden`
                                             : verdict === 'warn'
-                                                ? 'Gueltige E-Rechnung mit Hinweisen'
-                                                : 'Gueltige E-Rechnung'}
+                                                ? 'Gültige E-Rechnung mit Hinweisen'
+                                                : 'Gültige E-Rechnung'}
                                         <small>
                                             {result.source.fileName ? `${result.source.fileName} · ` : ''}
-                                            {f.rulesChecked} Regeln geprueft · {result.profileLabel} · {result.syntax}
+                                            {f.rulesChecked} Regeln geprüft · {result.profileLabel} · {result.syntax}
                                             {result.source.embeddedFileName ? ` · eingebettet als ${result.source.embeddedFileName}` : ''}
                                         </small>
                                     </div>
@@ -177,11 +187,11 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
 
                                 <div className="chk-meta">
                                     <Meta label="Rechnungsnummer" value={inv.number} />
-                                    <Meta label="Typ" value={result.typeCodeLabel ? `${result.typeCodeLabel} (${inv.typeCode})` : inv.typeCode} />
-                                    <Meta label="Rechnungsdatum" value={inv.issueDate} />
-                                    <Meta label="Verkaeufer" value={inv.seller?.name} />
-                                    <Meta label="Kaeufer" value={inv.buyer?.name} />
-                                    <Meta label="USt-IdNr. Verkaeufer" value={inv.seller?.vatId || inv.seller?.taxNumber} />
+                                    <Meta label="Typ" value={inv.typeCode && TYPES[inv.typeCode] ? `${TYPES[inv.typeCode]} (${inv.typeCode})` : inv.typeCode} />
+                                    <Meta label="Rechnungsdatum" value={day(inv.issueDate)} />
+                                    <Meta label="Verkäufer" value={inv.seller?.name} />
+                                    <Meta label="Käufer" value={inv.buyer?.name} />
+                                    <Meta label="USt-IdNr. Verkäufer" value={inv.seller?.vatId || inv.seller?.taxNumber} />
                                 </div>
 
                                 {(f.errors.length > 0 || f.warnings.length > 0) && (
@@ -192,13 +202,13 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                                     </>
                                 )}
 
-                                <div className="chk-sec">Betraege laut Rechnung</div>
+                                <div className="chk-sec">Beträge laut Rechnung</div>
                                 <table className="chk-table">
                                     <tbody>
                                         <tr><td>Positionen</td><td>{inv.lines.length}</td></tr>
                                         {t?.lineTotal !== undefined && <tr><td>Summe Positionen</td><td>{money(t.lineTotal, inv.currency)}</td></tr>}
-                                        {!!t?.allowanceTotal && <tr><td>Nachlaesse</td><td>&minus; {money(t.allowanceTotal, inv.currency)}</td></tr>}
-                                        {!!t?.chargeTotal && <tr><td>Zuschlaege / Versand</td><td>{money(t.chargeTotal, inv.currency)}</td></tr>}
+                                        {!!t?.allowanceTotal && <tr><td>Nachlässe</td><td>&minus; {money(t.allowanceTotal, inv.currency)}</td></tr>}
+                                        {!!t?.chargeTotal && <tr><td>Zuschläge / Versand</td><td>{money(t.chargeTotal, inv.currency)}</td></tr>}
                                         {t?.taxBasisTotal !== undefined && <tr><td>Steuerbasis (netto)</td><td>{money(t.taxBasisTotal, inv.currency)}</td></tr>}
                                         {inv.taxBreakdown.map((g, i) => (
                                             <tr key={i}>
@@ -214,7 +224,7 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                                     </tbody>
                                 </table>
 
-                                <div className="chk-again"><button onClick={reset}>Weitere Rechnung pruefen</button></div>
+                                <div className="chk-again"><button onClick={reset}>Weitere Rechnung prüfen</button></div>
                             </>
                         )}
                     </div>
@@ -224,7 +234,7 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
                         <h2>Ihre Software muss ab 2027 selbst E-Rechnungen erzeugen?</h2>
                         <p>
                             PrintFlow ist eine API, die aus Ihren Daten fertige ZUGFeRD- und XRechnung-Dokumente
-                            erzeugt: PDF/A-3b mit eingebettetem EN-16931-XML, geprueft gegen veraPDF und den
+                            erzeugt: PDF/A-3b mit eingebettetem EN-16931-XML, geprüft gegen veraPDF und den
                             KoSIT-Validator. Mit visuellem Vorlagen-Designer und Demo-Zugang in zwei Minuten.
                         </p>
                         <button onClick={onBack}>PrintFlow kostenlos testen</button>
@@ -232,26 +242,26 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
 
                     {/* info */}
                     <div className="chk-info">
-                        <h2>Warum eine E-Rechnung pruefen?</h2>
+                        <h2>Warum eine E-Rechnung prüfen?</h2>
                         <p>
-                            Seit dem 1. Januar 2025 muss jedes deutsche Unternehmen E-Rechnungen empfangen koennen.
-                            Ab 2027 wird auch das Ausstellen fuer B2B-Umsaetze schrittweise Pflicht. Eine normale
+                            Seit dem 1. Januar 2025 muss jedes deutsche Unternehmen E-Rechnungen empfangen können.
+                            Ab 2027 wird auch das Ausstellen für B2B-Umsätze schrittweise Pflicht. Eine normale
                             PDF-Rechnung gilt dann nicht mehr als E-Rechnung: entscheidend ist der strukturierte
-                            XML-Inhalt nach der europaeischen Norm EN 16931.
+                            XML-Inhalt nach der europäischen Norm EN 16931.
                         </p>
 
-                        <h3>Was dieser Check prueft</h3>
+                        <h3>Was dieser Check prüft</h3>
                         <ul>
-                            <li>Ob die PDF ein eingebettetes E-Rechnungs-XML enthaelt (factur-x.xml)</li>
+                            <li>Ob die PDF ein eingebettetes E-Rechnungs-XML enthält (factur-x.xml oder xrechnung.xml)</li>
                             <li>Ob das XML als ZUGFeRD/Factur-X (CII) oder XRechnung (CII oder UBL) erkennbar ist</li>
-                            <li>Pflichtangaben: Rechnungsnummer, Datum, Verkaeufer mit USt-IdNr., Kaeufer, Positionen</li>
+                            <li>Pflichtangaben: Rechnungsnummer, Datum, Verkäufer mit USt-IdNr. oder Kennung, Käufer, Positionen</li>
                             <li>Die Rechenregeln der EN 16931: Summen, Steuerbasis, Umsatzsteuer je Satz, Zahlbetrag</li>
-                            <li>Steuerbefreiungen wie Reverse Charge oder innergemeinschaftliche Lieferung samt Begruendung</li>
+                            <li>Steuerbefreiungen wie Reverse Charge oder innergemeinschaftliche Lieferung samt Begründung</li>
                         </ul>
 
                         <h3>Was bedeutet ZUGFeRD?</h3>
                         <p>
-                            ZUGFeRD (identisch mit dem franzoesischen Factur-X) ist ein hybrides Format: eine fuer
+                            ZUGFeRD (identisch mit dem französischen Factur-X) ist ein hybrides Format: eine für
                             Menschen lesbare PDF/A-3-Datei, in die eine maschinenlesbare XML-Rechnung eingebettet ist.
                             Ihre Kunden sehen weiterhin eine normale Rechnung, Buchhaltungssysteme lesen das XML
                             automatisch ein.
@@ -259,13 +269,13 @@ export function EInvoiceChecker({ onBack }: { onBack: () => void }) {
 
                         <h3>Was ist die XRechnung?</h3>
                         <p>
-                            Die XRechnung ist der deutsche Standard fuer Rechnungen an oeffentliche Auftraggeber und
-                            eine zulaessige Auspraegung der EN 16931 auch im B2B-Bereich. Sie besteht nur aus XML, ohne
+                            Die XRechnung ist der deutsche Standard für Rechnungen an öffentliche Auftraggeber und
+                            eine zulässige Ausprägung der EN 16931 auch im B2B-Bereich. Sie besteht nur aus XML, ohne
                             PDF, und existiert in zwei Syntaxen: UN/CEFACT CII und UBL. Dieser Check versteht beide.
                         </p>
 
                         <p className="chk-disclaimer">
-                            Hinweis: Diese Pruefung ersetzt keine rechtliche oder steuerliche Beratung.
+                            Hinweis: Diese Prüfung ersetzt keine rechtliche oder steuerliche Beratung.
                         </p>
                     </div>
 

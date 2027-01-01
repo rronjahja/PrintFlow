@@ -259,3 +259,43 @@
     background: #22252b;
     border-color: var(--line);
 }
+
+/* Data panel: the field tree had a white frame and dark blue field names */
+[data-theme='dark'] .tree-host {
+    background: #1c1f24;
+}
+
+[data-theme='dark'] .dt-path {
+    color: #8ab4ff;
+}
+
+[data-theme='dark'] .dt-path.array,
+[data-theme='dark'] .dt-node.array .dt-path {
+    color: #c9a6f5;
+}
+
+[data-theme='dark'] .dt-label:hover {
+    background: #232a38;
+}
+
+[data-theme='dark'] .ctx-menu {
+    background: #24282f;
+}
+
+[data-theme='dark'] .ctx-menu button {
+    color: #e6e9ee;
+}
+
+[data-theme='dark'] .ctx-menu button.danger {
+    color: #ff9a94;
+}
+
+/* tokens.css gives every button a surface in dark mode; text-only buttons have none */
+html[data-theme='dark'] .layer-row button,
+html[data-theme='dark'] button.linkish {
+    background: none;
+}
+
+html[data-theme='dark'] .layer-row button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+}

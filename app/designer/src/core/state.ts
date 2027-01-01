@@ -1,13 +1,15 @@
 import {
   deletePath,
   ensureBindings,
+  forceSetPath,
   getPath,
+  nextTableBinding,
   renamePath,
   renameRowKey,
   sampleValue,
   setPath
 } from '../utils/data-utils';
-import { DEFAULT_SOURCE, splitBinding } from './types';
+import { childrenOf, contentHeight, DEFAULT_SOURCE, elementSize, splitBinding, withChildren } from './types';
 import type { Layout, LayoutElement, LayoutWindow } from './types';
 
 /**
@@ -31,44 +33,55 @@ export interface EditorState extends Snapshot {
   dirty: boolean;
   /** currently-edited source id (UI focus; not part of undo history) */
   activeSource: string;
+  /** the mouse or typing gesture the last history entry belongs to */
+  gesture?: string;
 }
 
-export type EditorAction =
+/** A window, or an element inside one. */
+export type ItemRef = { windowId: string; elementId?: string };
+export type ZMove = 'front' | 'back' | 'forward' | 'backward';
+
+/**
+ * Changes that carry the same `gesture` (one resize, one field being typed into)
+ * are one undo step.
+ */
+export type EditorAction = { gesture?: string } & (
   | { type: 'load'; layout: Layout; sampleData: string }
-  | { type: 'saved' }
+  | { type: 'saved'; layout: Layout; sampleData: string }
   | { type: 'undo' }
   | { type: 'redo' }
-  | { type: 'set-sample'; sampleData: string } // typing in the editor: no history spam
+  | { type: 'set-sample'; sampleData: string }
+  | { type: 'switch-dataset'; sampleData: string } // another dataset: not an edit, undo must not mix the two
   | { type: 'sync-data' } // add every missing binding to the JSON
   | { type: 'set-active-source'; source: string }
   | { type: 'add-source'; id: string; label?: string; kind?: 'odata' | 'api' | 'paste'; sample?: Record<string, unknown> }
   | { type: 'remove-source'; id: string }
   | { type: 'set-page'; page: Layout['page'] }
+  | { type: 'replace-layout'; layout: Layout } // import: an edit like any other, undo brings the old one back
   | { type: 'set-theme'; theme: Layout['theme'] }
   | { type: 'set-fonts'; fonts: Layout['fonts'] }
   | { type: 'set-output'; metadata: Layout['metadata']; output: Layout['output'] }
   | { type: 'set-einvoice'; einvoice: Layout['einvoice'] }
   | { type: 'set-page-count'; count: number }
   | { type: 'set-i18n'; i18n: Record<string, Record<string, string>> }
-  | { type: 'reorder-window'; id: string; direction: 1 | -1 } // render order = z-order
+  | { type: 'arrange'; items: ItemRef[]; to: ZMove; page: number } // list order = stacking order
+  | { type: 'place-window'; id: string; beside: string; above: boolean } // directly above or below another window
   | { type: 'add-window'; window: LayoutWindow }
   | { type: 'update-window'; id: string; patch: Partial<LayoutWindow> }
-  | { type: 'remove-window'; id: string }
-  | { type: 'duplicate-window'; id: string; newId: string }
+  | { type: 'remove-items'; items: ItemRef[] }
   | { type: 'rename-column-binding'; windowId: string; index: number; binding: string }
-  | { type: 'reorder-element'; windowId: string; elementId: string; direction: 1 | -1 }
-  | { type: 'element-z'; windowId: string; elementId: string; to: 'front' | 'back' | 'forward' | 'backward' }
   | { type: 'group-elements'; items: { windowId: string; elementId: string }[]; groupId: string }
   | { type: 'ungroup-elements'; items: { windowId: string; elementId: string }[] }
   | { type: 'set-guides'; guides: { v?: number[]; h?: number[] } }
-  | { type: 'add-element'; windowId: string; element: LayoutElement }
+  | { type: 'add-elements'; items: { windowId: string; element: LayoutElement }[] }
   | { type: 'update-element'; windowId: string; elementId: string; patch: Partial<LayoutElement> }
-  | { type: 'update-elements'; windowId: string; patches: { id: string; patch: Partial<LayoutElement> }[] }
-  | { type: 'update-items'; windows?: { id: string; patch: Partial<LayoutWindow> }[]; elements?: { windowId: string; id: string; patch: Partial<LayoutElement> }[] }
-  | { type: 'remove-element'; windowId: string; elementId: string }
-  | { type: 'duplicate-element'; windowId: string; elementId: string; newId: string }
+  | { type: 'update-items'; windows?: { id: string; patch: Partial<LayoutWindow> }[]; elements?: ElementPatch[] }
   | { type: 'reveal-element'; windowId: string; elementId: string }
-  | { type: 'rename-element'; windowId: string; oldId: string; newId: string };
+  | { type: 'rename-element'; windowId: string; oldId: string; newId: string }
+);
+
+/** Changes an element; `to` also moves it into another window, at stacking position `index` (default: on top). */
+export type ElementPatch = { windowId: string; id: string; patch: Partial<LayoutElement>; to?: string; newId?: string; index?: number };
 
 const HISTORY_LIMIT = 80;
 
@@ -125,8 +138,9 @@ function mergeRowShape(row: Record<string, unknown>, columns: LayoutWindow['colu
   const out: Record<string, unknown> = { ...row };
   for (const c of columns ?? []) {
     if (!c.binding) continue;
+    const set = (v: unknown) => forceSetPath(out, c.binding, v);
     const isNested = !!(c.subtable && Array.isArray(c.subtable.columns) && c.subtable.columns.length);
-    const cur = out[c.binding];
+    const cur = getPath(out, c.binding); // the binding can be a path inside the row
     if (isNested) {
       const subCols = c.subtable!.columns;
       const buildSub = (existing?: Record<string, unknown>) => {
@@ -135,15 +149,15 @@ function mergeRowShape(row: Record<string, unknown>, columns: LayoutWindow['colu
         return s;
       };
       if (Array.isArray(cur) && cur.length) {
-        out[c.binding] = (cur as Record<string, unknown>[]).map((r) => buildSub(r ?? {}));
+        set((cur as Record<string, unknown>[]).map((r) => buildSub(r ?? {})));
       } else {
         // was scalar/absent → give it a proper array of sub-rows
-        out[c.binding] = [buildSub(), buildSub()];
+        set([buildSub(), buildSub()]);
       }
     } else {
       // plain column: if it was accidentally an array/object, reset to a scalar
       if (cur === undefined || Array.isArray(cur) || (cur !== null && typeof cur === 'object')) {
-        out[c.binding] = sampleValue(c.format, '…');
+        set(sampleValue(c.format, '…'));
       }
     }
   }
@@ -165,22 +179,95 @@ function withData(sampleData: string, fn: (d: Record<string, unknown>) => void):
 
 function bindingUsedElsewhere(layout: Layout, path: string, except: { windowId?: string; elementId?: string }): boolean {
   for (const w of layout.windows) {
-    if (w.type === 'TABLE' && w.binding === path && w.id !== except.windowId) return true;
-    for (const el of w.elements ?? []) {
+    if ((w.type === 'TABLE' || w.type === 'SUBFORM') && w.binding === path && w.id !== except.windowId) return true;
+    if (w.type === 'SUBFORM') continue; // its elements are bound inside the item, not to this path
+    for (const el of childrenOf(w)) {
       if (el.binding === path && !(w.id === except.windowId && el.id === except.elementId)) return true;
     }
   }
   return false;
 }
 
-function push(state: EditorState, snap: Partial<Snapshot>): EditorState {
+/**
+ * Entries the designer made up itself (text1, table2, "Sample text"). Only these may
+ * disappear together with their element. The user's own data is never removed.
+ */
+function dropPlaceholder(d: Record<string, unknown>, path: string): void {
+  const value = getPath(d, path);
+  const leaf = path.split('.').pop() ?? '';
+  if (/^(text|image|qr|barcode|field|date|note|mark|table|col)\d+$/.test(leaf) || value === 'Sample text' || value === '…') deletePath(d, path);
+}
+
+/** A binding was changed: its value follows, unless the new path already has data of its own. */
+function moveData(d: Record<string, unknown>, from: string, to: string): void {
+  if (getPath(d, to) !== undefined) dropPlaceholder(d, from);
+  else renamePath(d, from, to);
+}
+
+/** Makes sure the data has an entry for every binding of these windows. Existing values stay. */
+function seedData(sampleData: string, layout: Layout, windowIds: Iterable<string>, isKeyed: boolean): string {
+  const ids = new Set(windowIds);
+  return withData(sampleData, (d) => {
+    for (const w of layout.windows) {
+      if (!ids.has(w.id)) continue;
+      if (w.type === 'SUBFORM') {
+        if (!w.binding) continue;
+        const dp = dataPath(w.binding, isKeyed);
+        const item = sampleTemplateItem(childrenOf(w));
+        const existing = getPath(d, dp);
+        if (existing === undefined) setPath(d, dp, [item, { ...item }]);
+        else if (Array.isArray(existing)) forceSetPath(d, dp, (existing.length ? existing : [{}]).map((it) => ({ ...item, ...(it ?? {}) })));
+      } else {
+        for (const el of childrenOf(w)) if (el.binding) setPath(d, dataPath(el.binding, isKeyed), sampleValue(el.format));
+      }
+    }
+  });
+}
+
+/**
+ * New stacking order. `near` limits single steps to the neighbours the user can see,
+ * so one click always has a visible effect.
+ */
+function arrange<T>(list: T[], chosen: (t: T) => boolean, to: ZMove, near: (t: T) => boolean = () => true): T[] {
+  if (to === 'front') return [...list.filter((x) => !chosen(x)), ...list.filter(chosen)];
+  if (to === 'back') return [...list.filter(chosen), ...list.filter((x) => !chosen(x))];
+  const step = to === 'forward' ? 1 : -1;
+  const out = list.slice();
+  const order = out.map((_, i) => i);
+  if (step === 1) order.reverse(); // start at the far end: chosen neighbours must not swap with each other
+  for (const i of order) {
+    if (!chosen(out[i])) continue;
+    let j = i + step;
+    while (j >= 0 && j < out.length && !near(out[j])) j += step;
+    if (j < 0 || j >= out.length || chosen(out[j])) continue;
+    const [x] = out.splice(i, 1);
+    out.splice(j, 0, x);
+  }
+  return out;
+}
+
+/** Changing a window's type keeps its content: elements become the item template and back. */
+function convertWindow(w: LayoutWindow, type: LayoutWindow['type'], layout: Layout): Partial<LayoutWindow> {
+  const list = childrenOf(w);
+  const freeBinding = () => w.binding ?? nextTableBinding(layout);
+  if (type === 'SUBFORM') return { type, template: list, elements: undefined, binding: freeBinding(), grow: w.grow ?? true };
+  if (type === 'TABLE') {
+    const columns = w.columns?.length ? w.columns : [1, 2].map((n) => ({ label: `Column ${n}`, binding: `col${n}`, width: Math.round(w.width / 2) }));
+    return { type, columns, elements: w.type === 'SUBFORM' ? list : w.elements, template: undefined, binding: freeBinding(), repeatHeader: w.repeatHeader ?? true };
+  }
+  return { type, elements: list, template: undefined };
+}
+
+function commit(state: EditorState, snap: Partial<Snapshot>, gesture?: string): EditorState {
+  const same = gesture !== undefined && gesture === state.gesture;
   return {
     layout: snap.layout ?? state.layout,
     sampleData: snap.sampleData ?? state.sampleData,
-    past: [...state.past.slice(-HISTORY_LIMIT), { layout: state.layout, sampleData: state.sampleData }],
+    past: same ? state.past : [...state.past.slice(-HISTORY_LIMIT), { layout: state.layout, sampleData: state.sampleData }],
     future: [],
     dirty: true,
-    activeSource: state.activeSource
+    activeSource: state.activeSource,
+    gesture
   };
 }
 
@@ -189,12 +276,19 @@ function mapWindow(layout: Layout, id: string, fn: (w: LayoutWindow) => LayoutWi
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
+  const next = reduce(state, action);
+  return next === state || next.gesture === action.gesture ? next : { ...next, gesture: action.gesture };
+}
+
+function reduce(state: EditorState, action: EditorAction): EditorState {
+  const push = (s: EditorState, snap: Partial<Snapshot>) => commit(s, snap, action.gesture);
   const k = keyed(state.layout);
   switch (action.type) {
     case 'load':
       return { layout: action.layout, sampleData: action.sampleData, past: [], future: [], dirty: false, activeSource: DEFAULT_SOURCE };
     case 'saved':
-      return { ...state, dirty: false };
+      // something may have been changed while the request was running
+      return { ...state, dirty: state.layout !== action.layout || state.sampleData !== action.sampleData };
     case 'undo': {
       const prev = state.past[state.past.length - 1];
       if (!prev) return state;
@@ -212,7 +306,11 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...next, past: [...state.past, { layout: state.layout, sampleData: state.sampleData }], future: rest, dirty: true, activeSource: state.activeSource };
     }
     case 'set-sample':
-      return { ...state, sampleData: action.sampleData, dirty: true };
+      return push(state, { sampleData: action.sampleData });
+    case 'switch-dataset': {
+      const swap = (h: Snapshot[]) => h.map((x) => ({ ...x, sampleData: action.sampleData }));
+      return { ...state, sampleData: action.sampleData, past: swap(state.past), future: swap(state.future), dirty: true };
+    }
 
     case 'set-active-source':
       return { ...state, activeSource: action.source };
@@ -265,6 +363,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       // ensureBindings maintains the flat/default shape; named-source fields are
       // filled in when you bind them or connect the source.
       return push(state, { sampleData: withData(state.sampleData, (d) => ensureBindings(d, state.layout)) });
+    case 'replace-layout':
+      return push(state, { layout: action.layout });
     case 'set-page':
       return push(state, { layout: { ...state.layout, page: action.page } });
     case 'set-output': {
@@ -272,8 +372,12 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const output = action.output && action.output.pdfA ? action.output : undefined;
       return push(state, { layout: { ...state.layout, metadata, output } });
     }
-    case 'set-einvoice':
-      return push(state, { layout: { ...state.layout, einvoice: action.einvoice && (action.einvoice.enabled || (action.einvoice.map && Object.keys(action.einvoice.map).length)) ? action.einvoice : undefined } });
+    case 'set-einvoice': {
+      const e = action.einvoice;
+      // settings made before the switch is turned on are kept too
+      const untouched = !e || (!e.enabled && !e.map && e.profile === 'EN16931' && e.defaultTaxPercent === undefined && !e.zeroTaxCategory && !e.exemptionReasons);
+      return push(state, { layout: { ...state.layout, einvoice: untouched ? undefined : e } });
+    }
     case 'set-fonts':
       return push(state, { layout: { ...state.layout, fonts: action.fonts && action.fonts.length ? action.fonts : undefined } });
     case 'set-theme':
@@ -287,42 +391,38 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       );
       return push(state, { layout: { ...state.layout, pageCount: count === 1 ? undefined : count, windows } });
     }
-    case 'reorder-window': {
-      const i = state.layout.windows.findIndex((w) => w.id === action.id);
-      const j = i + action.direction;
-      if (i < 0 || j < 0 || j >= state.layout.windows.length) return state;
-      const windows = [...state.layout.windows];
-      [windows[i], windows[j]] = [windows[j], windows[i]];
+    case 'arrange': {
+      const winIds = new Set(action.items.filter((i) => !i.elementId).map((i) => i.windowId));
+      const visible = (w: LayoutWindow) => !!w.repeatOnEveryPage || (w.page || 1) === action.page;
+      const windows = arrange(state.layout.windows, (w) => winIds.has(w.id), action.to, visible).map((w) => {
+        const ids = new Set(action.items.filter((i) => i.windowId === w.id && i.elementId).map((i) => i.elementId));
+        return ids.size ? withChildren(w, arrange(childrenOf(w), (e) => ids.has(e.id), action.to)) : w;
+      });
+      return push(state, { layout: { ...state.layout, windows } });
+    }
+
+    case 'place-window': {
+      const win = state.layout.windows.find((w) => w.id === action.id);
+      const windows = state.layout.windows.filter((w) => w.id !== action.id);
+      const i = windows.findIndex((w) => w.id === action.beside);
+      if (!win || i < 0) return state;
+      windows.splice(action.above ? i + 1 : i, 0, win);
       return push(state, { layout: { ...state.layout, windows } });
     }
 
     case 'add-window': {
       const layout = { ...state.layout, windows: [...state.layout.windows, action.window] };
-      let sampleData = state.sampleData;
-      if (action.window.type === 'TABLE' && action.window.binding) {
-        const dp = dataPath(action.window.binding, k);
-        sampleData = withData(sampleData, (d) => {
-          if (getPath(d, dp) === undefined) {
-            const row = sampleRow(action.window.columns);
-            setPath(d, dp, [row, sampleRow(action.window.columns)]);
-          }
-        });
-      }
-      if (action.window.type === 'SUBFORM' && action.window.binding) {
-        const dp = dataPath(action.window.binding, k);
-        sampleData = withData(sampleData, (d) => {
-          if (getPath(d, dp) === undefined) {
-            const item = sampleTemplateItem(action.window.template);
-            setPath(d, dp, [item, { ...item }]);
-          }
-        });
-      }
-      return push(state, { layout, sampleData });
+      return push(state, { layout, sampleData: withData(state.sampleData, (d) => ensureBindings(d, { ...layout, windows: [action.window] })) });
     }
 
     case 'update-window': {
       const win = state.layout.windows.find((w) => w.id === action.id);
       let sampleData = state.sampleData;
+      if (win && action.patch.type && action.patch.type !== win.type) {
+        const layout = mapWindow(state.layout, win.id, (w) => ({ ...w, ...action.patch, ...convertWindow(w, action.patch.type!, state.layout) }));
+        const next = push(state, { layout });
+        return { ...next, sampleData: withData(next.sampleData, (d) => ensureBindings(d, layout)) };
+      }
       if (win) {
         const nextWin = { ...win, ...action.patch } as LayoutWindow;
 
@@ -333,7 +433,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           const columnsChanged = action.patch.columns !== undefined;
           sampleData = withData(sampleData, (d) => {
             if (bindingChanged && win.binding && !bindingUsedElsewhere(state.layout, win.binding, { windowId: win.id })) {
-              renamePath(d, dataPath(win.binding, k), newDp);
+              moveData(d, dataPath(win.binding, k), newDp);
             }
             const existing = getPath(d, newDp);
             if (existing === undefined) {
@@ -354,7 +454,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           const templateChanged = action.patch.template !== undefined;
           sampleData = withData(sampleData, (d) => {
             if (bindingChanged && win.binding && !bindingUsedElsewhere(state.layout, win.binding, { windowId: win.id })) {
-              renamePath(d, dataPath(win.binding, k), newDp);
+              moveData(d, dataPath(win.binding, k), newDp);
             }
             const existing = getPath(d, newDp);
             if (existing === undefined) {
@@ -372,30 +472,22 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return push(state, { layout: mapWindow(state.layout, action.id, (w) => ({ ...w, ...action.patch })), sampleData });
     }
 
-    case 'remove-window': {
-      const win = state.layout.windows.find((w) => w.id === action.id);
-      const layout = { ...state.layout, windows: state.layout.windows.filter((w) => w.id !== action.id) };
-      let sampleData = state.sampleData;
-      if (win) {
-        sampleData = withData(sampleData, (d) => {
-          if (win.type === 'TABLE' && win.binding && !bindingUsedElsewhere(layout, win.binding, {})) deletePath(d, dataPath(win.binding, k));
-          for (const el of win.elements ?? []) {
-            if (el.binding && !bindingUsedElsewhere(layout, el.binding, {})) deletePath(d, dataPath(el.binding, k));
-          }
-        });
+    case 'remove-items': {
+      const winIds = new Set(action.items.filter((i) => !i.elementId).map((i) => i.windowId));
+      const gone: string[] = []; // bindings that may leave a placeholder behind
+      const windows: LayoutWindow[] = [];
+      for (const w of state.layout.windows) {
+        const ids = new Set(action.items.filter((i) => i.windowId === w.id && i.elementId).map((i) => i.elementId));
+        const whole = winIds.has(w.id);
+        if (whole && w.binding) gone.push(w.binding);
+        if (w.type !== 'SUBFORM') for (const e of childrenOf(w)) if (e.binding && (whole || ids.has(e.id))) gone.push(e.binding);
+        if (!whole) windows.push(ids.size ? withChildren(w, childrenOf(w).filter((e) => !ids.has(e.id))) : w);
       }
+      const layout = { ...state.layout, windows };
+      const sampleData = withData(state.sampleData, (d) => {
+        for (const b of gone) if (!bindingUsedElsewhere(layout, b, {})) dropPlaceholder(d, dataPath(b, k));
+      });
       return push(state, { layout, sampleData });
-    }
-
-    case 'duplicate-window': {
-      const win = state.layout.windows.find((w) => w.id === action.id);
-      if (!win) return state;
-      const copy: LayoutWindow = JSON.parse(JSON.stringify(win));
-      copy.id = action.newId;
-      copy.name = (win.name || win.id) + ' copy';
-      copy.x = Math.min(win.x + 15, 9999);
-      copy.y = Math.min(win.y + 15, 9999);
-      return push(state, { layout: { ...state.layout, windows: [...state.layout.windows, copy] } });
     }
 
     case 'rename-column-binding': {
@@ -426,178 +518,107 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return push(state, { layout, sampleData });
     }
 
-    case 'reorder-element': {
-      const windows = state.layout.windows.map((w) => {
-        if (w.id !== action.windowId || !w.elements) return w;
-        const i = w.elements.findIndex((e) => e.id === action.elementId);
-        const j = i + action.direction;
-        if (i < 0 || j < 0 || j >= w.elements.length) return w;
-        const els = w.elements.slice();
-        [els[i], els[j]] = [els[j], els[i]];
-        return { ...w, elements: els };
-      });
-      return push(state, { layout: { ...state.layout, windows } });
-    }
-    case 'element-z': {
-      const windows = state.layout.windows.map((w) => {
-        if (w.id !== action.windowId || !w.elements) return w;
-        const i = w.elements.findIndex((e) => e.id === action.elementId);
-        if (i < 0) return w;
-        const els = w.elements.slice();
-        const [el] = els.splice(i, 1);
-        if (action.to === 'front') els.push(el);
-        else if (action.to === 'back') els.unshift(el);
-        else if (action.to === 'forward') els.splice(Math.min(els.length, i + 1), 0, el);
-        else els.splice(Math.max(0, i - 1), 0, el);
-        return { ...w, elements: els };
-      });
-      return push(state, { layout: { ...state.layout, windows } });
-    }
-    case 'group-elements': {
-      const set = new Set(action.items.map((it) => `${it.windowId}:${it.elementId}`));
-      const windows = state.layout.windows.map((w) => ({
-        ...w,
-        elements: (w.elements ?? []).map((e) => (set.has(`${w.id}:${e.id}`) ? { ...e, groupId: action.groupId } : e))
-      }));
-      return push(state, { layout: { ...state.layout, windows } });
-    }
+    case 'group-elements':
     case 'ungroup-elements': {
       const set = new Set(action.items.map((it) => `${it.windowId}:${it.elementId}`));
-      const windows = state.layout.windows.map((w) => ({
-        ...w,
-        elements: (w.elements ?? []).map((e) => {
-          if (!set.has(`${w.id}:${e.id}`)) return e;
-          const { groupId, ...rest } = e;
-          return rest;
-        })
-      }));
+      const groupId = action.type === 'group-elements' ? action.groupId : undefined;
+      const windows = state.layout.windows.map((w) =>
+        childrenOf(w).some((e) => set.has(`${w.id}:${e.id}`))
+          ? withChildren(w, childrenOf(w).map((e) => (set.has(`${w.id}:${e.id}`) ? { ...e, groupId } : e)))
+          : w
+      );
       return push(state, { layout: { ...state.layout, windows } });
     }
     case 'set-guides': {
       const guides = (action.guides.v?.length || action.guides.h?.length) ? action.guides : undefined;
       return push(state, { layout: { ...state.layout, page: { ...state.layout.page, guides } } });
     }
-    case 'add-element': {
-      const layout = mapWindow(state.layout, action.windowId, (w) => ({
-        ...w,
-        elements: [...(w.elements ?? []), action.element]
-      }));
-      const sampleData = action.element.binding
-        ? withData(state.sampleData, (d) => setPath(d, dataPath(action.element.binding!, k), sampleValue(action.element.format)))
-        : state.sampleData;
-      return push(state, { layout, sampleData });
+    case 'add-elements': {
+      let layout = state.layout;
+      for (const { windowId, element } of action.items) layout = mapWindow(layout, windowId, (w) => withChildren(w, [...childrenOf(w), element]));
+      return push(state, { layout, sampleData: seedData(state.sampleData, layout, action.items.map((i) => i.windowId), k) });
     }
 
     case 'update-element': {
       const win = state.layout.windows.find((w) => w.id === action.windowId);
-      const el = win?.elements?.find((e) => e.id === action.elementId);
+      const el = win && childrenOf(win).find((e) => e.id === action.elementId);
+      if (!win || !el) return state;
+      const layout = mapWindow(state.layout, action.windowId, (w) =>
+        withChildren(w, childrenOf(w).map((e) => (e.id === action.elementId ? { ...e, ...action.patch } : e)))
+      );
       let sampleData = state.sampleData;
-      if (el && typeof action.patch.binding === 'string' && action.patch.binding !== el.binding) {
-        const newDp = dataPath(action.patch.binding, k);
-        sampleData = withData(sampleData, (d) => {
-          if (el.binding && !bindingUsedElsewhere(state.layout, el.binding, { windowId: action.windowId, elementId: el.id })) {
-            renamePath(d, dataPath(el.binding, k), newDp);
-          }
-          if (action.patch.binding && getPath(d, newDp) === undefined) {
-            setPath(d, newDp, sampleValue(action.patch.format ?? el.format));
-          }
-        });
+      const binding = action.patch.binding;
+      if (typeof binding === 'string' && binding !== el.binding) {
+        if (win.type === 'SUBFORM') {
+          const rows = win.binding ? dataPath(win.binding, k) : '';
+          const shared = childrenOf(win).some((e) => e.id !== el.id && e.binding === el.binding);
+          if (el.binding && rows && !shared) sampleData = withData(sampleData, (d) => renameRowKey(d, rows, el.binding!, binding));
+        } else if (el.binding && !bindingUsedElsewhere(layout, el.binding, {})) {
+          sampleData = withData(sampleData, (d) => moveData(d, dataPath(el.binding!, k), dataPath(binding, k)));
+        }
+        sampleData = seedData(sampleData, layout, [win.id], k);
       }
-      const layout = mapWindow(state.layout, action.windowId, (w) => ({
-        ...w,
-        elements: (w.elements ?? []).map((e) => (e.id === action.elementId ? { ...e, ...action.patch } : e))
-      }));
       return push(state, { layout, sampleData });
     }
 
-    case 'update-elements': {
-      // Batch geometry update (align/distribute) — one undo step for the whole group.
-      const byId = new Map(action.patches.map((p) => [p.id, p.patch]));
-      const layout = mapWindow(state.layout, action.windowId, (w) => ({
-        ...w,
-        elements: (w.elements ?? []).map((e) => (byId.has(e.id) ? { ...e, ...byId.get(e.id) } : e))
-      }));
-      return push(state, { layout });
-    }
-
     case 'update-items': {
-      // Batch move of windows and/or elements across windows — one undo step (align/distribute/group-drag).
+      // Any number of windows and elements in one undo step; elements can change their window.
       const winPatch = new Map((action.windows ?? []).map((p) => [p.id, p.patch]));
-      const elByWin = new Map<string, Map<string, Partial<LayoutElement>>>();
-      for (const e of action.elements ?? []) {
-        if (!elByWin.has(e.windowId)) elByWin.set(e.windowId, new Map());
-        elByWin.get(e.windowId)!.set(e.id, e.patch);
+      const elements = action.elements ?? [];
+      const moved: { to: string; index?: number; element: LayoutElement }[] = [];
+      let windows = state.layout.windows.map((w) => {
+        const own = new Map(elements.filter((e) => e.windowId === w.id).map((e) => [e.id, e]));
+        let next = winPatch.has(w.id) ? { ...w, ...winPatch.get(w.id) } : w;
+        if (own.size) {
+          const stay: LayoutElement[] = [];
+          for (const e of childrenOf(w)) {
+            const p = own.get(e.id);
+            if (!p) { stay.push(e); continue; }
+            const element = { ...e, ...p.patch, id: p.newId ?? e.id };
+            if (p.to && (p.to !== w.id || p.index !== undefined)) moved.push({ to: p.to, index: p.index, element });
+            else stay.push(element);
+          }
+          next = withChildren(next, stay);
+        }
+        return next;
+      });
+      if (moved.length) {
+        windows = windows.map((w) => {
+          const incoming = moved.filter((m) => m.to === w.id);
+          if (!incoming.length) return w;
+          const list = childrenOf(w).slice();
+          const at = incoming[0].index ?? list.length;
+          list.splice(at, 0, ...incoming.map((m) => m.element));
+          return withChildren(w, list);
+        });
       }
-      const layout: Layout = {
-        ...state.layout,
-        windows: state.layout.windows.map((w) => {
-          const wp = winPatch.get(w.id);
-          const ep = elByWin.get(w.id);
-          if (!wp && !ep) return w;
-          return {
-            ...w,
-            ...(wp ?? {}),
-            ...(ep ? { elements: (w.elements ?? []).map((e) => (ep.has(e.id) ? { ...e, ...ep.get(e.id) } : e)) } : {})
-          };
-        })
-      };
-      return push(state, { layout });
+      const layout: Layout = { ...state.layout, windows };
+      const sampleData = moved.length ? seedData(state.sampleData, layout, moved.map((m) => m.to), k) : state.sampleData;
+      return push(state, { layout, sampleData });
     }
 
     case 'rename-element': {
       const win = state.layout.windows.find((w) => w.id === action.windowId);
-      if (!win) return state;
-      const taken = new Set((win.elements ?? []).map((e) => e.id));
       // guard: non-empty, not unchanged, not already used by a sibling in this window
-      if (!action.newId || action.newId === action.oldId || taken.has(action.newId)) return state;
+      if (!win || !action.newId || action.newId === action.oldId || childrenOf(win).some((e) => e.id === action.newId)) return state;
       return push(state, {
-        layout: mapWindow(state.layout, action.windowId, (w) => ({
-          ...w,
-          elements: (w.elements ?? []).map((e) => (e.id === action.oldId ? { ...e, id: action.newId } : e))
-        }))
+        layout: mapWindow(state.layout, action.windowId, (w) =>
+          withChildren(w, childrenOf(w).map((e) => (e.id === action.oldId ? { ...e, id: action.newId } : e))))
       });
     }
 
     case 'reveal-element': {
       const win = state.layout.windows.find((w) => w.id === action.windowId);
-      const el = win?.elements?.find((e) => e.id === action.elementId);
+      const el = win && childrenOf(win).find((e) => e.id === action.elementId);
       if (!win || !el) return state;
-      const MIN = 24;
-      const w = Math.max(el.width ?? 0, el.type === 'LINE' ? Math.min(120, win.width) : MIN);
-      const h = Math.max(el.height ?? 0, el.type === 'LINE' ? 1 : MIN);
-      const x = Math.max(0, Math.min(typeof el.x === 'number' ? el.x : 8, win.width - w));
-      const y = Math.max(0, Math.min(typeof el.y === 'number' ? el.y : 8, win.height - h));
+      const size = elementSize({ ...el, width: el.width || undefined, height: el.height || undefined });
+      const width = Math.min(Math.max(size.w, 10), win.width);
+      const height = el.height === undefined ? undefined : Math.min(Math.max(size.h, 1), contentHeight(win));
+      const x = Math.max(0, Math.min(el.x ?? 8, win.width - width));
+      const y = Math.max(0, Math.min(el.y ?? 8, contentHeight(win) - (height ?? size.h)));
       return push(state, {
-        layout: mapWindow(state.layout, win.id, (ww) => ({
-          ...ww,
-          elements: (ww.elements ?? []).map((e) =>
-            e.id === action.elementId ? { ...e, x, y, width: w, height: h } : e
-          )
-        }))
-      });
-    }
-    case 'remove-element': {
-      const win = state.layout.windows.find((w) => w.id === action.windowId);
-      const el = win?.elements?.find((e) => e.id === action.elementId);
-      const layout = mapWindow(state.layout, action.windowId, (w) => ({
-        ...w,
-        elements: (w.elements ?? []).filter((e) => e.id !== action.elementId)
-      }));
-      const sampleData =
-        el?.binding && !bindingUsedElsewhere(layout, el.binding, {})
-          ? withData(state.sampleData, (d) => deletePath(d, dataPath(el.binding!, k)))
-          : state.sampleData;
-      return push(state, { layout, sampleData });
-    }
-
-    case 'duplicate-element': {
-      const win = state.layout.windows.find((w) => w.id === action.windowId);
-      const el = win?.elements?.find((e) => e.id === action.elementId);
-      if (!win || !el) return state;
-      const copy: LayoutElement = { ...JSON.parse(JSON.stringify(el)), id: action.newId };
-      if (typeof copy.y === 'number') copy.y += 12;
-      return push(state, {
-        layout: mapWindow(state.layout, win.id, (w) => ({ ...w, elements: [...(w.elements ?? []), copy] }))
+        layout: mapWindow(state.layout, win.id, (w) =>
+          withChildren(w, childrenOf(w).map((e) => (e.id === action.elementId ? { ...e, x, y, width, height } : e))))
       });
     }
 
@@ -627,12 +648,12 @@ export function clientChecks(layout: Layout, sampleDataText: string): ClientIssu
 
   const ids = new Set<string>();
   for (const w of layout.windows) {
-    if (ids.has(w.id)) issues.push({ level: 'error', text: `Duplicate window id "${w.id}"`, windowId: w.id });
+    if (ids.has(w.id)) issues.push({ level: 'error', text: `Two sections have the ID "${w.id}"`, windowId: w.id });
     ids.add(w.id);
 
     if (w.type === 'TABLE') {
       if (!w.binding) {
-        issues.push({ level: 'error', text: `Table window ${w.id} has no binding`, windowId: w.id });
+        issues.push({ level: 'error', text: `Table ${w.id} has no list to repeat for`, windowId: w.id });
       } else {
         const v = getPath(data, dataPath(w.binding, k));
         if (v === undefined)
@@ -653,12 +674,12 @@ export function clientChecks(layout: Layout, sampleDataText: string): ClientIssu
         }
       }
       if (!w.columns?.length)
-        issues.push({ level: 'error', text: `Table window ${w.id} has no columns`, windowId: w.id });
+        issues.push({ level: 'error', text: `Table ${w.id} has no columns`, windowId: w.id });
     }
 
     if (w.type === 'SUBFORM') {
       if (!w.binding) {
-        issues.push({ level: 'error', text: `Subform window ${w.id} has no binding`, windowId: w.id });
+        issues.push({ level: 'error', text: `Subform ${w.id} has no list to repeat for`, windowId: w.id });
       } else {
         const v = getPath(data, dataPath(w.binding, k));
         if (v === undefined)
@@ -666,16 +687,17 @@ export function clientChecks(layout: Layout, sampleDataText: string): ClientIssu
         else if (!Array.isArray(v))
           issues.push({ level: 'error', text: `"${w.binding}" must be an array for subform ${w.id}`, windowId: w.id });
       }
-      if (!w.template?.length)
-        issues.push({ level: 'error', text: `Subform window ${w.id} has no item template`, windowId: w.id });
+      if (!childrenOf(w).length)
+        issues.push({ level: 'error', text: `Subform ${w.id} has no elements`, windowId: w.id });
     }
 
-    for (const el of w.elements ?? []) {
+    const inItem = w.type === 'SUBFORM'; // bindings are relative to one item, checked on the server
+    for (const el of childrenOf(w)) {
       const noSize = el.type === 'PAGE_NUMBER' || el.type === 'CURRENT_DATE';
       if (!noSize && ((el.width !== undefined && el.width <= 0) || (el.height !== undefined && el.height <= 0))) {
         issues.push({
           level: 'warning',
-          text: `${w.id}/${el.id} has zero size — invisible on the canvas. Use “Fix” in Layers to restore it.`,
+          text: `${w.id}/${el.id} has no size and is invisible. Use “Fix” in Layers to restore it.`,
           windowId: w.id
         });
       }
@@ -686,13 +708,13 @@ export function clientChecks(layout: Layout, sampleDataText: string): ClientIssu
         if (outside) {
           issues.push({
             level: 'warning',
-            text: `${w.id}/${el.id} sits outside its window — hidden until you enlarge it. Use “Fix” in Layers.`,
+            text: `${w.id}/${el.id} lies outside its section and is not printed. Use “Fix” in Layers.`,
             windowId: w.id
           });
         }
       }
 
-      if (el.binding && getPath(data, dataPath(el.binding, k)) === undefined) {
+      if (!inItem && el.binding && getPath(data, dataPath(el.binding, k)) === undefined) {
         issues.push({
           level: 'warning',
           text: `"${el.binding}" (${w.id}/${el.id}) not found in sample data`,

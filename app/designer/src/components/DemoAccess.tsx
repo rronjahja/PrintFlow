@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Notify } from '../App';
-import { DEMO_CHANGE_EVENT, DemoUsage, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
+import { DEMO_CHANGE_EVENT, DemoUsage, InvalidKeyError, getDemoKey, getDemoUsage, requestDemoKey, setDemoKey } from '../core/api';
 import { IconCheck } from './AppIcons';
 
 /** Small inline icons local to the demo-access UI (same stroke style as AppIcons). */
@@ -86,7 +86,7 @@ function RequestKeyModal({ onClose, notify }: { onClose: () => void; notify: Not
         <div className="demo-hero">
           <div className="demo-hero-badge"><IconRocket /></div>
           <h2>Try PrintFlow for free</h2>
-          <p>Get a demo API key by email — 50 PDF generations, up to 5 templates. No credit card.</p>
+          <p>Get a demo API key by email: 50 PDF generations, up to 5 templates. No credit card.</p>
         </div>
 
         {done ? (
@@ -201,11 +201,11 @@ function InsertKeyModal({ onClose, notify, onActivated }: {
             <p>Licensed to <strong>{usage.licensedTo ?? `${usage.firstName} ${usage.lastName}`}</strong></p>
             <div className="demo-usage-cards">
               <div className="demo-usage-card">
-                <b>{usage.generations.used}/{usage.generations.max}</b>
+                <b>{usage.unlimited ? 'Unlimited' : `${usage.generations.used}/${usage.generations.max}`}</b>
                 <span>outputs used</span>
               </div>
               <div className="demo-usage-card">
-                <b>{usage.templates.used}/{usage.templates.max}</b>
+                <b>{usage.unlimited ? 'Unlimited' : `${usage.templates.used}/${usage.templates.max}`}</b>
                 <span>templates</span>
               </div>
             </div>
@@ -245,7 +245,7 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
 
   const load = useCallback(() => {
     if (!getDemoKey()) { setUsage(null); return; }
-    getDemoUsage().then(setUsage).catch(() => setUsage(null));
+    getDemoUsage().then(setUsage).catch((e) => { if (e instanceof InvalidKeyError) setUsage(null); }); // keep the last numbers while the server is unreachable
   }, []);
 
   useEffect(load, [load, refreshToken]);
@@ -284,24 +284,25 @@ export function DemoUsageBadge({ refreshToken }: { refreshToken?: number }) {
   const g = usage.generations;
   const t = usage.templates;
   const licensedTo = usage.licensedTo ?? usage.company ?? `${usage.firstName} ${usage.lastName}`;
-  const full = g.used >= g.max;
+  const full = !usage.unlimited && g.used >= g.max;
+  const of = (n: { used: number; max: number }) => (usage.unlimited ? `${n.used}` : `${n.used}/${n.max}`);
   const pct = Math.min(100, Math.round((g.used / Math.max(1, g.max)) * 100));
 
   return (
     <div className="demo-badge-wrap" ref={ref}>
-      <button className={`demo-badge${full ? ' full' : ''}`} title="Demo licence — click for details" onClick={() => setOpen((o) => !o)}>
+      <button className={`demo-badge${full ? ' full' : ''}`} title="Licence details" onClick={() => setOpen((o) => !o)}>
         <span className="demo-badge-dot" />
         <span className="demo-badge-licensee">Hello <b>{usage.firstName}</b></span>
         <span className="demo-badge-sep" />
-        <span className="demo-badge-count mono">{g.used}/{g.max}</span>
+        <span className="demo-badge-count mono">{of(g)}</span>
         <span className="demo-badge-unit">outputs</span>
-        <i className="demo-badge-bar"><i style={{ width: `${pct}%` }} /></i>
+        {!usage.unlimited && <i className="demo-badge-bar"><i style={{ width: `${pct}%` }} /></i>}
       </button>
       {open && (
         <div className="demo-badge-pop">
           <div className="demo-pop-head">{licensedTo}<span>{usage.email}</span></div>
-          <div className="demo-pop-row"><span>PDF outputs</span><b className="mono">{g.used}/{g.max}</b></div>
-          <div className="demo-pop-row"><span>Templates</span><b className="mono">{t.used}/{t.max}</b></div>
+          <div className="demo-pop-row"><span>PDF outputs</span><b className="mono">{of(g)}</b></div>
+          <div className="demo-pop-row"><span>Templates</span><b className="mono">{of(t)}</b></div>
           {full && (
             <div className="demo-pop-full">
               All {g.max} demo outputs are used, so the workspace is read-only.

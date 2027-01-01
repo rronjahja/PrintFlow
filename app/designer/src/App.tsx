@@ -40,7 +40,7 @@ function Toasts({ toasts }: { toasts: Toast[] }) {
   return (
     <div className="toasts" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.kind}`}>
+        <div key={t.id} className={`toast is-${t.kind}`}>
           {t.text}
           {t.detail && <div className="toast-detail">{t.detail}</div>}
         </div>
@@ -267,7 +267,7 @@ function TemplateList({
                 )}
               </div>
               <div className="tpl-meta">
-                {t.documentType ?? '—'} · {versions.length} version{versions.length === 1 ? '' : 's'}
+                {t.documentType ?? 'No type'} · {versions.length} version{versions.length === 1 ? '' : 's'}
                 {published ? ` · v${published.version} published` : ' · nothing published yet'}
                 {updated ? ` · updated ${updated}` : ''}
               </div>
@@ -430,7 +430,8 @@ export default function App() {
 
   const notify: Notify = useCallback((kind, text, detail) => {
     const id = ++toastSeq;
-    setToasts((ts) => [...ts, { id, kind, text, detail }]);
+    // the same message again (saving repeatedly) replaces the old one, and the pile stays small
+    setToasts((ts) => [...ts.filter((t) => t.text !== text || t.detail !== detail).slice(-2), { id, kind, text, detail }]);
     window.setTimeout(() => setToasts((ts) => ts.filter((t) => t.id !== id)), 5200);
   }, []);
 

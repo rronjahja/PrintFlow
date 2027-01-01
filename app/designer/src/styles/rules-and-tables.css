@@ -222,7 +222,6 @@ textarea.sample-json {
   gap: 6px;
   overflow: hidden;
   height: 100%;
-  padding-right: 2px;
   scrollbar-width: thin;
 }
 
@@ -424,7 +423,7 @@ textarea.json-edit {
 }
 
 .dsw-rel {
-  border-top: 1px dashed #e2e8f0;
+  border-top: 1px dashed var(--line);
   padding: 8px 0 2px;
   margin-top: 8px;
 }
@@ -518,7 +517,6 @@ td.col-sel {
 .el:not(.selected):hover {
   box-shadow: 0 0 0 1.5px #9cc4ec, 0 0 0 4px rgba(10, 110, 209, .10);
   background-color: rgba(10, 110, 209, .06);
-  cursor: pointer;
 }
 
 /* windows: a gentle frame glow + title chip emphasis, without drowning the elements inside */
@@ -543,7 +541,7 @@ td.col-sel {
 
 .layer-children {
   margin-left: 14px;
-  border-left: 1px solid var(--border, #d0d7de);
+  border-left: 1px solid var(--line);
 }
 
 .layer-row.child .layer-name {
@@ -638,7 +636,7 @@ td.col-sel {
 /* ── Render rules editor (conditional placement / styling / presence) ── */
 .rules-editor {
   margin: 6px 0 4px;
-  border-top: 1px dashed var(--border, #d5d9e0);
+  border-top: 1px dashed var(--line);
   padding-top: 8px;
 }
 .rules-head {
@@ -657,7 +655,7 @@ td.col-sel {
 }
 .rules-fns { margin-top: 6px; }
 .rule-card {
-  border: 1px solid var(--border, #d5d9e0);
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 6px 8px;
   margin-bottom: 6px;

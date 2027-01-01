@@ -7,7 +7,7 @@ const ODATA = '/odata/v4/template';
 /* ── demo API key (Pricing → Insert API Key) ─────────────────────────── */
 const DEMO_KEY_STORAGE = 'printflow-demo-key';
 export function getDemoKey(): string | null {
-  return localStorage.getItem(DEMO_KEY_STORAGE);
+  try { return localStorage.getItem(DEMO_KEY_STORAGE); } catch { return null; } // blocked site data
 }
 export function setDemoKey(key: string | null) {
   if (key) localStorage.setItem(DEMO_KEY_STORAGE, key);
@@ -25,9 +25,20 @@ export function notifyDemoChange() {
 /** Read-only when there is no key, or when the key's PDF quota is spent.
  *  Mirrors the server guard; the server is still the authority. */
 export function isReadOnly(): boolean {
+  if (!publicDemo) return false;
   if (!getDemoKey()) return true;
-  return localStorage.getItem(EXHAUSTED_FLAG) === '1';
+  try { return localStorage.getItem(EXHAUSTED_FLAG) === '1'; } catch { return false; }
 }
+
+/** False on a private install (PUBLIC_DEMO=false): nobody needs a key there. */
+let publicDemo = true;
+export async function loadMode(): Promise<void> {
+  try {
+    const res = await fetch('/api/v1/demo-keys/mode');
+    if (res.ok) publicDemo = (await res.json()).publicDemo !== false;
+  } catch { /* server not reachable: the list shows that error */ }
+}
+export function isPublicDemo(): boolean { return publicDemo; }
 
 function demoHeaders(): Record<string, string> {
   const k = getDemoKey();
@@ -42,9 +53,14 @@ export interface DemoUsage {
   email: string;
   company?: string | null;
   licensedTo?: string;
+  /** the operator's own key: no limits, max is 0 */
+  unlimited?: boolean;
   generations: { used: number; max: number };
   templates: { used: number; max: number };
 }
+
+/** The saved key was rejected by the server (as opposed to: the server did not answer). */
+export class InvalidKeyError extends Error {}
 
 /** Request a new demo key; the key is emailed to the address. */
 export async function requestDemoKey(input: {
@@ -63,6 +79,7 @@ export async function getDemoUsage(key?: string): Promise<DemoUsage> {
     headers: key ? { 'x-demo-key': key } : demoHeaders()
   });
   const body = await res.json().catch(() => null);
+  if (res.status === 401) throw new InvalidKeyError(body?.error?.message ?? 'This API key is not valid.');
   if (!res.ok) throw new Error(body?.error?.message ?? `Request failed (${res.status})`);
   const usage = body as DemoUsage;
   try {
@@ -93,8 +110,8 @@ async function http<T>(url: string, init?: RequestInit): Promise<T> {
       window.location.reload();
       throw new Error('Demo key is no longer valid');
     }
-    window.location.assign('/designer/');
-    throw new Error('Session expired or missing; redirecting to login');
+    // stay on the page: leaving it would throw away unsaved work
+    throw new Error(errBody?.error?.message ?? 'This action needs an API key.');
   }
 
   const text = await res.text();
@@ -220,26 +237,33 @@ export async function validateData(
   });
 }
 
-/** Renders a preview PDF for any version (drafts included) and opens it in a new tab. */
-export async function previewPdf(versionId: string, data?: unknown, locale?: string): Promise<void> {
-  const r = await http<{ contentBase64: string; fileName: string }>(
+/**
+ * Renders a preview PDF for any version (drafts included) and opens it in a new tab.
+ * Returns what the renderer had to leave out (rows that did not fit, missing pictures).
+ */
+export async function previewPdf(versionId: string, data?: unknown, locale?: string): Promise<string[]> {
+  const r = await http<{ contentBase64: string; fileName: string; warnings?: string[] }>(
     `/api/v1/template-versions/${versionId}/preview`,
     { method: 'POST', body: JSON.stringify({ ...(data ? { data } : {}), ...(locale ? { locale } : {}) }) }
   );
   const bytes = Uint8Array.from(atob(r.contentBase64), (c) => c.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-  window.open(url, '_blank');
-}
-
-export function previewHtmlUrl(versionId: string): string {
-  return `/api/v1/template-versions/${versionId}/preview.html`;
+  if (!window.open(url, '_blank')) {
+    // the browser blocked the new tab: download instead of doing nothing
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = r.fileName || 'preview.pdf';
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return r.warnings ?? [];
 }
 
 
 /* ── v4 additions ──────────────────────────────────────────────────── */
 import type { AssetMeta, Block, VersionEvent } from './types';
 
-export async function renderHtml(layout: unknown, data: unknown, locale?: string): Promise<{ html: string; pages: number }> {
+export async function renderHtml(layout: unknown, data: unknown, locale?: string): Promise<{ html: string; pages: number; warnings?: string[] }> {
   return http('/api/v1/render-html', { method: 'POST', body: JSON.stringify({ layout, data, locale }) });
 }
 
@@ -285,6 +309,8 @@ export interface EInvoiceFinding {
   level: 'error' | 'warning';
   ok: boolean;
   message: string;
+  /** German text, set by the public checker for problems */
+  messageDe?: string;
   hint?: string;
 }
 
@@ -390,8 +416,9 @@ export async function parseEInvoiceFile(file: File): Promise<EInvoiceParseResult
   const body = await res.json().catch(() => null);
   if (!res.ok || (body && body.error)) {
     const err = (body && body.error) || {};
-    const e = new Error(err.message || `Request failed (${res.status})`) as Error & { code?: string };
+    const e = new Error(err.message || `Request failed (${res.status})`) as Error & { code?: string; messageDe?: string };
     e.code = err.code;
+    e.messageDe = err.messageDe;
     throw e;
   }
   return body as EInvoiceParseResult;

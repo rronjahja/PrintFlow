@@ -1,19 +1,31 @@
 import type { Dispatch } from 'react';
 import { useEffect, useState } from 'react';
 import { nextBinding } from '../utils/data-utils';
-import type { EditorAction } from '../core/state';
+import { bindablePaths } from '../utils/fields';
+import type { EditorAction, ZMove } from '../core/state';
 import type { Layout, LayoutElement, LayoutWindow, Selection } from '../core/types';
 import { BARCODE_HINTS, ELEMENT_TYPES, FONT_FAMILIES, layoutPages, SETTABLE_PROPS, QR_VARIANTS, QR_EC_LEVELS, WINDOW_TYPES } from '../core/types';
-import { nextElementId, nextWindowId } from '../core/types';
+import { childrenOf, contentHeight, DATA_BOUND, elementSize, isTextual, newElement, pageDims } from '../core/types';
 import { ColorPicker } from './ColorPicker';
 import type { Theme } from '../core/theme';
-import { HintLabel, InfoTip, Num, Row, Txt } from './PanelPrimitives';
-import { IconAlignBottom, IconAlignCenterH, IconAlignLeft, IconAlignMiddleV, IconAlignRight, IconAlignTop, IconBackward, IconForward, IconToBack, IconToFront } from './AppIcons';
+import { ArrangeButtons, BindingInput, HintLabel, InfoTip, Num, Row, Txt } from './PanelPrimitives';
+import { IconAlignBottom, IconAlignCenterH, IconAlignLeft, IconAlignMiddleV, IconAlignRight, IconAlignTop } from './AppIcons';
 import { barcodeOptions, FormatField } from './FormatControls';
 import { ConditionBuilder, FillEditor, RulesEditor } from './RulesEditor';
-import { ColumnsEditor, SubformTemplateEditor } from './TableEditors';
+import { ColumnsEditor } from './TableEditors';
+import { PageWatermarkProperties } from './PageWatermarkProperties';
+import { DEFAULT_PAGE_WATERMARK, pageWatermark, withPageWatermark } from '../core/page-watermark';
 
 const SHAPE_STYLE_TYPES = ['RECTANGLE', 'ELLIPSE', 'TRIANGLE', 'POLYGON', 'CALLOUT', 'BACKGROUND'];
+/** What the PDF uses per type (lib/style.js). Settings without an effect are not offered. */
+const TEXTUAL = ['TEXT', 'CURRENT_DATE', 'PAGE_NUMBER'];
+const USES = {
+  label: [...TEXTUAL, 'DIVIDER', 'SIGNATURE'],
+  fontSize: [...TEXTUAL, 'CALLOUT', 'DIVIDER', 'SIGNATURE', 'WATERMARK'],
+  align: [...TEXTUAL, 'CALLOUT'],
+  bold: [...TEXTUAL, 'CALLOUT', 'WATERMARK'],
+  color: [...TEXTUAL, 'CALLOUT', 'DIVIDER', 'SIGNATURE', 'WATERMARK', 'LINE', 'ARROW']
+};
 const NO_BINDING_TYPES = ['PAGE_NUMBER', 'LINE', 'RECTANGLE', 'CURRENT_DATE', 'ELLIPSE', 'TRIANGLE', 'POLYGON', 'ARROW', 'DIVIDER', 'SIGNATURE', 'BACKGROUND', 'PAGE_BORDER'];
 
 /** Proper display names for the add-element buttons (acronyms the generic casing gets wrong). */
@@ -36,7 +48,7 @@ function ElementIdField({ win, el, readOnly, dispatch, onSelect }: {
   const [draft, setDraft] = useState(el.id);
   useEffect(() => { setDraft(el.id); }, [el.id]);
 
-  const siblings = new Set((win.elements ?? []).filter((e) => e.id !== el.id).map((e) => e.id));
+  const siblings = new Set(childrenOf(win).filter((e) => e.id !== el.id).map((e) => e.id));
   const trimmed = draft.trim();
   const validChars = /^[A-Za-z_][A-Za-z0-9_]*$/.test(trimmed);
   const duplicate = siblings.has(trimmed);
@@ -45,7 +57,7 @@ function ElementIdField({ win, el, readOnly, dispatch, onSelect }: {
     : !validChars
       ? 'Letters, digits, _ only (start with a letter or _)'
       : duplicate
-        ? `"${trimmed}" already exists in this window`
+        ? `"${trimmed}" already exists in this section`
         : null;
 
   const commit = () => {
@@ -61,7 +73,7 @@ function ElementIdField({ win, el, readOnly, dispatch, onSelect }: {
         value={draft}
         disabled={readOnly}
         spellCheck={false}
-        title="Rename this element. It must be unique within its window"
+        title="Rename this element. It must be unique within its section"
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -77,6 +89,9 @@ function ElementIdField({ win, el, readOnly, dispatch, onSelect }: {
 function ElementForm({
   win,
   el,
+  sampleData,
+  onArrange,
+  onDuplicate,
   theme,
   customFonts = [],
   readOnly,
@@ -86,6 +101,9 @@ function ElementForm({
 }: {
   win: LayoutWindow;
   el: LayoutElement;
+  sampleData: string;
+  onArrange: (to: ZMove) => void;
+  onDuplicate: () => void;
   theme?: Theme;
   customFonts?: string[];
   readOnly: boolean;
@@ -96,32 +114,26 @@ function ElementForm({
   const patch = (p: Partial<LayoutElement>) =>
     dispatch({ type: 'update-element', windowId: win.id, elementId: el.id, patch: p });
   const positioned = typeof el.x === 'number';
-
-  useEffect(() => {
-    if (!readOnly && !(typeof el.fontSize === 'number' && el.fontSize >= 5)) {
-      patch({ fontSize: 10 });
-    }
-  }, [el.id, el.fontSize, readOnly]);
-
+  const size = elementSize(el), room = { w: win.width, h: contentHeight(win) };
   return (
     <div className="pform">
       <button className="linkish" onClick={() => onSelect({ kind: 'window', windowId: win.id })}>
-        ← Window {win.id}
+        ← Section {win.id}
       </button>
       <h4 className="el-id-head">
         Element <ElementIdField win={win} el={el} readOnly={readOnly} dispatch={dispatch} onSelect={onSelect} /> · {el.type}
       </h4>
       {el.type === 'TEXT' || el.type === 'PAGE_NUMBER' || el.type === 'CALLOUT' || el.type === 'WATERMARK' ? (
-        <Row label="Text"><Txt value={el.text} disabled={readOnly} onChange={(v) => patch({ text: v })} /></Row>
+        <Row label="Text"><Txt value={el.binding ? undefined : el.text} disabled={readOnly || !!el.binding} placeholder={el.binding ? 'shows the field below' : undefined} onChange={(v) => patch({ text: v })} /></Row>
       ) : null}
       {!NO_BINDING_TYPES.includes(el.type) && (
-        <Row label="Binding"><Txt value={el.binding} disabled={readOnly} mono placeholder="customer.name" onChange={(v) => patch({ binding: v })} /></Row>
+        <Row label={<HintLabel text="Data field" tip={win.type === 'SUBFORM' ? `A field inside one entry of "${win.binding ?? 'the list'}". Pick one from the list or drag it here from the Data tab.` : 'The field of your data that is shown here, e.g. customer.name. Pick one from the list, or drag a field from the Data tab onto the sheet. Empty it to type a fixed text.'} />}><BindingInput value={el.binding} disabled={readOnly} placeholder="customer.name" paths={bindablePaths(sampleData, win)} onChange={(v) => patch({ binding: v })} /></Row>
       )}
       {el.type === 'IMAGE' && (
         <>
           <Row label="Asset">
             <span className="color-field">
-              <span className="mono" style={{ fontSize: 10 }}>{el.assetId ? el.assetId.slice(0, 8) + '…' : '—'}</span>
+              <span className="mono" style={{ fontSize: 10 }}>{el.assetId ? el.assetId.slice(0, 8) + '…' : 'none'}</span>
               {onPickAsset && <button className="linkish" disabled={readOnly} onClick={onPickAsset}>choose…</button>}
               {el.assetId && <button className="linkish" disabled={readOnly} onClick={() => patch({ assetId: undefined })}>clear</button>}
             </span>
@@ -151,12 +163,12 @@ function ElementForm({
                 const PT = 72 / 96;
                 let w = img.naturalWidth * PT, h = img.naturalHeight * PT;
                 if (!w || !h) return;
-                const maxW = win.width - (el.x ?? 0), maxH = win.height - (el.y ?? 0);
+                const maxW = room.w - (el.x ?? 0), maxH = room.h - (el.y ?? 0);
                 const k = Math.min(1, maxW / w, maxH / h);
                 patch({ width: Math.max(6, Math.round(w * k)), height: Math.max(6, Math.round(h * k)) });
               };
               img.src = `/api/v1/assets/${el.assetId}`;
-            }}>↺ original size{' '}(fit window)</button>
+            }}>↺ original size (fits the section)</button>
           </Row>
         </>
       )}
@@ -188,7 +200,7 @@ function ElementForm({
                 {QR_EC_LEVELS.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
               </select>
             </Row>
-            <Row label={<HintLabel text="Quiet zone" tip="The blank margin around the code (in modules — the small square units). Scanners need it to find the code; 4 is the standard, 0 removes it. If a printed code won't scan, too small a quiet zone is a common cause." />}>
+            <Row label={<HintLabel text="Quiet zone" tip="The blank margin around the code (in modules, the small square units). Scanners need it to find the code; 4 is the standard, 0 removes it. If a printed code won't scan, too small a quiet zone is a common cause." />}>
               <Num value={el.margin} disabled={readOnly} min={0} onChange={(v) => patch({ margin: v })} />
             </Row>
           </div>
@@ -200,7 +212,7 @@ function ElementForm({
           {el.type !== 'BACKGROUND' && (
             <>
               <div className="prow2">
-                <Row label="Border pt"><Num value={el.borderWidth ?? (el.type === 'RECTANGLE' ? 1 : 0)} disabled={readOnly} onChange={(v) => patch({ borderWidth: v })} /></Row>
+                <Row label="Border pt"><Num value={el.borderWidth ?? 0} disabled={readOnly} onChange={(v) => patch({ borderWidth: v })} /></Row>
                 {(el.type === 'RECTANGLE' || el.type === 'CALLOUT') ? (
                   <Row label="Radius"><Num value={el.cornerRadius} disabled={readOnly} onChange={(v) => patch({ cornerRadius: v })} /></Row>
                 ) : <span />}
@@ -301,12 +313,12 @@ function ElementForm({
       )}
       {(SHAPE_STYLE_TYPES.includes(el.type) || el.type === 'ARROW' || el.type === 'WATERMARK' || el.type === 'IMAGE') && (
         <Row label="Opacity">
-          <input type="range" min={0} max={1} step={0.05} value={el.opacity ?? 1} disabled={readOnly}
-            onChange={(e) => patch({ opacity: Number(e.target.value) === 1 ? undefined : Number(e.target.value) })} />
-          <span className="muted" style={{ fontSize: 11 }}>{Math.round((el.opacity ?? 1) * 100)}%</span>
+          <input type="range" min={0} max={1} step={0.05} value={el.opacity ?? (el.type === 'WATERMARK' ? 0.08 : 1)} disabled={readOnly}
+            onChange={(e) => patch({ opacity: Number(e.target.value) === 1 && el.type !== 'WATERMARK' ? undefined : Number(e.target.value) })} />
+          <span className="muted" style={{ fontSize: 11 }}>{Math.round((el.opacity ?? (el.type === 'WATERMARK' ? 0.08 : 1)) * 100)}%</span>
         </Row>
       )}
-      <Row label="Label"><Txt value={el.label} disabled={readOnly} onChange={(v) => patch({ label: v })} /></Row>
+      {USES.label.includes(el.type) && <Row label="Label"><Txt value={el.label} disabled={readOnly} onChange={(v) => patch({ label: v })} /></Row>}
       <FormatField type={el.type} f={el} readOnly={readOnly} patch={patch} />
       {['TEXT', 'PAGE_NUMBER', 'CURRENT_DATE'].includes(el.type) && (
         <Row label="Font">
@@ -316,25 +328,33 @@ function ElementForm({
           </select>
         </Row>
       )}
-      <div className="prow2">
-        <Row label="Font pt"><Num value={el.fontSize ?? 10} disabled={readOnly} min={5} max={200} step={1} onChange={(v) => patch({ fontSize: v ?? 10 })} /></Row>
-        <Row label="Align">
-          <select value={el.alignment ?? 'left'} disabled={readOnly} onChange={(e) => patch({ alignment: e.target.value === 'left' ? undefined : (e.target.value as LayoutElement['alignment']) })}>
-            <option>left</option>
-            <option>center</option>
-            <option>right</option>
-          </select>
-        </Row>
-      </div>
-      <div className="prow2">
-        <Row label="Bold">
-          <input type="checkbox" checked={!!el.bold} disabled={readOnly} onChange={(e) => patch({ bold: e.target.checked || undefined })} />
-        </Row>
-        <Row label="Italic">
-          <input type="checkbox" checked={!!el.italic} disabled={readOnly} onChange={(e) => patch({ italic: e.target.checked || undefined })} />
-        </Row>
-      </div>
-      {el.type !== 'BACKGROUND' && (
+      {USES.fontSize.includes(el.type) && (
+        <div className="prow2">
+          <Row label="Font pt"><Num value={el.fontSize ?? (el.type === 'WATERMARK' ? undefined : el.type === 'DIVIDER' || el.type === 'SIGNATURE' ? 8 : 10)} disabled={readOnly} min={5} max={200} onChange={(v) => patch({ fontSize: v })} /></Row>
+          {USES.align.includes(el.type) ? (
+            <Row label="Align">
+              <select value={el.alignment ?? 'left'} disabled={readOnly} onChange={(e) => patch({ alignment: e.target.value === 'left' ? undefined : (e.target.value as LayoutElement['alignment']) })}>
+                <option>left</option>
+                <option>center</option>
+                <option>right</option>
+              </select>
+            </Row>
+          ) : <span />}
+        </div>
+      )}
+      {USES.bold.includes(el.type) && (
+        <div className="prow2">
+          <Row label="Bold">
+            <input type="checkbox" checked={el.bold ?? el.type === 'WATERMARK'} disabled={readOnly} onChange={(e) => patch({ bold: e.target.checked ? true : el.type === 'WATERMARK' ? false : undefined })} />
+          </Row>
+          {TEXTUAL.includes(el.type) ? (
+            <Row label="Italic">
+              <input type="checkbox" checked={!!el.italic} disabled={readOnly} onChange={(e) => patch({ italic: e.target.checked || undefined })} />
+            </Row>
+          ) : <span />}
+        </div>
+      )}
+      {USES.color.includes(el.type) && (
         <Row label="Color">
           <ColorPicker value={el.color} theme={theme} disabled={readOnly} clearLabel="default" onChange={(v) => patch({ color: v })} />
         </Row>
@@ -364,8 +384,8 @@ function ElementForm({
           disabled={readOnly}
           onChange={(e) =>
             e.target.value === 'stacked'
-              ? patch({ x: undefined, y: undefined, width: undefined, height: undefined })
-              : patch({ x: 0, y: 0 })
+              ? patch({ x: undefined, y: undefined, ...(isTextual(el.type) ? { width: undefined, height: undefined } : {}) })
+              : patch({ x: 0, y: 0, width: el.width ?? Math.min(120, win.width) })
           }
         >
           <option value="stacked">stacked (top to bottom)</option>
@@ -380,7 +400,9 @@ function ElementForm({
           </div>
           <div className="prow2">
             <Row label="Width"><Num value={el.width} disabled={readOnly} onChange={(v) => patch({ width: v })} /></Row>
-            <Row label="Height"><Num value={el.height} disabled={readOnly} onChange={(v) => patch({ height: v })} /></Row>
+            {isTextual(el.type)
+              ? <Row label="Height"><span className="muted" title="The height of a text follows from its font size and length">automatic</span></Row>
+              : <Row label="Height"><Num value={el.height} disabled={readOnly} onChange={(v) => patch({ height: v })} /></Row>}
           </div>
         </>
       )}
@@ -396,36 +418,25 @@ function ElementForm({
         onChange={(rules) => patch({ rules })}
       />
       {positioned && (
-        <Row label="Align">
+        <Row label="Align" plain>
           <span className="align-row">
             <button title="Align left" disabled={readOnly} onClick={() => patch({ x: 0 })}><IconAlignLeft /></button>
-            <button title="Center horizontally" disabled={readOnly} onClick={() => patch({ x: Math.max(0, Math.round((win.width - (el.width ?? 0)) / 2)) })}><IconAlignCenterH /></button>
+            <button title="Center horizontally" disabled={readOnly} onClick={() => patch({ x: Math.max(0, Math.round((room.w - size.w) / 2)) })}><IconAlignCenterH /></button>
             <button title="Align right" disabled={readOnly} onClick={() => {
               const w = el.width ?? (el.text || el.label ? String(el.text || el.label).length * (el.fontSize ?? 10) * 0.6 : 60);
               patch({ x: Math.max(0, Math.round(win.width - w)) });
             }}><IconAlignRight /></button>
             <button title="Align top" disabled={readOnly} onClick={() => patch({ y: 0 })}><IconAlignTop /></button>
-            <button title="Center vertically" disabled={readOnly} onClick={() => patch({ y: Math.max(0, Math.round((win.height - (el.height ?? (el.fontSize ?? 10) * 1.2)) / 2)) })}><IconAlignMiddleV /></button>
-            <button title="Align bottom" disabled={readOnly} onClick={() => patch({ y: Math.max(0, Math.round(win.height - (el.height ?? (el.fontSize ?? 10) * 1.2))) })}><IconAlignBottom /></button>
+            <button title="Center vertically" disabled={readOnly} onClick={() => patch({ y: Math.max(0, Math.round((room.h - size.h) / 2)) })}><IconAlignMiddleV /></button>
+            <button title="Align bottom" disabled={readOnly} onClick={() => patch({ y: Math.max(0, Math.round(room.h - size.h)) })}><IconAlignBottom /></button>
           </span>
         </Row>
       )}
-      <Row label="Arrange">
-        <span className="arrange-row">
-          <button title="Send to back" disabled={readOnly} onClick={() => dispatch({ type: 'element-z', windowId: win.id, elementId: el.id, to: 'back' })}><IconToBack /></button>
-          <button title="Send backward" disabled={readOnly} onClick={() => dispatch({ type: 'reorder-element', windowId: win.id, elementId: el.id, direction: -1 })}><IconBackward /></button>
-          <button title="Bring forward" disabled={readOnly} onClick={() => dispatch({ type: 'reorder-element', windowId: win.id, elementId: el.id, direction: 1 })}><IconForward /></button>
-          <button title="Bring to front" disabled={readOnly} onClick={() => dispatch({ type: 'element-z', windowId: win.id, elementId: el.id, to: 'front' })}><IconToFront /></button>
-        </span>
-      </Row>
+      <Row label="Arrange" plain><ArrangeButtons disabled={readOnly} onArrange={onArrange} /></Row>
       <div className="btn-row">
         <button
           disabled={readOnly}
-          onClick={() => {
-            const newId = nextElementId(win, el.type);
-            dispatch({ type: 'duplicate-element', windowId: win.id, elementId: el.id, newId });
-            onSelect({ kind: 'element', windowId: win.id, elementId: newId });
-          }}
+          onClick={onDuplicate}
         >
           Duplicate
         </button>
@@ -433,7 +444,7 @@ function ElementForm({
           className="danger"
           disabled={readOnly}
           onClick={() => {
-            dispatch({ type: 'remove-element', windowId: win.id, elementId: el.id });
+            dispatch({ type: 'remove-items', items: [{ windowId: win.id, elementId: el.id }] });
             onSelect({ kind: 'window', windowId: win.id });
           }}
         >
@@ -448,6 +459,9 @@ function ElementForm({
 function WindowForm({
   layout,
   win,
+  sampleData,
+  onArrange,
+  onDuplicate,
   readOnly,
   dispatch,
   onSelect,
@@ -455,21 +469,45 @@ function WindowForm({
 }: {
   layout: Layout;
   win: LayoutWindow;
+  sampleData: string;
+  onArrange: (to: ZMove) => void;
+  onDuplicate: () => void;
   readOnly: boolean;
   dispatch: Dispatch<EditorAction>;
   onSelect: (s: Selection) => void;
   onSaveBlock?: (name: string, windowJson: string) => void;
 }) {
-  const pageDimsOf = (l: Layout) => {
-    const f = l.page?.format === 'LETTER' ? { width: 612, height: 792 } : { width: 595, height: 842 };
-    return l.page?.orientation === 'landscape' ? { width: f.height, height: f.width } : f;
-  };
-  const pd = pageDimsOf(layout);
+  const pd = pageDims(layout);
   const patch = (p: Partial<LayoutWindow>) => dispatch({ type: 'update-window', id: win.id, patch: p });
+  /** Adds an element below the existing ones. */
+  const add = (t: (typeof ELEMENT_TYPES)[number]) => {
+    const binding = DATA_BOUND.includes(t) ? nextBinding(layout, { type: t }) : undefined;
+    const el = newElement(win, t, binding ? { binding } : {});
+    const below = Math.max(0, ...childrenOf(win).filter((e) => typeof e.y === 'number').map((e) => e.y! + elementSize(e).h + 4));
+    el.y = Math.max(0, Math.min(Math.round(below), contentHeight(win) - elementSize(el).h));
+    dispatch({ type: 'add-elements', items: [{ windowId: win.id, element: el }] });
+    onSelect({ kind: 'element', windowId: win.id, elementId: el.id });
+  };
+  const elementList = (
+    <div className="el-list">
+      <div className="cols-head"><span>{win.type === 'SUBFORM' ? 'Elements of one item' : 'Elements'}</span></div>
+      {childrenOf(win).map((el) => (
+        <button key={el.id} className="el-item" onClick={() => onSelect({ kind: 'element', windowId: win.id, elementId: el.id })}>
+          <span className="mono">{el.id}</span>
+          <span className="muted">{el.type}{el.binding ? ` · {${el.binding}}` : ''}</span>
+        </button>
+      ))}
+      {!readOnly && (
+        <div className="el-add">
+          {ELEMENT_TYPES.map((t) => <button key={t} onClick={() => add(t)}>+ {ELEMENT_LABELS[t] ?? t.toLowerCase().replace(/_/g, ' ')}</button>)}
+        </div>
+      )}
+    </div>
+  );
   return (
     <div className="pform">
       <h4>
-        Window <span className="mono">{win.id}</span>
+        Section <span className="mono">{win.id}</span>
       </h4>
       <Row label="Name"><Txt value={win.name} disabled={readOnly} onChange={(v) => patch({ name: v })} /></Row>
       <Row label="Type">
@@ -482,8 +520,8 @@ function WindowForm({
         <Row label="Y-axis"><Num value={win.y} disabled={readOnly} onChange={(v) => patch({ y: v ?? 0 })} /></Row>
       </div>
       <div className="prow2">
-        <Row label="Width"><Num value={win.width} disabled={readOnly} min={10} onChange={(v) => patch({ width: v ?? 10 })} /></Row>
-        <Row label="Height"><Num value={win.height} disabled={readOnly} min={10} onChange={(v) => patch({ height: v ?? 10 })} /></Row>
+        <Row label="Width"><Num value={win.width} disabled={readOnly} min={10} onChange={(v) => v !== undefined && patch({ width: v })} /></Row>
+        <Row label="Height"><Num value={win.height} disabled={readOnly} min={10} onChange={(v) => v !== undefined && patch({ height: v })} /></Row>
       </div>
       <div className="prow2">
         <Row label="Page">
@@ -506,7 +544,7 @@ function WindowForm({
         </Row>
       </div>
       {!readOnly && (
-        <Row label="Align">
+        <Row label="Align" plain>
           <span className="align-btns">
             <button title="Left" onClick={() => patch({ x: 0 })}>⇤</button>
             <button title="Center" onClick={() => patch({ x: Math.round((pd.width - win.width) / 2) })}>⇹</button>
@@ -517,6 +555,7 @@ function WindowForm({
           </span>
         </Row>
       )}
+      <Row label="Arrange" plain><ArrangeButtons disabled={readOnly} onArrange={onArrange} /></Row>
       <Row label="Visible if">
         <Txt value={win.visibleIf} disabled={readOnly} mono placeholder="status == 'paid'" onChange={(v) => patch({ visibleIf: v })} />
       </Row>
@@ -547,81 +586,60 @@ function WindowForm({
 
       {win.type === 'SUBFORM' ? (
         <>
-          <Row label={<HintLabel text="Items binding" tip="Bind to an array. The child template below repeats once per item, and each child binding resolves relative to the item (e.g. material → item.material)." />}><Txt value={win.binding} disabled={readOnly} mono placeholder="positions" onChange={(v) => patch({ binding: v })} /></Row>
+          <Row label={<HintLabel text="Items binding" tip="Bind to an array. The child template below repeats once per item, and each child binding resolves relative to the item (e.g. material → item.material)." />}><BindingInput value={win.binding} disabled={readOnly} placeholder="positions" paths={bindablePaths(sampleData, win, 'array')} onChange={(v) => patch({ binding: v })} /></Row>
           <div className="prow2">
             <Row label="Grow">
               <input type="checkbox" checked={!!win.grow} disabled={readOnly} title="Flow items onto continuation pages" onChange={(e) => patch({ grow: e.target.checked || undefined })} />
             </Row>
             <Row label="Item pt"><Num value={win.itemHeight} disabled={readOnly} min={5} onChange={(v) => patch({ itemHeight: v || undefined })} /></Row>
           </div>
+          {win.grow && (
+            <Row label={<HintLabel text="Next pages Y" tip="Where the items continue on the following pages. Leave empty to start at the same height as on the first page." />}>
+              <Num value={win.continueY} disabled={readOnly} min={0} onChange={(v) => patch({ continueY: v })} />
+            </Row>
+          )}
           <Row label="Separator">
             <input type="checkbox" checked={!!win.itemSeparator} disabled={readOnly} title="Draw a divider under each item" onChange={(e) => patch({ itemSeparator: e.target.checked || undefined })} />
           </Row>
-          <SubformTemplateEditor win={win} readOnly={readOnly} onSelect={onSelect} dispatch={dispatch} layout={layout} />
+          {elementList}
         </>
       ) : win.type === 'TABLE' ? (
         <>
-          <Row label="Rows binding"><Txt value={win.binding} disabled={readOnly} mono placeholder="items" onChange={(v) => patch({ binding: v })} /></Row>
+          <Row label={<HintLabel text="Repeats for" tip="The list in your data. The table prints one row for every entry in it." />}><BindingInput value={win.binding} disabled={readOnly} placeholder="items" paths={bindablePaths(sampleData, win, 'array')} onChange={(v) => patch({ binding: v })} /></Row>
           <div className="prow2">
             <Row label="Grow">
               <input type="checkbox" checked={!!win.grow} disabled={readOnly} title="Flow rows onto continuation pages" onChange={(e) => patch({ grow: e.target.checked || undefined })} />
             </Row>
-            <Row label="Row height pt"><Num value={win.rowHeight ?? 16} disabled={readOnly} min={5} max={500} step={1} onChange={(v) => patch({ rowHeight: v ?? 16 })} /></Row>
+            <Row label="Row height pt"><Num value={win.rowHeight ?? 16} disabled={readOnly} min={5} max={500} onChange={(v) => patch({ rowHeight: v })} /></Row>
           </div>
+          {win.grow && (
+            <Row label={<HintLabel text="Next pages Y" tip="Where the rows continue on the following pages. Leave empty to start at the same height as on the first page." />}>
+              <Num value={win.continueY} disabled={readOnly} min={0} onChange={(v) => patch({ continueY: v })} />
+            </Row>
+          )}
           <div className="prow2">
             <Row label="Wrap text">
-              <input type="checkbox" checked={win.wrap !== false} disabled={readOnly} title="Cells wrap to multiple lines and the row grows to fit (Min row pt is the floor)" onChange={(e) => patch({ wrap: e.target.checked ? undefined : false })} />
+              <input type="checkbox" checked={win.wrap !== false} disabled={readOnly} title="Cells wrap to multiple lines and the row grows to fit (Row height is the minimum)" onChange={(e) => patch({ wrap: e.target.checked ? undefined : false })} />
             </Row>
             <Row label="Repeat header">
               <input type="checkbox" checked={!!win.repeatHeader} disabled={readOnly} onChange={(e) => patch({ repeatHeader: e.target.checked || undefined })} />
             </Row>
           </div>
-          <ColumnsEditor win={win} readOnly={readOnly} dispatch={dispatch} />
+          <ColumnsEditor win={win} sampleData={sampleData} readOnly={readOnly} dispatch={dispatch} />
         </>
       ) : (
-        <div className="el-list">
-          <div className="cols-head"><span>Elements</span></div>
-          {(win.elements ?? []).map((el) => (
-            <button key={el.id} className="el-item" onClick={() => onSelect({ kind: 'element', windowId: win.id, elementId: el.id })}>
-              <span className="mono">{el.id}</span>
-              <span className="muted">{el.type}{el.binding ? ` · {${el.binding}}` : ''}</span>
-            </button>
-          ))}
-          {!readOnly && (
-            <div className="el-add">
-              {ELEMENT_TYPES.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => {
-                    const binding = t === 'LINE' || t === 'PAGE_NUMBER' ? undefined : nextBinding(layout, { type: t });
-                    const el: LayoutElement = {
-                      id: nextElementId(win, t),
-                      type: t,
-                      ...(binding ? { binding } : {}),
-                      ...(t === 'TEXT' ? { fontSize: 10 } : {}),
-                      ...(t === 'LINE' ? { width: Math.min(120, win.width), height: 1 } : {}),
-                      ...(t === 'PAGE_NUMBER' ? { text: 'Page {{page}} of {{pages}}' } : {})
-                    };
-                    dispatch({ type: 'add-element', windowId: win.id, element: el });
-                    onSelect({ kind: 'element', windowId: win.id, elementId: el.id });
-                  }}
-                >
-                  + {ELEMENT_LABELS[t] ?? t.toLowerCase().replace(/_/g, ' ')}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <>
+          <Row label={<HintLabel text="Last page only" tip="For totals and signatures below a table that grows: they print once, after the last row, instead of on the first page." />}>
+            <input type="checkbox" checked={!!win.lastPageOnly} disabled={readOnly} onChange={(e) => patch({ lastPageOnly: e.target.checked || undefined })} />
+          </Row>
+          {elementList}
+        </>
       )}
 
       <div className="btn-row">
         <button
           disabled={readOnly}
-          onClick={() => {
-            const newId = nextWindowId(layout);
-            dispatch({ type: 'duplicate-window', id: win.id, newId });
-            onSelect({ kind: 'window', windowId: newId });
-          }}
+          onClick={onDuplicate}
         >
           Duplicate
         </button>
@@ -631,7 +649,7 @@ function WindowForm({
               const name = window.prompt('Block name:', win.name || win.type);
               if (name) onSaveBlock(name, JSON.stringify({ ...win, id: 'BLOCK', page: undefined }));
             }}
-            title="Save this window as a reusable block"
+            title="Save this section as a reusable block"
           >
             Save as block
           </button>
@@ -640,11 +658,11 @@ function WindowForm({
           className="danger"
           disabled={readOnly}
           onClick={() => {
-            dispatch({ type: 'remove-window', id: win.id });
+            dispatch({ type: 'remove-items', items: [{ windowId: win.id }] });
             onSelect(null);
           }}
         >
-          Delete window
+          Delete section
         </button>
       </div>
     </div>
@@ -655,6 +673,9 @@ function WindowForm({
 export function PropertiesPanel({
   layout,
   selection,
+  sampleData,
+  onArrange,
+  onDuplicate,
   readOnly,
   dispatch,
   onSelect,
@@ -665,6 +686,9 @@ export function PropertiesPanel({
 }: {
   layout: Layout;
   selection: Selection;
+  sampleData: string;
+  onArrange: (to: ZMove) => void;
+  onDuplicate: () => void;
   readOnly: boolean;
   dispatch: Dispatch<EditorAction>;
   onSelect: (s: Selection) => void;
@@ -676,11 +700,11 @@ export function PropertiesPanel({
   const win = selection ? layout.windows.find((w) => w.id === selection.windowId) : undefined;
   const el =
     selection?.kind === 'element' && win
-      ? win.elements?.find((e) => e.id === selection.elementId)
+      ? childrenOf(win).find((e) => e.id === selection.elementId)
       : undefined;
 
-  if (el && win) return <ElementForm win={win} el={el} theme={layout.theme} customFonts={(layout.fonts ?? []).map((f) => f.name)} readOnly={readOnly} dispatch={dispatch} onSelect={onSelect} onPickAsset={onPickAsset} />;
-  if (win) return <WindowForm layout={layout} win={win} readOnly={readOnly} dispatch={dispatch} onSelect={onSelect} onSaveBlock={onSaveBlock} />;
+  if (el && win) return <ElementForm key={`${win.id}:${el.id}`} win={win} el={el} sampleData={sampleData} onArrange={onArrange} onDuplicate={onDuplicate} theme={layout.theme} customFonts={(layout.fonts ?? []).map((f) => f.name)} readOnly={readOnly} dispatch={dispatch} onSelect={onSelect} onPickAsset={onPickAsset} />;
+  if (win) return <WindowForm key={win.id} layout={layout} win={win} sampleData={sampleData} onArrange={onArrange} onDuplicate={onDuplicate} readOnly={readOnly} dispatch={dispatch} onSelect={onSelect} onSaveBlock={onSaveBlock} />;
 
   return (
     <div className="pform">
@@ -705,6 +729,13 @@ export function PropertiesPanel({
           <option>landscape</option>
         </select>
       </Row>
+      {pageWatermark(layout.page) ? (
+        <PageWatermarkProperties layout={layout} readOnly={readOnly} dispatch={dispatch} />
+      ) : !readOnly && (
+        <Row label="Watermark">
+          <button onClick={() => dispatch({ type: 'set-page', page: withPageWatermark(layout.page, { ...DEFAULT_PAGE_WATERMARK }) })}>Add watermark</button>
+        </Row>
+      )}
       <div className="cols-head cols-head-tip" style={{ marginTop: 12 }}>
         <span>Canvas size</span>
         <InfoTip tip="Total length of each ruler axis in pt, measured from the 0 origin at the far-left/top corner so this matches the numbers on the rulers. Working area only; it does not change the PDF page size." />
@@ -739,7 +770,7 @@ export function PropertiesPanel({
           <span>Move sheet (drag to reposition)</span>
         </label>
       )}
-      <p className="panel-hint">Select a window on the sheet to edit it, or drag one in from the palette.</p>
+      <p className="panel-hint">Click a section or an element on the sheet to edit it, or drag something in from the left.</p>
     </div>
   );
 }

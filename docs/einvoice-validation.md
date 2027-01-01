@@ -7,7 +7,7 @@ Sample artifacts produced by the actual generation pipeline are in `docs/samples
 
 `POST /api/v1/templates/{id}/generate` on a template with `layout.einvoice.enabled = true` returns:
 
-- a **PDF/A-3b** document (embedded DejaVu fonts, sRGB OutputIntent, PDF/A XMP identification)
+- a **PDF/A-3b** document (embedded fonts, sRGB OutputIntent, PDF/A XMP identification)
 - **`factur-x.xml`** (UN/CEFACT CII, EN 16931) embedded with `AFRelationship /Alternative`,
   the document-level `/AF` array and the Factur-X XMP extension schema
 - the XML separately in `einvoice.xmlBase64` + the preflight report in `einvoice.preflight`
@@ -54,10 +54,9 @@ java -jar validationtool-1.5.0-standalone.jar -s scenarios.xml -r <xrechnung-con
 
 - New dependency: `dejavu-fonts-ttf` (pure npm package, no binaries — works on shared cPanel).
   Run `npm install` after deploying `package.json`.
-- PDF/A forbids non-embedded fonts: in e-invoice / PDF/A mode, Helvetica/Times/Courier are
-  replaced by embedded DejaVu equivalents registered under the same names. Metrics differ
-  slightly from Helvetica; auto-fit/wrapping recalculates with the embedded font, so layouts
-  stay correct.
+- PDF/A forbids non-embedded fonts: in e-invoice / PDF/A mode Helvetica is replaced by Liberation
+  Sans (same widths, so the e-invoice looks exactly like the preview), Times and Courier by DejaVu.
+- The embedded file is called `xrechnung.xml` in the XRECHNUNG profile and `factur-x.xml` in all others.
 - Side effect worth knowing: the existing `layout.output.pdfA` toggle now also produces genuinely
   conformant PDF/A-3b (it previously emitted unembedded standard fonts and an invalid CIDSet,
   which veraPDF rejected).

@@ -211,6 +211,13 @@
   justify-content: center;
 }
 
+/* a divider can be 0 pt high and still has to be easy to grab */
+.divider-prev::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+
 .divider-prev i {
   position: absolute;
   left: 0;
@@ -221,16 +228,15 @@
 .divider-prev em {
   position: relative;
   font-style: normal;
-  font-size: 8px;
-  letter-spacing: .06em;
-  padding: 0 5px;
+  line-height: 2;
+  white-space: nowrap;
 }
 
 .callout-prev {
   display: block;
+  box-sizing: border-box;
   overflow: hidden;
-  font-size: 9px;
-  line-height: 1.3;
+  white-space: pre-wrap;
 }
 
 .wm-prev {
@@ -238,31 +244,12 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 14px;
-  letter-spacing: .1em;
+  white-space: nowrap;
 }
 
 .sig-prev {
   position: relative;
   display: block;
-}
-
-.sig-prev i {
-  position: absolute;
-  bottom: 12px;
-  border-bottom: 1px solid;
-}
-
-.sig-prev i+i {
-  right: 0;
-}
-
-.sig-prev em {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  font-style: normal;
-  font-size: 7px;
 }
 
 .chip-prev {
@@ -997,68 +984,51 @@
 .linkish.danger {
   color: #b42318;
 }
-/* ── Panel collapse controls: centered on panel edges ────────────────── */
+/* ── Panel collapse controls: tabs on the canvas side of the panel edge, so they cover no panel content ── */
 .leftcol,
 .side {
   position: relative;
 }
 
-.col-collapse {
+.col-collapse,
+.tabs .tab-collapse {
   position: absolute;
   top: 50%;
-  right: -13px;
   transform: translateY(-50%);
   z-index: 30;
-  width: 26px;
-  height: 52px;
+  width: 16px;
+  height: 48px;
+  margin: 0;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
   border: 1px solid var(--line);
-  border-radius: 999px;
   background: #fff;
   color: #64748b;
   cursor: pointer;
-  font-size: 17px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  font-size: 15px;
 }
 
-.col-collapse:hover {
-  background: #f1f5f9;
-  color: #334155;
-  border-color: #c4cdd9;
+.col-collapse {
+  right: -16px;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
 }
 
 .tabs .tab-collapse {
-  position: absolute;
-  top: 50%;
-  left: -13px;
-  transform: translateY(-50%);
-  z-index: 30;
-  flex: 0 0 auto;
-  width: 26px;
-  height: 52px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 0;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: #64748b;
-  cursor: pointer;
-  font-size: 17px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  left: -16px;
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
 }
 
+.col-collapse:hover,
 .tabs .tab-collapse:hover {
   background: #f1f5f9;
   color: #334155;
-  border-color: #c4cdd9;
 }
+
 /* ── Panel expand controls: same centered pill style as collapse ─────── */
 .col-rail {
   flex: 0 0 26px;

@@ -517,7 +517,7 @@
             {
               "when": "status == 'HELD'",
               "set": {
-                "fill": "=#DC2626"
+                "fill": "#DC2626"
               }
             }
           ]
@@ -580,7 +580,8 @@
           ]
         }
       ],
-      "elements": []
+      "elements": [],
+      "continueY": 112
     },
     {
       "id": "F",

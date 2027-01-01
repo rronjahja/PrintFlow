@@ -1,15 +1,10 @@
 'use strict';
 
 /**
- * PrintFlow — standalone Node.js + MySQL server.
- *
  * PrintFlow web application server:
- *  - /odata/v4/*  → lib/odata-shim.js (exact surface the designer calls)
- *  - /api/v1/*    → runtime REST API (generate, preview, assets, rules, import)
- *  - /designer    → serves the built Vite app (unchanged frontend)
- *
- * Rendering, binding resolution, validation, rules: the original lib/ modules,
- * unchanged — they talk to MySQL through lib/db.js.
+ *  - /odata/v4/*  lib/odata-shim.js  (the API the designer calls)
+ *  - /api/v1/*    runtime REST API   (generate, preview, assets, rules, import)
+ *  - /designer    the built designer UI
  */
 
 require('dotenv').config();
@@ -22,30 +17,65 @@ db.installGlobals(); // SELECT/INSERT/UPDATE/DELETE query-builder globals
 
 const generation = require('./lib/generation');
 const { sendError, AppError } = require('./lib/errors');
+const { rateLimit } = require('./lib/rate-limit');
 const { SELECT, INSERT, UPDATE, DELETE } = db.ql;
 const E = db.entities();
 
 const app = express();
-app.set('trust proxy', 1); // behind a reverse proxy (nginx/Apache): req.ip = real client IP
+app.disable('x-powered-by');
+// behind a reverse proxy on the same machine req.ip is the visitor, not the proxy
+const hops = process.env.TRUST_PROXY || '1';
+app.set('trust proxy', /^\d+$/.test(hops) ? Number(hops) : hops);
+
+// a typo here would otherwise fail every document that contains a date
+if (process.env.PDF_TIMEZONE) {
+  try { new Intl.DateTimeFormat('en', { timeZone: process.env.PDF_TIMEZONE }); } catch {
+    console.error(`[printflow] PDF_TIMEZONE "${process.env.PDF_TIMEZONE}" is not a valid time zone (example: Europe/Berlin). Using the server's.`);
+    delete process.env.PDF_TIMEZONE;
+  }
+}
+
+app.use((_req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
 app.use(express.json({ limit: '10mb' }));
 
-/* ── demo API keys: x-demo-key scopes the request to an isolated tenant ── */
+/* ── who is calling: owner, demo key or visitor (sets req.tenantId) ───── */
 const demoKeys = require('./lib/demo-keys');
 app.use(demoKeys.middleware());
 app.use(demoKeys.router());
 app.use(demoKeys.readOnlyGuard()); // no key → read-only showcase of the 'default' tenant
 const T = (req) => req.tenantId || 'default';
+const limited = (req) => !!req.demo || !!req.visitor;
+
+/* ── rate limits for the expensive public endpoints ───────────────────── */
+const perMinute = (name, fallback) => rateLimit({ windowMs: 60000, max: Number(process.env[name] || fallback) });
+const renderLimit = perMinute('RATE_RENDER_PER_MINUTE', 240);   // live preview while editing
+const previewLimit = perMinute('RATE_PREVIEW_PER_MINUTE', 60);  // PDF previews, imports, uploads
+const fetchLimit = perMinute('RATE_FETCH_PER_MINUTE', 30);      // data source wizard
+const onlyLimited = (limiter) => (req, res, next) => (limited(req) ? limiter(req, res, next) : next());
 
 /* ── Designer UI (built Vite app) ─────────────────────────────────────── */
-const designerCandidates = [
+const designerDist = [
   path.join(__dirname, 'app', 'designer', 'dist'),
-  path.join(__dirname, '..', 'app', 'designer', 'dist'),
   path.join(process.cwd(), 'app', 'designer', 'dist')
-];
-const designerDist = designerCandidates.find((p) => fs.existsSync(p));
+].find((p) => fs.existsSync(p));
 if (designerDist) {
-  app.use('/designer', express.static(designerDist));
-  app.get(/^\/designer\/.*/, (_req, res) => res.sendFile(path.join(designerDist, 'index.html')));
+  const csp = [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:", "font-src 'self' data:", "connect-src 'self'",
+    "frame-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'"
+  ].join('; ');
+  app.use('/designer', (_req, res, next) => { res.set('Content-Security-Policy', csp); next(); });
+  // file names in /assets carry a content hash: cache forever; index.html must always be fresh
+  app.use('/designer/assets', express.static(path.join(designerDist, 'assets'), { immutable: true, maxAge: '1y' }));
+  // a missing bundle after a deployment must be a 404, not index.html served as JavaScript
+  app.use('/designer/assets', (_req, res) => res.status(404).end());
+  app.use('/designer', express.static(designerDist, { setHeaders: (res, f) => { if (f.endsWith('.html')) res.set('Cache-Control', 'no-cache'); } }));
+  app.get(/^\/designer\/.*/, (_req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(designerDist, 'index.html')); });
   app.get('/', (_req, res) => res.redirect('/designer/'));
 }
 
@@ -55,43 +85,47 @@ if (designerDist) {
 app.get('/e-rechnung-pruefen', (_req, res) => res.redirect(302, '/designer/e-rechnung-pruefen'));
 app.get('/pruefen', (_req, res) => res.redirect(301, '/e-rechnung-pruefen'));
 
-/* ── OData surface (templates, versions, blocks, events, assets, logs) ── */
+/* ── designer API (templates, versions, blocks, events, assets, logs) ── */
 app.use(require('./lib/odata-shim').router());
 
 /* ── Runtime REST API ─────────────────────────────────────────────────── */
+
+// Private install with PDF_API_KEY set: the runtime API needs that key. In public mode
+// visitors and demo keys have their own limits, enforced per route.
 const requireApiKey = (req, res, next) => {
-  const key = process.env.PDF_API_KEY;
-  if (!key) return next();
-  if (req.get('x-api-key') === key) return next();
+  if (!process.env.PDF_API_KEY || req.owner || req.demo || demoKeys.publicMode()) return next();
   return sendError(res, new AppError('UNAUTHORIZED', 'Missing or invalid x-api-key header.'));
 };
 app.use(['/api/v1/templates', '/api/v1/render-html', '/api/v1/documents'], requireApiKey);
 
+const handle = (fn) => async (req, res) => { try { await fn(req, res); } catch (err) { sendError(res, err); } };
+
 app.post('/api/v1/templates/:templateId/generate', async (req, res) => {
+  let consumed = false;
   try {
-    // public demo mode: the xstring/base64 result requires an API key
-    if (!req.demo && demoKeys.publicMode()) {
+    // public mode: the xstring/base64 result requires an API key
+    if (!req.demo && !req.owner && demoKeys.publicMode()) {
       return res.status(401).json(demoKeys.apiKeyRequiredBody());
     }
     if (req.demo) {
-      const okQuota = await demoKeys.consumeGeneration(req.demo);
-      if (!okQuota) {
+      consumed = await demoKeys.consumeGeneration(req.demo);
+      if (!consumed) {
         // exhausted: 403 + a branded notice PDF in contentBase64, so pipelines
         // that forward the xstring surface the message instead of breaking
         const r = await demoKeys.quotaExceededResponse(req.demo);
         return res.status(r.status).json(r.body);
       }
     }
-    const { version = 'latest', returnMode = 'base64', fileName, data } = req.body || {};
+    const { version = 'latest', returnMode = 'base64', fileName, data, locale } = req.body || {};
     const result = await generation.generate({
-      templateKey: req.params.templateId, version, returnMode, fileName, data,
-      user: (req.user && req.user.id) || 'api-user', tenantId: T(req)
+      templateKey: req.params.templateId, version, returnMode, fileName, data, locale,
+      user: req.demo ? 'demo-key' : 'api-user', tenantId: T(req)
     });
     if (req.demo) result.demo = await demoKeys.currentUsage(req.demo); // e.g. { used: 1, max: 50, remaining: 49 }
-    res.json(result);
+    return res.json(result);
   } catch (err) {
-    if (req.demo) await demoKeys.refundGeneration(req.demo); // failed run doesn't count
-    sendError(res, err);
+    if (consumed) await demoKeys.refundGeneration(req.demo); // a failed run doesn't count
+    return sendError(res, err);
   }
 });
 
@@ -101,13 +135,14 @@ app.post('/api/v1/templates/:templateId/generate', async (req, res) => {
  *  envelope with contentBase64 + the preflight report. Same key + quota
  *  semantics as /generate. */
 app.post('/api/v1/templates/:templateId/einvoice.xml', async (req, res) => {
+  let consumed = false;
   try {
-    if (!req.demo && demoKeys.publicMode()) {
+    if (!req.demo && !req.owner && demoKeys.publicMode()) {
       return res.status(401).json(demoKeys.apiKeyRequiredBody());
     }
     if (req.demo) {
-      const okQuota = await demoKeys.consumeGeneration(req.demo);
-      if (!okQuota) {
+      consumed = await demoKeys.consumeGeneration(req.demo);
+      if (!consumed) {
         const r = await demoKeys.quotaExceededResponse(req.demo);
         return res.status(r.status).json(r.body);
       }
@@ -115,7 +150,7 @@ app.post('/api/v1/templates/:templateId/einvoice.xml', async (req, res) => {
     const { version = 'latest', data } = req.body || {};
     const result = await generation.generateEInvoiceXml({
       templateKey: req.params.templateId, version, data,
-      user: (req.user && req.user.id) || 'api-user', tenantId: T(req)
+      user: req.demo ? 'demo-key' : 'api-user', tenantId: T(req)
     });
     if (String(req.query.format || '').toLowerCase() === 'json') {
       const out = {
@@ -134,44 +169,37 @@ app.post('/api/v1/templates/:templateId/einvoice.xml', async (req, res) => {
     res.set('X-EInvoice-Profile', result.profile);
     res.type('application/xml').send(result.xml);
   } catch (err) {
-    if (req.demo) await demoKeys.refundGeneration(req.demo); // failed run doesn't count
+    if (consumed) await demoKeys.refundGeneration(req.demo); // a failed run doesn't count
     sendError(res, err);
   }
 });
 
-app.post('/api/v1/templates/:templateId/validate', async (req, res) => {
-  try {
-    const result = await generation.validate({
-      templateKey: req.params.templateId, data: (req.body && req.body.data) || {}, tenantId: T(req)
-    });
-    res.json(result);
-  } catch (err) { sendError(res, err); }
-});
+app.post('/api/v1/templates/:templateId/validate', handle(async (req, res) => {
+  res.json(await generation.validate({
+    templateKey: req.params.templateId, data: (req.body && req.body.data) || {}, tenantId: T(req)
+  }));
+}));
 
-app.post('/api/v1/template-versions/:versionId/preview', async (req, res) => {
-  try {
-    const result = await generation.generate({
-      templateVersionId: req.params.versionId,
-      data: req.body && req.body.data,
-      preview: true,
-      locale: req.body && req.body.locale,
-      destinations: req.body && req.body.destinations,
-      user: (req.user && req.user.id) || 'designer',
-      tenantId: T(req)
-    });
-    res.json(result);
-  } catch (err) { sendError(res, err); }
-});
+app.post('/api/v1/template-versions/:versionId/preview', onlyLimited(previewLimit), handle(async (req, res) => {
+  const b = req.body || {};
+  res.json(await generation.generate({
+    templateVersionId: req.params.versionId, data: b.data, locale: b.locale, preview: true,
+    // Previews are free, so trial previews carry a stamp. Otherwise this endpoint
+    // would hand out finished documents without a key or quota.
+    stamp: limited(req) ? (process.env.PREVIEW_STAMP ?? 'PREVIEW') : undefined,
+    // visitors cannot change the examples, so those come out clean
+    cleanSample: !!req.visitor,
+    user: 'designer', tenantId: T(req)
+  }));
+}));
 
 /* ── e-invoice (ZUGFeRD / Factur-X) compliance check ──────────────────── */
 // Stateless: the Designer sends the current (unsaved) einvoice config + the
 // sample data; the response is the EN 16931 preflight report + the CII XML.
-app.post('/api/v1/einvoice/check', async (req, res) => {
-  try {
-    const { einvoice, data } = req.body || {};
-    res.json(generation.einvoiceCheck({ einvoice, data }));
-  } catch (err) { sendError(res, err); }
-});
+app.post('/api/v1/einvoice/check', onlyLimited(renderLimit), handle(async (req, res) => {
+  const { einvoice, data } = req.body || {};
+  res.json(generation.einvoiceCheck({ einvoice, data }));
+}));
 
 /* ── e-invoice receiving: parse + audit an incoming invoice ───────────── */
 // Accepts a ZUGFeRD/Factur-X PDF or bare XML (CII or UBL, so XRechnung files
@@ -179,28 +207,16 @@ app.post('/api/v1/einvoice/check', async (req, res) => {
 // declared values against the EN 16931 calculation rules. Stateless: the
 // file is processed in memory and never stored. Public (it powers the free
 // checker page), so writes nothing and is rate limited per client IP.
-const parseHits = new Map(); // ip -> [timestamps]
-function parseRateLimited(ip) {
-  const max = Number(process.env.EINVOICE_PARSE_RATE_MAX || 60);
-  const windowMs = Number(process.env.EINVOICE_PARSE_RATE_WINDOW_MS || 60 * 60 * 1000);
-  const now = Date.now();
-  const hits = (parseHits.get(ip) || []).filter((t) => now - t < windowMs);
-  if (hits.length >= max) { parseHits.set(ip, hits); return true; }
-  hits.push(now);
-  parseHits.set(ip, hits);
-  if (parseHits.size > 10000) {
-    for (const [k, v] of parseHits) if (!v.length || now - v[v.length - 1] > windowMs) parseHits.delete(k);
-  }
-  return false;
-}
+const parseLimit = rateLimit({
+  windowMs: Number(process.env.EINVOICE_PARSE_RATE_WINDOW_MS || 60 * 60 * 1000),
+  max: Number(process.env.EINVOICE_PARSE_RATE_MAX || 60),
+  message: 'Too many checks from this address. Please try again later.'
+});
 
-app.post('/api/v1/einvoice/parse',
+app.post('/api/v1/einvoice/parse', parseLimit,
   express.raw({ type: ['application/pdf', 'application/xml', 'text/xml', 'application/octet-stream'], limit: '15mb' }),
   async (req, res) => {
     try {
-      if (parseRateLimited(req.ip)) {
-        return res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many checks from this address. Please try again later.' } });
-      }
       let buf, name;
       if (Buffer.isBuffer(req.body) && req.body.length) {
         buf = req.body;
@@ -217,250 +233,253 @@ app.post('/api/v1/einvoice/parse',
       const result = await parseEInvoice(buf, name);
       res.json(result);
     } catch (err) {
-      if (err && err.code && !(err instanceof AppError)) {
-        return sendError(res, new AppError(err.code, err.message));
+      // the checker page is German, API clients read the English text
+      if (err && err.messageDe) {
+        return res.status(err.code === 'INVALID_INPUT_DATA' ? 400 : 422).json({ error: { code: err.code, message: err.message, messageDe: err.messageDe } });
       }
       sendError(res, err);
     }
   });
 
-
-const previewHtml = async (req, res) => {
-  try {
-    const { html } = await generation.renderHtml({
-      templateVersionId: req.params.versionId, data: req.body && req.body.data, tenantId: T(req)
-    });
-    res.type('html').send(html);
-  } catch (err) { sendError(res, err); }
-};
-app.get('/api/v1/template-versions/:versionId/preview.html', previewHtml);
-app.post('/api/v1/template-versions/:versionId/preview.html', previewHtml);
+const previewHtml = handle(async (req, res) => {
+  const { html } = await generation.renderHtml({
+    templateVersionId: req.params.versionId, data: req.body && req.body.data, tenantId: T(req)
+  });
+  // user content on our origin: no scripts, no access to the designer's storage
+  res.set('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: https:");
+  res.type('html').send(html);
+});
+app.get('/api/v1/template-versions/:versionId/preview.html', onlyLimited(renderLimit), previewHtml);
+app.post('/api/v1/template-versions/:versionId/preview.html', onlyLimited(renderLimit), previewHtml);
 
 /* ── health & metrics ─────────────────────────────────────────────────── */
 app.get('/api/v1/health', async (_req, res) => {
   const health = { status: 'UP', uptimeSeconds: Math.round(process.uptime()), checks: {} };
   try {
-    await SELECT.one.from(E.Templates).columns('ID');
+    await db.ping();
     health.checks.database = 'UP';
   } catch (e) {
-    health.checks.database = 'DOWN'; // details go to the log, not the public endpoint
-    console.error('[printflow] health: database check failed:', e.message);
+    console.error('[printflow] health check: database down:', e.message);
+    health.checks.database = 'DOWN';
     health.status = 'DEGRADED';
   }
-  try {
-    if ((process.env.PDF_ENGINE || 'pdfkit').toLowerCase() === 'pdfkit') {
-      health.checks.pdfRendering = 'UP (pdfkit engine)';
-    } else {
-      const { chromiumAvailable } = require('./lib/pdf-generator');
-      health.checks.pdfRendering = (await chromiumAvailable()) ? 'UP' : 'UNAVAILABLE (HTML preview still works)';
-      if (health.checks.pdfRendering !== 'UP' && health.status === 'UP') health.status = 'DEGRADED';
-    }
-  } catch { health.checks.pdfRendering = 'UNKNOWN'; }
+  if ((process.env.PDF_ENGINE || 'pdfkit').toLowerCase() !== 'chromium') health.checks.pdfRendering = 'UP (pdfkit engine)';
+  else {
+    const ok = await require('./lib/pdf-generator').chromiumAvailable().catch(() => false);
+    health.checks.pdfRendering = ok ? 'UP' : 'UNAVAILABLE (HTML preview still works)';
+    if (!ok) health.status = 'DEGRADED';
+  }
   res.status(health.status === 'UP' ? 200 : 503).json(health);
 });
 
-app.get('/api/v1/metrics', async (req, res) => {
-  try {
-    const logs = await SELECT.from(E.GenerationLogs).columns('status', 'durationMs').where({ tenantId: T(req) });
-    const ok = logs.filter((l) => l.status === 'SUCCESS');
-    const failed = logs.length - ok.length;
-    const avg = ok.length ? Math.round(ok.reduce((a, l) => a + (l.durationMs || 0), 0) / ok.length) : 0;
-    res.json({ generations: { total: logs.length, success: ok.length, failed, avgDurationMs: avg } });
-  } catch (err) { sendError(res, err); }
-});
+app.get('/api/v1/metrics', handle(async (req, res) => {
+  const [[m]] = await db.getPool().query(
+    "SELECT COUNT(*) AS total, COALESCE(SUM(`status` = 'SUCCESS'), 0) AS ok, AVG(CASE WHEN `status` = 'SUCCESS' THEN `durationMs` END) AS avgMs FROM `GenerationLogs` WHERE `tenantId` = ?",
+    [T(req)]
+  );
+  const total = Number(m.total), success = Number(m.ok);
+  res.json({ generations: { total, success, failed: total - success, avgDurationMs: Math.round(Number(m.avgMs) || 0) } });
+}));
 
-/* ── business rules API (ported 1:1) ──────────────────────────────────── */
-app.get('/api/v1/rules', async (req, res) => {
-  try {
-    const rows = await SELECT.from(E.RoutingRules)
-      .columns('ID', 'name', 'ownerTemplateId', 'priority', 'condition', 'actionType', 'configJson', 'active', 'stopProcessing')
-      .where({ tenantId: T(req) }).orderBy('priority asc');
-    res.json({ rules: rows || [] });
-  } catch (err) { sendError(res, err); }
-});
+/* ── business rules API ───────────────────────────────────────────────── */
+const RULE_COLS = ['ID', 'name', 'ownerTemplateId', 'priority', 'condition', 'actionType', 'configJson', 'active', 'stopProcessing'];
 
-app.get('/api/v1/templates/:tid/rules', async (req, res) => {
-  try {
-    const links = await SELECT.from(E.TemplateRules)
-      .columns('ID', 'rule_ID', 'enabled')
-      .where({ tenantId: T(req), template_ID: req.params.tid });
-    const ids = links.map((l) => l.rule_ID).filter(Boolean);
-    const rules = ids.length ? await SELECT.from(E.RoutingRules)
-      .columns('ID', 'name', 'ownerTemplateId', 'priority', 'condition', 'actionType', 'configJson', 'active', 'stopProcessing')
-      .where({ ID: { in: ids } }).orderBy('priority asc') : [];
-    const enabledById = new Map(links.map((l) => [l.rule_ID, l.enabled !== false]));
-    res.json({ rules: rules.map((r) => ({ ...r, appliedEnabled: enabledById.get(r.ID) !== false })) });
-  } catch (err) { sendError(res, err); }
-});
+/** 404 unless the template belongs to the caller's workspace. */
+async function requireTemplate(req) {
+  const t = await SELECT.one.from(E.Templates).columns('ID').where({ ID: req.params.tid, tenantId: T(req) });
+  if (!t) throw new AppError('TEMPLATE_NOT_FOUND', 'Template not found.');
+}
 
-app.post('/api/v1/templates/:tid/rules', async (req, res) => {
-  try {
-    const b = req.body || {};
-    const { ALL_ACTIONS } = require('./lib/rules');
-    if (!b.name || !b.condition || !ALL_ACTIONS.includes(b.actionType)) {
-      return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: `Rule needs name, condition and an actionType out of: ${ALL_ACTIONS.join(', ')}.` } });
-    }
-    try { require('./lib/expr').evaluate(String(b.condition), {}); } catch (e) {
-      return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: `Condition does not parse: ${e.message}` } });
-    }
-    const isEdit = !!b.ID;
-    const ID = b.ID || db.utils.uuid();
-    const row = {
-      ID, tenantId: T(req),
-      ownerTemplateId: b.ownerTemplateId || req.params.tid,
-      name: String(b.name).slice(0, 100),
-      priority: Number.isFinite(Number(b.priority)) ? Number(b.priority) : 100,
-      condition: String(b.condition).slice(0, 500),
-      actionType: b.actionType,
-      configJson: b.config ? JSON.stringify(b.config).slice(0, 2000) : null,
-      active: b.active !== false,
-      stopProcessing: !!b.stopProcessing
-    };
-    if (isEdit) {
-      const { ID: _s, tenantId: _t, ownerTemplateId: _o, ...patchRow } = row;
-      await UPDATE(E.RoutingRules).set(patchRow).where({ ID, tenantId: T(req) });
-    } else {
-      await INSERT.into(E.RoutingRules).entries(row);
-      await INSERT.into(E.TemplateRules).entries({ ID: db.utils.uuid(), tenantId: T(req), template_ID: req.params.tid, rule_ID: ID, enabled: true });
-    }
-    res.status(isEdit ? 200 : 201).json({ rule: row });
-  } catch (err) { sendError(res, err); }
-});
+app.get('/api/v1/rules', handle(async (req, res) => {
+  res.json({ rules: await SELECT.from(E.RoutingRules).columns(...RULE_COLS).where({ tenantId: T(req) }).orderBy('priority asc') });
+}));
 
-app.put('/api/v1/templates/:tid/rules/:rid', async (req, res) => {
-  try {
-    const existing = await SELECT.one.from(E.TemplateRules).columns('ID').where({ tenantId: T(req), template_ID: req.params.tid, rule_ID: req.params.rid });
-    if (!existing) {
-      await INSERT.into(E.TemplateRules).entries({ ID: db.utils.uuid(), tenantId: T(req), template_ID: req.params.tid, rule_ID: req.params.rid, enabled: true });
-    } else if (typeof req.body?.enabled === 'boolean') {
-      await UPDATE(E.TemplateRules).set({ enabled: req.body.enabled }).where({ ID: existing.ID });
-    }
-    res.json({ applied: req.params.rid, template: req.params.tid });
-  } catch (err) { sendError(res, err); }
-});
+app.get('/api/v1/templates/:tid/rules', handle(async (req, res) => {
+  const links = await SELECT.from(E.TemplateRules).columns('ID', 'rule_ID', 'enabled').where({ tenantId: T(req), template_ID: req.params.tid });
+  const ids = links.map((l) => l.rule_ID).filter(Boolean);
+  const rules = ids.length
+    ? await SELECT.from(E.RoutingRules).columns(...RULE_COLS).where({ ID: { in: ids }, tenantId: T(req) }).orderBy('priority asc') : [];
+  const enabledById = new Map(links.map((l) => [l.rule_ID, l.enabled !== false]));
+  res.json({ rules: rules.map((r) => ({ ...r, appliedEnabled: enabledById.get(r.ID) !== false })) });
+}));
 
-app.delete('/api/v1/templates/:tid/rules/:rid', async (req, res) => {
-  try {
-    await DELETE.from(E.TemplateRules).where({ tenantId: T(req), template_ID: req.params.tid, rule_ID: req.params.rid });
-    res.json({ unlinked: req.params.rid });
-  } catch (err) { sendError(res, err); }
-});
+app.post('/api/v1/templates/:tid/rules', handle(async (req, res) => {
+  const b = req.body || {};
+  const { ALL_ACTIONS } = require('./lib/rules');
+  if (!b.name || !b.condition || !ALL_ACTIONS.includes(b.actionType)) {
+    throw new AppError('INVALID_INPUT_DATA', `Rule needs name, condition and an actionType out of: ${ALL_ACTIONS.join(', ')}.`);
+  }
+  if (String(b.condition).length > 500) throw new AppError('INVALID_INPUT_DATA', 'The condition is too long (500 characters at most).');
+  try { require('./lib/expr').evaluate(String(b.condition), {}); } catch (e) {
+    throw new AppError('INVALID_INPUT_DATA', `Condition does not parse: ${e.message}`);
+  }
+  const configJson = b.config ? JSON.stringify(b.config) : null;
+  // cutting JSON in half would store a rule that silently never works
+  if (configJson && configJson.length > 2000) throw new AppError('INVALID_INPUT_DATA', 'The rule configuration is too long (2000 characters at most).');
+  await requireTemplate(req);
+  const isEdit = !!b.ID;
+  const row = {
+    ID: isEdit ? String(b.ID) : db.utils.uuid(), tenantId: T(req), ownerTemplateId: req.params.tid,
+    name: String(b.name).slice(0, 100),
+    priority: Number.isFinite(Number(b.priority)) ? Number(b.priority) : 100,
+    condition: String(b.condition), actionType: b.actionType, configJson,
+    active: b.active !== false, stopProcessing: !!b.stopProcessing
+  };
+  if (isEdit) {
+    const { ID, tenantId, ownerTemplateId: _o, ...patchRow } = row;
+    const n = await UPDATE(E.RoutingRules).set(patchRow).where({ ID, tenantId });
+    if (!n) throw Object.assign(new AppError('INVALID_INPUT_DATA', 'Rule not found.'), { status: 404 });
+  } else {
+    await db.tx(async (tx) => {
+      await tx.run(INSERT.into(E.RoutingRules).entries(row));
+      await tx.run(INSERT.into(E.TemplateRules).entries({ ID: db.utils.uuid(), tenantId: T(req), template_ID: req.params.tid, rule_ID: row.ID, enabled: true }));
+    });
+  }
+  res.status(isEdit ? 200 : 201).json({ rule: row });
+}));
 
-app.delete('/api/v1/rules/:id', async (req, res) => {
-  try {
-    await DELETE.from(E.TemplateRules).where({ rule_ID: req.params.id, tenantId: T(req) });
-    await DELETE.from(E.RoutingRules).where({ ID: req.params.id, tenantId: T(req) });
-    res.json({ deleted: req.params.id });
-  } catch (err) { sendError(res, err); }
-});
+app.put('/api/v1/templates/:tid/rules/:rid', handle(async (req, res) => {
+  await requireTemplate(req);
+  const rule = await SELECT.one.from(E.RoutingRules).columns('ID').where({ ID: req.params.rid, tenantId: T(req) });
+  if (!rule) throw Object.assign(new AppError('INVALID_INPUT_DATA', 'Rule not found.'), { status: 404 });
+  const link = { tenantId: T(req), template_ID: req.params.tid, rule_ID: req.params.rid };
+  const enabled = typeof (req.body || {}).enabled === 'boolean' ? req.body.enabled : undefined;
+  const existing = await SELECT.one.from(E.TemplateRules).columns('ID').where(link);
+  if (!existing) await INSERT.into(E.TemplateRules).entries({ ID: db.utils.uuid(), ...link, enabled: enabled !== false });
+  else if (enabled !== undefined) await UPDATE(E.TemplateRules).set({ enabled }).where({ ID: existing.ID });
+  res.json({ applied: req.params.rid, template: req.params.tid });
+}));
 
-/* ── datasource wizard proxy (ported 1:1) ─────────────────────────────── */
-app.post('/api/v1/datasource', async (req, res) => {
+app.delete('/api/v1/templates/:tid/rules/:rid', handle(async (req, res) => {
+  await DELETE.from(E.TemplateRules).where({ tenantId: T(req), template_ID: req.params.tid, rule_ID: req.params.rid });
+  res.json({ unlinked: req.params.rid });
+}));
+
+app.delete('/api/v1/rules/:id', handle(async (req, res) => {
+  await DELETE.from(E.TemplateRules).where({ rule_ID: req.params.id, tenantId: T(req) });
+  await DELETE.from(E.RoutingRules).where({ ID: req.params.id, tenantId: T(req) });
+  res.json({ deleted: req.params.id });
+}));
+
+/* ── data source wizard ───────────────────────────────────────────────── */
+app.post('/api/v1/datasource', onlyLimited(fetchLimit), async (req, res) => {
+  const bad = (message) => res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message } });
   try {
     const { mode, url, entity, username, password } = req.body || {};
-    if (!url) return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: "Provide a 'url'." } });
+    if (!url) return bad("Provide a 'url'.");
     const ds = require('./lib/datasource');
     if (mode === 'entities') return res.json({ entities: await ds.entities({ url, username, password }) });
     if (mode === 'sample') {
-      if (!entity) return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: "Provide an 'entity'." } });
+      if (!entity) return bad("Provide an 'entity'.");
       return res.json({ sample: await ds.sample({ url, entity, username, password }) });
     }
     if (mode === 'fetch') return res.json({ sample: await ds.fetchJson({ url, username, password }) });
-    res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: "mode must be 'entities', 'sample' or 'fetch'." } });
+    return bad("mode must be 'entities', 'sample' or 'fetch'.");
   } catch (err) {
-    res.status(502).json({ error: { code: 'DATASOURCE_ERROR', message: err.message } });
+    return res.status(502).json({ error: { code: 'DATASOURCE_ERROR', message: err.message } });
   }
 });
 
-/* ── PDF import (ported 1:1) ──────────────────────────────────────────── */
-app.post('/api/v1/templates/import',
+/* ── PDF import ───────────────────────────────────────────────────────── */
+app.post('/api/v1/templates/import', onlyLimited(previewLimit),
   express.raw({ type: ['application/pdf', 'application/octet-stream'], limit: '25mb' }),
-  async (req, res) => {
-    try {
-      let buf, name;
-      if (Buffer.isBuffer(req.body) && req.body.length) {
-        buf = req.body;
-        name = req.query.name;
-      } else {
-        const b = req.body || {};
-        if (!b.contentBase64) {
-          return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: "Send a PDF body (Content-Type: application/pdf) or JSON with 'contentBase64'." } });
-        }
-        buf = Buffer.from(b.contentBase64, 'base64');
-        name = b.name;
+  handle(async (req, res) => {
+    let buf, name;
+    if (Buffer.isBuffer(req.body) && req.body.length) {
+      buf = req.body;
+      name = req.query.name;
+    } else {
+      const b = req.body || {};
+      if (typeof b.contentBase64 !== 'string') {
+        throw new AppError('INVALID_INPUT_DATA', "Send a PDF body (Content-Type: application/pdf) or JSON with 'contentBase64'.");
       }
-      if (!buf || buf.length < 5 || buf.slice(0, 5).toString() !== '%PDF-') {
-        return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: 'The request body is not a PDF.' } });
-      }
-      const limit = await demoKeys.templateLimitError(req);
-      if (limit) return res.status(limit.status).json(limit.body);
-      const { importPdf } = require('./lib/pdf-import');
-      const { layout, stats } = await importPdf(buf);
+      buf = Buffer.from(b.contentBase64, 'base64');
+      name = b.name;
+    }
+    if (buf.length < 5 || buf.subarray(0, 5).toString() !== '%PDF-') throw new AppError('INVALID_INPUT_DATA', 'The request body is not a PDF.');
+    const early = await demoKeys.templateLimitError(req); // do not parse a PDF that cannot be stored
+    if (early) return res.status(early.status).json(early.body);
 
-      const templateId = db.utils.uuid();
-      const versionId = db.utils.uuid();
-      const tName = String(name || `imported-${Date.now()}`).toLowerCase().replace(/\.pdf$/i, '').replace(/[^a-z0-9._-]+/g, '-').slice(0, 100) || `imported-${Date.now()}`;
-      const nowIso = new Date().toISOString();
-      await INSERT.into(E.Templates).entries({ ID: templateId, tenantId: T(req), name: tName, description: 'Imported from PDF — auto-detected elements, review before publishing.', status: 'DRAFT', createdAt: nowIso, modifiedAt: nowIso });
+    let imported;
+    try { imported = await require('./lib/pdf-import').importPdf(buf); }
+    catch (e) {
+      console.error('[printflow] PDF import failed:', e.message);
+      throw new AppError('INVALID_INPUT_DATA', 'This PDF could not be read. It may be damaged or password protected.');
+    }
+    const { layout, stats } = imported;
+    const base = String(name || '').toLowerCase().replace(/\.pdf$/i, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'imported';
+    const { limit, value } = await demoKeys.withTemplateSlot(req, async () => {
+      const templateId = db.utils.uuid(), versionId = db.utils.uuid(), at = new Date().toISOString();
+      const tName = await require('./lib/odata-shim').freeName(T(req), base);
+      await INSERT.into(E.Templates).entries({ ID: templateId, tenantId: T(req), name: tName, description: 'Imported from PDF: elements detected automatically, review before publishing.', status: 'DRAFT', createdAt: at, createdBy: 'designer', modifiedAt: at });
       await INSERT.into(E.TemplateVersions).entries({
         ID: versionId, template_ID: templateId, version: 1, status: 'DRAFT',
-        layoutJson: JSON.stringify(layout), sampleDataJson: '{}',
-        createdAt: nowIso, modifiedAt: nowIso
+        layoutJson: JSON.stringify(layout), sampleDataJson: '{}', createdAt: at, createdBy: 'designer', modifiedAt: at
       });
-      res.status(201).json({ templateId, versionId, name: tName, stats });
-    } catch (err) { sendError(res, err); }
+      return { templateId, versionId, name: tName };
+    });
+    if (limit) return res.status(limit.status).json(limit.body);
+    return res.status(201).json({ ...value, stats });
+  }));
+
+/* ── live HTML preview ────────────────────────────────────────────────── */
+app.post('/api/v1/render-html', onlyLimited(renderLimit), handle(async (req, res) => {
+  const { layout, data, locale } = req.body || {};
+  if (!layout || typeof layout !== 'object') throw new AppError('INVALID_LAYOUT_JSON', "Body must contain a 'layout' object.");
+  if (!layout.page || !Array.isArray(layout.windows)) throw new AppError('INVALID_LAYOUT_JSON', "The layout needs 'page' and 'windows'.");
+  res.json(await generation.renderLayout({ layout, data, locale, tenantId: T(req) })); // { html, pages, warnings }
+}));
+
+/* ── assets (logos, fonts) ────────────────────────────────────────────── */
+const INLINE_TYPES = /^(image\/(png|jpe?g|gif|webp|svg\+xml)|font\/(ttf|otf|woff2?)|application\/(x-)?font-[a-z0-9-]+)$/;
+const MAX_ASSETS = Number(process.env.MAX_ASSETS || 50); // per trial workspace
+
+app.post('/api/v1/assets', onlyLimited(previewLimit), handle(async (req, res) => {
+  const { fileName, mimeType, contentBase64 } = req.body || {};
+  if (!fileName || typeof contentBase64 !== 'string' || !contentBase64) {
+    throw new AppError('INVALID_INPUT_DATA', "Body must contain 'fileName' and 'contentBase64'.");
+  }
+  const type = String(mimeType || 'application/octet-stream').toLowerCase().split(';')[0].trim();
+  if (type !== 'application/octet-stream' && !INLINE_TYPES.test(type)) {
+    throw new AppError('INVALID_INPUT_DATA', 'Only images (PNG, JPEG, GIF, WebP, SVG) and fonts can be uploaded.');
+  }
+  const buf = Buffer.from(contentBase64, 'base64');
+  if (buf.length > 5 * 1024 * 1024) throw new AppError('INVALID_INPUT_DATA', 'Assets are limited to 5 MB.');
+  if (limited(req)) {
+    const mine = await SELECT.from(E.Assets).columns('ID').where({ tenantId: T(req) });
+    if (mine.length >= MAX_ASSETS) throw new AppError('FORBIDDEN', `A trial workspace can store up to ${MAX_ASSETS} files.`);
+  }
+  const ID = db.utils.uuid();
+  await INSERT.into(E.Assets).entries({
+    ID, tenantId: T(req), fileName: String(fileName).slice(0, 255), mimeType: type,
+    content: buf, size: buf.length, createdAt: new Date().toISOString(), createdBy: 'designer'
   });
+  res.status(201).json({ ID, fileName, mimeType: type, size: buf.length, url: `/api/v1/assets/${ID}` });
+}));
 
-/* ── live render-html + assets (ported 1:1) ───────────────────────────── */
-app.post('/api/v1/render-html', async (req, res) => {
-  try {
-    const { layout, data, locale } = req.body || {};
-    if (!layout || typeof layout !== 'object') {
-      return sendError(res, new AppError('INVALID_LAYOUT_JSON', "Body must contain a 'layout' object."));
-    }
-    const { renderDocument } = require('./lib/html-renderer');
-    const out = await renderDocument(layout, data || {}, {
-      locale, resolveAssetUrl: (id) => `/api/v1/assets/${id}`
-    });
-    res.json({ html: out.html, pages: out.pages });
-  } catch (err) { sendError(res, err); }
-});
+// <img> tags cannot send a key, so the random ID is the permission to read
+app.get('/api/v1/assets/:id', handle(async (req, res) => {
+  const asset = await SELECT.one.from(E.Assets).columns('ID', 'mimeType', 'content').where({ ID: req.params.id });
+  if (!asset || asset.content == null) return res.status(404).end();
+  const safe = INLINE_TYPES.test(asset.mimeType || '');
+  res.set('Content-Type', safe ? asset.mimeType : 'application/octet-stream');
+  if (!safe) res.set('Content-Disposition', 'attachment');
+  res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox"); // SVG can carry scripts
+  res.set('Cache-Control', 'private, max-age=3600');
+  return res.send(asset.content);
+}));
 
-app.post('/api/v1/assets', async (req, res) => {
-  try {
-    const { fileName, mimeType, contentBase64 } = req.body || {};
-    if (!fileName || !contentBase64) {
-      return sendError(res, new AppError('INVALID_INPUT_DATA', "Body must contain 'fileName' and 'contentBase64'."));
-    }
-    const buf = Buffer.from(contentBase64, 'base64');
-    if (buf.length > 5 * 1024 * 1024) {
-      return sendError(res, new AppError('INVALID_INPUT_DATA', 'Assets are limited to 5 MB.'));
-    }
-    const ID = db.utils.uuid();
-    await INSERT.into(E.Assets).entries({
-      ID, tenantId: T(req), fileName,
-      mimeType: mimeType || 'application/octet-stream',
-      content: buf, size: buf.length, createdAt: new Date().toISOString(), createdBy: 'designer'
-    });
-    res.status(201).json({ ID, fileName, mimeType, size: buf.length, url: `/api/v1/assets/${ID}` });
-  } catch (err) { sendError(res, err); }
-});
-
-app.get('/api/v1/assets/:id', async (req, res) => {
-  try {
-    // LOB discipline: request the binary column explicitly, never via SELECT *
-    const asset = await SELECT.one.from(E.Assets).columns('ID', 'mimeType', 'content').where({ ID: req.params.id });
-    if (!asset || asset.content == null) return res.status(404).end();
-    let buf = asset.content;
-    if (typeof buf === 'string') buf = Buffer.from(buf, 'base64');
-    res.set('Content-Type', asset.mimeType || 'application/octet-stream');
-    res.set('Cache-Control', 'public, max-age=3600');
-    res.send(buf);
-  } catch (err) { sendError(res, err); }
+/* ── unknown API routes and body errors answer JSON, never a stack trace ─ */
+app.use(['/api', '/odata'], (_req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Unknown API endpoint.' } }));
+app.use((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: 'The request body is not valid JSON.' } });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request is too large.' } });
+  return sendError(res, err);
 });
 
 /* ── boot ─────────────────────────────────────────────────────────────── */
-const PORT = Number(process.env.PORT || 4004);
+const PORT = process.env.PORT || 4004;
 (async () => {
   try {
     await db.ping();
@@ -470,19 +489,24 @@ const PORT = Number(process.env.PORT || 4004);
     console.error('           Check MYSQL_HOST/PORT/USER/PASSWORD/DATABASE and that db/schema.sql was applied.');
     process.exit(1);
   }
+  // after an update the new version may need a table, column or index
+  try { await require('./scripts/init-db')(); }
+  catch (err) { console.error('[printflow] database update failed:', err.message, '(run "npm run db:init" with a user that may create tables)'); }
   if (process.env.SEED !== 'false') {
-    try { await require('./lib/seed')(); } catch (err) {
-      console.error('[printflow] seeding failed:', err.message);
-    }
+    try { await require('./lib/seed')(); } catch (err) { console.error('[printflow] seeding failed:', err.message); }
   }
-  // anonymous visitors browse the 'default' tenant: give it the three examples
-  try {
-    await require('./lib/demo-seed-templates').ensureDemoExamples('default');
-  } catch (err) {
-    console.error('[printflow] default example seeding failed:', err.message);
+  // visitors without a key look at the 'default' workspace
+  if (demoKeys.publicMode()) {
+    try { await require('./lib/demo-seed-templates').ensureDemoExamples('default'); }
+    catch (err) { console.error('[printflow] example seeding failed:', err.message); }
   }
-  app.listen(PORT, () => {
-    console.log(`[printflow] Node.js + MySQL server on http://localhost:${PORT}`);
-    console.log(`[printflow] Designer UI: http://localhost:${PORT}/designer/ ${designerDist ? '' : '(build the frontend first: cd app/designer && npm run build)'}`);
+
+  const server = app.listen(PORT, () => {
+    console.log(`[printflow] server on http://localhost:${PORT}`);
+    console.log(`[printflow] designer: http://localhost:${PORT}/designer/ ${designerDist ? '' : '(build the frontend first: cd app/designer && npm run build)'}`);
   });
+  // finish running requests before the process ends
+  const stop = () => { server.close(() => db.close().finally(() => process.exit(0))); setTimeout(() => process.exit(0), 10000).unref(); };
+  process.on('SIGTERM', stop);
+  process.on('SIGINT', stop);
 })();

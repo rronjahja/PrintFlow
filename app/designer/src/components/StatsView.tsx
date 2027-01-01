@@ -82,7 +82,7 @@ export function StatsView({ onBack, notify }: { onBack: () => void; notify: (k: 
                     </table>
                 </>
             )}
-            {total === 0 && <div className="empty">No generations logged yet — generate a PDF and check back.</div>}
+            {total === 0 && <div className="empty">No generations logged yet. Generate a PDF and check back.</div>}
         </div>
     );
 }

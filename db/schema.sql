@@ -123,9 +123,21 @@ CREATE TABLE IF NOT EXISTS `DemoKeys` (
   `maxGenerations` INT          NOT NULL DEFAULT 50,
   `maxTemplates`   INT          NOT NULL DEFAULT 5,
   `active`         TINYINT(1)   NOT NULL DEFAULT 1,
+  `status`         VARCHAR(20)  NOT NULL DEFAULT 'APPROVED',
+  `approvalToken`  VARCHAR(64)  NULL,
+  `approvedAt`     DATETIME(3)  NULL,
+  `requestIp`      VARCHAR(64)  NULL,
   `createdAt`      DATETIME(3)  NULL,
   `lastUsedAt`     DATETIME(3)  NULL,
   PRIMARY KEY (`ID`),
   UNIQUE KEY `uq_demokeys_email` (`email`),
   UNIQUE KEY `uq_demokeys_key` (`apiKey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- addresses that may not request a demo key (admin console: Block)
+CREATE TABLE IF NOT EXISTS `DemoBlocklist` (
+  `email`          VARCHAR(255) NOT NULL,
+  `reason`         VARCHAR(255) NULL,
+  `createdAt`      DATETIME(3)  NULL,
+  PRIMARY KEY (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

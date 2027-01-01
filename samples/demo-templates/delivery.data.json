@@ -1,1 +1,114 @@
-{"status":"DELIVERED","sender":{"name":"Meridian Steel & Alloys Ltd.","tagline":"Trusted metals since 1971","legal":"Meridian Steel & Alloys Ltd. · Company No. 03427781 · VAT GB 654 321 09 · Manchester, UK","logoUrl":"https://dummyimage.com/300x100/0d5c63/ffffff.png&text=MERIDIAN","street":"Unit 7, Trafford Park","city":"M17 1WA Manchester","country":"United Kingdom"},"consignee":{"name":"Nordwind Plant II — Goods In","street":"Industriering 40, Gate 3","city":"21129 Hamburg","country":"Germany"},"note":{"number":"DN-2026-118034","poRef":"Ref. PO-2026-004417"},"shipment":{"carrier":"DB Schenker","tracking":"SCHK 7741 9920 03","method":"Road freight — pallet","trackUrl":"https://track.dbschenker.example/DN-2026-118034"},"notes":"Deliver to Gate 3 between 07:00–15:00. Forklift on site. Driver to report to weighbridge first.","items":[{"pos":1,"sku":"STL-4130-08","description":"Alloy steel plate 4130, 8 mm — cold rolled","ordered":40,"delivered":40,"backordered":0,"unit":"pcs","status":"✓"},{"pos":2,"sku":"STL-316L-12","description":"Stainless 316L round bar, Ø12 mm × 3 m","ordered":120,"delivered":120,"backordered":0,"unit":"m","status":"✓"},{"pos":3,"sku":"FST-M10-Z","description":"Hex bolt M10×40, zinc-plated, DIN 933 (box/200)","ordered":15,"delivered":12,"backordered":3,"unit":"box","status":"partial"},{"pos":4,"sku":"SEA-VITON-24","description":"Viton O-ring seal kit, 24-piece assortment","ordered":8,"delivered":8,"backordered":0,"unit":"kit","status":"✓"},{"pos":5,"sku":"LUB-PTFE-05","description":"PTFE dry lubricant spray, 500 ml can","ordered":24,"delivered":24,"backordered":0,"unit":"can","status":"✓"}],"summary":{"ordered":207,"delivered":204,"backordered":3,"weight":"1,240 kg","packages":6},"packages":[{"id":"PKG-01","type":"Euro pallet","dims":"120 × 80 × 96 cm","weight":"420 kg","contents":"Steel plate ×40"},{"id":"PKG-02","type":"Euro pallet","dims":"120 × 80 × 110 cm","weight":"610 kg","contents":"Round bar ×120"},{"id":"PKG-03","type":"Carton box","dims":"40 × 30 × 30 cm","weight":"210 kg","contents":"Bolts, seals, lubricant"}],"deliveredBy":"T. Brandt (DB Schenker)","receivedBy":""}
+{
+  "status": "DELIVERED",
+  "sender": {
+    "name": "Meridian Steel & Alloys Ltd.",
+    "tagline": "Trusted metals since 1971",
+    "legal": "Meridian Steel & Alloys Ltd. · Company No. 03427781 · VAT GB 654 321 09 · Manchester, UK",
+    "logoUrl": "https://dummyimage.com/300x100/0d5c63/ffffff.png&text=MERIDIAN",
+    "street": "Unit 7, Trafford Park",
+    "city": "M17 1WA Manchester",
+    "country": "United Kingdom"
+  },
+  "consignee": {
+    "name": "Nordwind Plant II — Goods In",
+    "street": "Industriering 40, Gate 3",
+    "city": "21129 Hamburg",
+    "country": "Germany"
+  },
+  "note": {
+    "number": "DN-2026-118034",
+    "poRef": "Ref. PO-2026-004417"
+  },
+  "shipment": {
+    "carrier": "DB Schenker",
+    "tracking": "SCHK 7741 9920 03",
+    "method": "Road freight — pallet",
+    "trackUrl": "https://track.dbschenker.example/DN-2026-118034",
+    "date": "2026-07-09"
+  },
+  "notes": "Deliver to Gate 3 between 07:00–15:00. Forklift on site. Driver to report to weighbridge first.",
+  "items": [
+    {
+      "pos": 1,
+      "sku": "STL-4130-08",
+      "description": "Alloy steel plate 4130, 8 mm — cold rolled",
+      "ordered": 40,
+      "delivered": 40,
+      "backordered": 0,
+      "unit": "pcs",
+      "status": "✓"
+    },
+    {
+      "pos": 2,
+      "sku": "STL-316L-12",
+      "description": "Stainless 316L round bar, Ø12 mm × 3 m",
+      "ordered": 120,
+      "delivered": 120,
+      "backordered": 0,
+      "unit": "m",
+      "status": "✓"
+    },
+    {
+      "pos": 3,
+      "sku": "FST-M10-Z",
+      "description": "Hex bolt M10×40, zinc-plated, DIN 933 (box/200)",
+      "ordered": 15,
+      "delivered": 12,
+      "backordered": 3,
+      "unit": "box",
+      "status": "partial"
+    },
+    {
+      "pos": 4,
+      "sku": "SEA-VITON-24",
+      "description": "Viton O-ring seal kit, 24-piece assortment",
+      "ordered": 8,
+      "delivered": 8,
+      "backordered": 0,
+      "unit": "kit",
+      "status": "✓"
+    },
+    {
+      "pos": 5,
+      "sku": "LUB-PTFE-05",
+      "description": "PTFE dry lubricant spray, 500 ml can",
+      "ordered": 24,
+      "delivered": 24,
+      "backordered": 0,
+      "unit": "can",
+      "status": "✓"
+    }
+  ],
+  "summary": {
+    "ordered": 207,
+    "delivered": 204,
+    "backordered": 3,
+    "weight": "1,240 kg",
+    "packages": 6
+  },
+  "packages": [
+    {
+      "id": "PKG-01",
+      "type": "Euro pallet",
+      "dims": "120 × 80 × 96 cm",
+      "weight": "420 kg",
+      "contents": "Steel plate ×40"
+    },
+    {
+      "id": "PKG-02",
+      "type": "Euro pallet",
+      "dims": "120 × 80 × 110 cm",
+      "weight": "610 kg",
+      "contents": "Round bar ×120"
+    },
+    {
+      "id": "PKG-03",
+      "type": "Carton box",
+      "dims": "40 × 30 × 30 cm",
+      "weight": "210 kg",
+      "contents": "Bolts, seals, lubricant"
+    }
+  ],
+  "deliveredBy": "T. Brandt (DB Schenker)",
+  "receivedBy": ""
+}

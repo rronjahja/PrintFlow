@@ -67,6 +67,7 @@ const GROUPS: { title: string; note?: string; fields: [string, string, string][]
             ['seller.country', 'Country (2 letters)', 'seller.country'],
             ['seller.vatId', 'VAT ID (USt-IdNr.)', 'seller.vatId'],
             ['seller.taxNumber', 'Tax number (Steuernummer)', 'seller.taxNumber'],
+            ['seller.id', 'Seller ID (if there is no VAT ID)', 'seller.id'],
             ['seller.email', 'Email', 'seller.email'],
             ['seller.contactName', 'Contact person (XRechnung)', 'seller.contactName'],
             ['seller.phone', 'Phone (XRechnung)', 'seller.phone']
@@ -99,7 +100,7 @@ const GROUPS: { title: string; note?: string; fields: [string, string, string][]
             ['lines', 'Items array', 'items'],
             ['line.name', 'Item name', 'description'],
             ['line.quantity', 'Quantity', 'quantity'],
-            ['line.unit', 'Unit (UN/ECE, C62 = piece)', '=C62'],
+            ['line.unit', 'Unit (C62 = piece; Stk, kg, Std. work too)', '=C62'],
             ['line.unitPrice', 'Unit price (net)', 'unitPrice'],
             ['line.netAmount', 'Line net amount', 'amount'],
             ['line.taxPercent', 'VAT % of the line', 'taxPercent'],
@@ -161,12 +162,13 @@ export function EInvoicePane({
     const [checking, setChecking] = useState(false);
     const [checkErr, setCheckErr] = useState<string | null>(null);
 
-    const set = (patch: Partial<EInvoiceConfig>) =>
-        dispatch({ type: 'set-einvoice', einvoice: { ...eff, ...patch } });
+    /** gesture: typing in one field is one undo step */
+    const set = (patch: Partial<EInvoiceConfig>, gesture?: string) =>
+        dispatch({ type: 'set-einvoice', einvoice: { ...eff, ...patch }, gesture });
     const setMap = (key: string, value: string) => {
         const map = { ...(eff.map || {}) };
         if (value.trim()) map[key] = value.trim(); else delete map[key];
-        set({ map: Object.keys(map).length ? map : undefined });
+        set({ map: Object.keys(map).length ? map : undefined }, `einvoice:${key}`);
     };
 
     const dataObj = useMemo(() => {

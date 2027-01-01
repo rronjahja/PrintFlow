@@ -11,6 +11,8 @@
 }
 
 .toolbar {
+    position: relative;
+    z-index: 40; /* its menus open over the canvas and the panels, dialogs (60) cover it */
     display: flex;
     align-items: center;
     gap: 8px;
@@ -547,7 +549,18 @@ button.ghost:hover {
     max-width: 112px;
 }
 
+.toolbar button,
+.toolbar .pf-lock-chip {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* a long name gives way before the buttons do */
 .toolbar .doc-title {
+    min-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 600;
     font-size: 14px;
     padding-left: 2px;

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import * as api from '../core/api';
 import type { Template, TemplateVersion, VersionEvent } from '../core/types';
+import { Backdrop } from './Backdrop';
 
 export function HistoryModal({ versionId, onClose }: { versionId: string; onClose: () => void }) {
   const [events, setEvents] = useState<VersionEvent[] | null>(null);
   useEffect(() => { api.listEvents(versionId).then(setEvents).catch(() => setEvents([])); }, [versionId]);
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="dialog">
         <h3>Version history</h3>
         {events === null && <p className="muted">Loading…</p>}
         {events?.length === 0 && <p className="muted">No lifecycle events recorded for this version yet.</p>}
@@ -21,7 +22,7 @@ export function HistoryModal({ versionId, onClose }: { versionId: string; onClos
         ))}
         <button className="dialog-close" onClick={onClose}>Close</button>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 
@@ -34,10 +35,15 @@ export function DiffModal({ template, onClose }: { template: Template; onClose: 
 
   useEffect(() => {
     const render = async (v?: TemplateVersion) => {
-      if (!v?.layoutJson) return '<p style="font-family:sans-serif;color:#888;padding:20px">No layout</p>';
+      const empty = '<p style="font-family:sans-serif;color:#888;padding:20px">No layout</p>';
+      if (!v) return empty;
       try {
-        const r = await api.renderHtml(JSON.parse(v.layoutJson), JSON.parse(v.sampleDataJson || '{}'));
-        return r.html;
+        // the version list does not contain the layouts, they are loaded per version
+        const content = await api.getVersionContent(v.ID);
+        if (!content?.layoutJson) return empty;
+        const r = await api.renderHtml(JSON.parse(content.layoutJson), JSON.parse(content.sampleDataJson || '{}'));
+        // scale the page to the width of its half of the dialog
+        return r.html.replace('</head>', '<style>html{zoom:0.44;background:#fff}</style></head>');
       } catch (e) {
         return `<p style="font-family:sans-serif;color:#b00;padding:20px">${(e as Error).message}</p>`;
       }
@@ -61,8 +67,8 @@ export function DiffModal({ template, onClose }: { template: Template; onClose: 
   );
 
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog diff-dialog" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="dialog diff-dialog">
         <h3>Compare versions</h3>
         <div className="diff-cols">
           <div>
@@ -76,6 +82,6 @@ export function DiffModal({ template, onClose }: { template: Template; onClose: 
         </div>
         <button className="dialog-close" onClick={onClose}>Close</button>
       </div>
-    </div>
+    </Backdrop>
   );
 }

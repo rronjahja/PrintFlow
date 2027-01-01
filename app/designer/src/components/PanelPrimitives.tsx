@@ -1,14 +1,18 @@
 import type React from 'react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ZMove } from '../core/state';
+import { IconBackward, IconForward, IconToBack, IconToFront } from './AppIcons';
 
 /* ── Small form primitives shared across the properties panel ────────── */
 
-export function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+/** `plain` for rows of buttons: inside a <label> a click on the caption would press the first one. */
+export function Row({ label, children, plain }: { label: React.ReactNode; children: React.ReactNode; plain?: boolean }) {
+  const Tag = plain ? 'div' : 'label';
   return (
-    <label className="prow">
+    <Tag className="prow">
       <span>{label}</span>
       {children}
-    </label>
+    </Tag>
   );
 }
 
@@ -149,6 +153,10 @@ export function HintLabel({ text, tip }: { text: string; tip: string }) {
   );
 }
 
+/**
+ * Number field. While it has the focus it shows exactly what was typed, so it can be
+ * cleared and retyped; the layout follows with every valid number.
+ */
 export function Num({
   value,
   onChange,
@@ -166,15 +174,26 @@ export function Num({
   step?: number;
   suffix?: string;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
   const input = (
     <input
       type="number"
       min={min}
       max={max}
       step={step}
-      value={value ?? ''}
+      value={draft ?? value ?? ''}
       disabled={disabled}
-      onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+      onFocus={(e) => { setDraft(e.target.value); e.target.select(); }}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const n = Number(e.target.value);
+        if (e.target.value !== '' && Number.isFinite(n) && n >= min && (max === undefined || n <= max)) onChange(n);
+      }}
+      onBlur={() => {
+        if (draft === '' && value !== undefined) onChange(undefined);
+        setDraft(null);
+      }}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
     />
   );
 
@@ -209,5 +228,55 @@ export function Txt({
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value || undefined)}
     />
+  );
+}
+
+/**
+ * Path into the data, with the existing fields as suggestions. It is applied when the
+ * field is left or Enter is pressed: half a path ("cust") would move data around.
+ */
+export function BindingInput({ value, onChange, disabled, placeholder, paths }: {
+  value: string | undefined;
+  onChange: (v: string | undefined) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  paths: string[];
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const list = useId();
+  return (
+    <>
+      <input
+        className="mono"
+        list={list}
+        value={draft ?? value ?? ''}
+        disabled={disabled}
+        placeholder={placeholder}
+        spellCheck={false}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          const v = (draft ?? '').trim();
+          if (draft !== null && v !== (value ?? '')) onChange(v || undefined);
+          setDraft(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+          if (e.key === 'Escape') { e.stopPropagation(); setDraft(value ?? ''); }
+        }}
+      />
+      <datalist id={list}>{paths.map((p) => <option key={p} value={p} />)}</datalist>
+    </>
+  );
+}
+
+/** Stacking order of whatever is selected. */
+export function ArrangeButtons({ disabled, onArrange }: { disabled?: boolean; onArrange: (to: ZMove) => void }) {
+  return (
+    <span className="arrange-row">
+      <button type="button" title="Bring to front (Ctrl+Shift+↑)" aria-label="Bring to front" disabled={disabled} onClick={() => onArrange('front')}><IconToFront /></button>
+      <button type="button" title="Bring forward (Ctrl+↑)" aria-label="Bring forward" disabled={disabled} onClick={() => onArrange('forward')}><IconForward /></button>
+      <button type="button" title="Send backward (Ctrl+↓)" aria-label="Send backward" disabled={disabled} onClick={() => onArrange('backward')}><IconBackward /></button>
+      <button type="button" title="Send to back (Ctrl+Shift+↓)" aria-label="Send to back" disabled={disabled} onClick={() => onArrange('back')}><IconToBack /></button>
+    </span>
   );
 }

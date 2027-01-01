@@ -115,6 +115,41 @@
   color: var(--ink);
 }
 
+/* arrows appear on the row the mouse is on, so the names keep their space */
+.layer-row:not(:hover):not(:focus-within):not(.sel) .layer-btns .icon:not(.on):not(.fix) {
+  display: none;
+}
+
+.layer-row[draggable='true'] {
+  cursor: grab;
+}
+
+.layer-twist {
+  flex: none;
+  width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.layer-twist.none {
+  visibility: hidden;
+}
+
+.layer-row.drop-above {
+  box-shadow: 0 -2px 0 var(--select);
+}
+
+.layer-row.drop-below {
+  box-shadow: 0 2px 0 var(--select);
+}
+
+.layer-row.drop-into {
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+
 .badge {
   font-size: 9px;
   margin-left: 4px;
@@ -228,10 +263,7 @@
 
 .el .rect-preview {
   display: block;
-}
-
-.win {
-  border-radius: inherit;
+  box-sizing: border-box;
 }
 
 /* ── v4: guides, blocks, datasets, dialogs, preview pane ── */
@@ -400,14 +432,6 @@
 
 .chip.REVIEW {
   background: #7a4fb3;
-}
-
-.code-ph {
-  font-family: var(--mono);
-}
-
-.code-ph.qr {
-  letter-spacing: -1px;
 }
 
 .img-preview {

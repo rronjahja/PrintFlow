@@ -33,11 +33,13 @@ export function barcodeOptions() {
 }
 
 /** Builds a live number sample mirroring srv/lib/binding-resolver buildNumber. */
-export function numberPreview(f: { format?: string; decimals?: number; thousandsSep?: string; decimalSep?: string; currencySymbol?: string; symbolPos?: string }): string {
+export function numberPreview(f: { format?: string; decimals?: number; thousandsSep?: string; decimalSep?: string; currencySymbol?: string; symbolPos?: string; locale?: string }): string {
     const decimals = Math.max(0, Math.min(6, f.decimals ?? 2));
-    let tsep = f.thousandsSep === 'space' ? ' ' : f.thousandsSep === 'none' ? '' : (f.thousandsSep ?? ',');
-    const dsep = f.decimalSep ?? '.';
-    if (tsep === dsep) tsep = '';
+    const parts = new Intl.NumberFormat(f.locale || 'de-DE').formatToParts(1234567.5);
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    const dsep = f.decimalSep || part('decimal');
+    let tsep = f.thousandsSep === 'space' ? ' ' : f.thousandsSep === 'none' ? '' : (f.thousandsSep || part('group'));
+    if (tsep === dsep) tsep = f.thousandsSep ? '' : (dsep === ',' ? '.' : ',');
     const isPercent = f.format === 'percent' || f.format === 'percentage';
     const v = isPercent ? 18.75 : 1234.5;
     const fixed = Math.abs(v).toFixed(decimals);
@@ -169,14 +171,16 @@ function NumberFormatBody({ f, readOnly, patch }: { f: FmtF; readOnly: boolean; 
             <div className="prow2">
                 <Row label="Decimals"><Num value={f.decimals ?? 2} disabled={readOnly} min={0} onChange={(v) => patch({ decimals: v })} /></Row>
                 <Row label="Thousands">
-                    <select value={f.thousandsSep ?? ','} disabled={readOnly} onChange={(e) => patch({ thousandsSep: e.target.value })}>
+                    <select value={f.thousandsSep ?? ''} disabled={readOnly} onChange={(e) => patch({ thousandsSep: e.target.value || undefined })}>
+                        <option value="">By language</option>
                         {THOUSANDS_SEPS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
                     </select>
                 </Row>
             </div>
             <div className="prow2">
                 <Row label="Decimal sep">
-                    <select value={f.decimalSep ?? '.'} disabled={readOnly} onChange={(e) => patch({ decimalSep: e.target.value })}>
+                    <select value={f.decimalSep ?? ''} disabled={readOnly} onChange={(e) => patch({ decimalSep: e.target.value || undefined })}>
+                        <option value="">By language</option>
                         {DECIMAL_SEPS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
                     </select>
                 </Row>

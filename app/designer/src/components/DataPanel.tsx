@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ClientIssue, EditorAction } from '../core/state';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDraggable } from '@dnd-kit/core';
 import { DataSourceWizard } from './DataSourceWizard';
 import { InfoTip } from './PanelPrimitives';
 
@@ -74,8 +75,27 @@ function childrenOf(value: unknown, path: string, depth: number): TreeNode[] {
   return out;
 }
 
-function DataTree({ sampleData, onLocate, onEditValue }: {
+/** The name of a field. It can be dragged onto the sheet, a table column or an element. */
+function FieldLabel({ node, readOnly, onClick }: { node: TreeNode; readOnly: boolean; onClick: () => void }) {
+  const fixed = readOnly || node.kind === 'object';
+  const { listeners, setNodeRef } = useDraggable({ id: `field:${node.kind}:${node.path}`, disabled: fixed });
+  return (
+    <button
+      ref={setNodeRef}
+      {...listeners}
+      className={`dt-label${fixed ? '' : ' draggable'}`}
+      title={node.kind === 'object' ? 'Click to collapse or expand' : node.kind === 'array' ? 'Drag onto the sheet to create a table' : 'Drag onto the sheet to show this field. Click to find it.'}
+      onClick={onClick}
+    >
+      <span className={`mono dt-path ${node.kind}`}>{node.key}</span>
+      {node.kind === 'array' && <span className="dt-badge">table</span>}
+    </button>
+  );
+}
+
+function DataTree({ sampleData, readOnly, onLocate, onEditValue }: {
   sampleData: string;
+  readOnly: boolean;
   onLocate: (bindingPath: string) => void;
   onEditValue: (jsonPath: string, raw: string) => void;
 }) {
@@ -83,7 +103,7 @@ function DataTree({ sampleData, onLocate, onEditValue }: {
   const [editing, setEditing] = useState<{ path: string; draft: string } | null>(null);
 
   let root: unknown = null;
-  try { root = sampleData.trim() ? JSON.parse(sampleData) : null; } catch { return <p className="palette-hint">Sample JSON isn’t valid — fix it in the box below to see the tree.</p>; }
+  try { root = sampleData.trim() ? JSON.parse(sampleData) : null; } catch { return <p className="palette-hint">Sample JSON isn’t valid. Fix it in the box below to see the tree.</p>; }
   if (!root || typeof root !== 'object') return null;
 
   const toggle = (p: string) => setCollapsed((c) => ({ ...c, [p]: !c[p] }));
@@ -102,14 +122,7 @@ function DataTree({ sampleData, onLocate, onEditValue }: {
             </button>
           ) : <span className="dt-twist ph" />}
 
-          <button
-            className="dt-label"
-            title={isBranch ? 'Click to collapse/expand' : 'Click to find this field on the sheet'}
-            onClick={() => (isBranch ? toggle(n.path) : onLocate(n.path))}
-          >
-            <span className={`mono dt-path ${n.kind}`}>{n.key}</span>
-            {n.kind === 'array' && <span className="dt-badge">table</span>}
-          </button>
+          <FieldLabel node={n} readOnly={readOnly} onClick={() => (isBranch ? toggle(n.path) : onLocate(n.path))} />
 
           {n.kind === 'value' && (
             editing?.path === n.path ? (
@@ -143,7 +156,7 @@ function DataTree({ sampleData, onLocate, onEditValue }: {
 
   return (
     <div className="data-tree">
-      <div className="dt-hint">Click a field to find it on the sheet · double-click a value to edit it · ▸ to collapse.</div>
+      <div className="dt-hint">Drag a field onto the sheet. Drag a list to create a table. Click a field to find it, double-click a value to edit it.</div>
       {rows}
     </div>
   );
@@ -187,7 +200,7 @@ function ConnectSourceButton({ readOnly, dispatch }: { readOnly: boolean; dispat
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="linkish" disabled={readOnly} title="Connect SAP OData, CDS, an API, or paste a CPI/JSON payload — generates a bindable sample" onClick={() => setOpen(true)}>
+      <button className="linkish" disabled={readOnly} title="Connect SAP OData, CDS, an API, or paste a CPI/JSON payload. Generates a bindable sample" onClick={() => setOpen(true)}>
         ⚡ Connect source
       </button>
       {open && createPortal(
@@ -219,11 +232,6 @@ export function DataPanel({
   onSaveDataset,
   onDeleteDataset,
   onSelectWindow,
-  bindTarget,
-  boundArray,
-  onBind,
-  bindingsLocked = false,
-  onToggleBindingsLock,
   onClearIssues,
   onLocate
 }: {
@@ -239,11 +247,6 @@ export function DataPanel({
   onSaveDataset: (name: string) => void;
   onDeleteDataset: (name: string) => void;
   onSelectWindow: (windowId: string) => void;
-  bindTarget?: string | null;
-  boundArray?: string | null;
-  onBind?: (path: string, isArray: boolean) => void;
-  bindingsLocked?: boolean;
-  onToggleBindingsLock?: () => void;
   onClearIssues?: () => void;
   onLocate?: (bindingPath: string) => void;
 }) {
@@ -322,13 +325,8 @@ export function DataPanel({
         <Info tip="Entries appear automatically when you add bound elements; rename a binding and its entry moves with it. Or connect a real source to generate the payload." />
         <span className="spacer" />
       </div>
-      {bindingsLocked && (
-        <p className="palette-hint" style={{ margin: '4px 0' }}>
-         Bindings are locked. The field tree is read-only. Unlock to map fields to tables or elements.
-        </p>
-      )}
       <div style={{ flex: `${treeGrow} 1 0`, minHeight: 0 }} className="tree-host">
-        <DataTree sampleData={sampleData} onLocate={onLocate ?? (() => { })} onEditValue={editValue} />
+        <DataTree sampleData={sampleData} readOnly={readOnly} onLocate={onLocate ?? (() => { })} onEditValue={editValue} />
       </div>
       <div className="v-resizer" title="Drag to resize the field tree" onPointerDown={startVDrag('tree', poolGrow)} />
       <div className="cols-head cols-head-tip sub">
@@ -336,7 +334,7 @@ export function DataPanel({
         <Info tip="The payload your template renders with. Drag the grip below the box to make it taller." />
         <span className="spacer" />
         <button className="linkish data-action-btn" onClick={formatJson} disabled={readOnly || !jsonOk}>Format</button>
-        <button className="linkish data-action-btn" disabled={readOnly || !jsonOk} title="Generate a matching entry for every binding including tables, nested tables, and subforms — and fix any that are the wrong shape. Existing values you typed are kept." onClick={() => dispatch({ type: 'sync-data' })}>Sync structure</button>
+        <button className="linkish data-action-btn" disabled={readOnly || !jsonOk} title="Generate a matching entry for every binding including tables, nested tables, and subforms, and fix any that are the wrong shape. Existing values you typed are kept." onClick={() => dispatch({ type: 'sync-data' })}>Sync structure</button>
       </div>
       <textarea
         className={`mono json-edit${jsonOk ? '' : ' invalid'}`}

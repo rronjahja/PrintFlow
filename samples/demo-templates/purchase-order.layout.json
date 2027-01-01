@@ -94,8 +94,8 @@
           "y": 8,
           "width": 150,
           "height": 52,
-          "url": "buyer.logoUrl",
-          "fit": "contain"
+          "fit": "contain",
+          "binding": "buyer.logoUrl"
         },
         {
           "id": "buyerName",
@@ -949,7 +949,7 @@
       "x": 30,
       "y": 730,
       "width": 535,
-      "height": 50,
+      "height": 54,
       "binding": "approvals",
       "itemHeight": 18,
       "itemSeparator": true,

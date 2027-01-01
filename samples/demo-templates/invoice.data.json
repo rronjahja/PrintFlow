@@ -1,1 +1,110 @@
-{"company":{"name":"Meridian Freight","footerText":"Meridian Freight Forwarding · 1 Harbor Plaza, Newark NJ · +1 973 555 0142 · ops@meridianfreight.com"},"invoice":{"kind":"INVOICE","number":"MF-2026-00817","date":"2026-07-07","poNumber":"PO-44921","incoterms":"CIF Hamburg","status":"PAID"},"shipFrom":{"line1":"1 Harbor Plaza, Newark NJ 07102","line2":"United States"},"shipTo":{"name":"Nordwind Logistik AG","line1":"Hafenweg 88, 20457 Hamburg","line2":"Germany","priority":true},"shipments":[{"ref":"CNS-01","route":"EWR → HAM","amount":8420,"lines":[{"description":"Palletized machine parts","weight":640,"value":6200},{"description":"Spare hydraulic seals","weight":45,"value":1200},{"description":"Export crate + dunnage","weight":80,"value":1020}]},{"ref":"CNS-02","route":"EWR → HAM","amount":3160,"lines":[{"description":"Electronic control units","weight":22,"value":2800},{"description":"Anti-static packaging","weight":6,"value":360}]},{"ref":"CNS-03","route":"JFK → HAM","amount":1540,"lines":[{"description":"Documentation courier pack","weight":3,"value":1540}]}],"clearance":[{"stage":"Export filing (AES)","office":"US CBP · Newark","date":"2026-07-04","status":"CLEARED"},{"stage":"Origin inspection","office":"Port of Newark","date":"2026-07-05","status":"CLEARED"},{"stage":"Import declaration","office":"Zoll · Hamburg","date":"2026-07-06","status":"HELD"},{"stage":"Duty assessment","office":"Zoll · Hamburg","date":"2026-07-07","status":"CLEARED"}],"totals":{"net":13120,"vat":2492.8,"gross":15612.8},"barcode1":"501234567890"}
+{
+  "company": {
+    "name": "Meridian Freight",
+    "footerText": "Meridian Freight Forwarding · 1 Harbor Plaza, Newark NJ · +1 973 555 0142 · ops@meridianfreight.com"
+  },
+  "invoice": {
+    "kind": "INVOICE",
+    "number": "MF-2026-00817",
+    "date": "2026-07-07",
+    "poNumber": "PO-44921",
+    "incoterms": "CIF Hamburg",
+    "status": "PAID",
+    "currency": "USD"
+  },
+  "shipFrom": {
+    "line1": "1 Harbor Plaza, Newark NJ 07102",
+    "line2": "United States"
+  },
+  "shipTo": {
+    "name": "Nordwind Logistik AG",
+    "line1": "Hafenweg 88, 20457 Hamburg",
+    "line2": "Germany",
+    "priority": true
+  },
+  "shipments": [
+    {
+      "ref": "CNS-01",
+      "route": "EWR → HAM",
+      "amount": 8420,
+      "lines": [
+        {
+          "description": "Palletized machine parts",
+          "weight": 640,
+          "value": 6200
+        },
+        {
+          "description": "Spare hydraulic seals",
+          "weight": 45,
+          "value": 1200
+        },
+        {
+          "description": "Export crate + dunnage",
+          "weight": 80,
+          "value": 1020
+        }
+      ]
+    },
+    {
+      "ref": "CNS-02",
+      "route": "EWR → HAM",
+      "amount": 3160,
+      "lines": [
+        {
+          "description": "Electronic control units",
+          "weight": 22,
+          "value": 2800
+        },
+        {
+          "description": "Anti-static packaging",
+          "weight": 6,
+          "value": 360
+        }
+      ]
+    },
+    {
+      "ref": "CNS-03",
+      "route": "JFK → HAM",
+      "amount": 1540,
+      "lines": [
+        {
+          "description": "Documentation courier pack",
+          "weight": 3,
+          "value": 1540
+        }
+      ]
+    }
+  ],
+  "clearance": [
+    {
+      "stage": "Export filing (AES)",
+      "office": "US CBP · Newark",
+      "date": "2026-07-04",
+      "status": "CLEARED"
+    },
+    {
+      "stage": "Origin inspection",
+      "office": "Port of Newark",
+      "date": "2026-07-05",
+      "status": "CLEARED"
+    },
+    {
+      "stage": "Import declaration",
+      "office": "Zoll · Hamburg",
+      "date": "2026-07-06",
+      "status": "HELD"
+    },
+    {
+      "stage": "Duty assessment",
+      "office": "Zoll · Hamburg",
+      "date": "2026-07-07",
+      "status": "CLEARED"
+    }
+  ],
+  "totals": {
+    "net": 13120,
+    "vat": 2492.8,
+    "gross": 15612.8
+  },
+  "barcode1": "501234567890"
+}

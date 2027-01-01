@@ -1,7 +1,7 @@
 /* Keep toolbar dropdowns above the canvas and both side panels. */
 .toolbar {
   position: relative;
-  z-index: 200;
+  z-index: 40; /* above canvas and panels, below dialogs (60 and up) */
   flex: none;
   overflow: visible;
   isolation: isolate;
@@ -130,49 +130,10 @@
   background: var(--line);
 }
 
-/* Balanced table column fields. */
-.cols-editor .col-row {
-  grid-template-columns:
-    minmax(120px, 0.9fr) minmax(140px, 1fr) 58px minmax(84px, 100px) 36px 28px 28px;
-  column-gap: 6px;
-  row-gap: 5px;
-  margin-bottom: 8px;
-}
-
-.cols-editor .col-row.nested {
-  grid-template-columns:
-    minmax(120px, 0.9fr) minmax(140px, 1fr) 58px minmax(58px, auto) 28px 28px;
-}
-
-.cols-editor .subcols-editor .col-row {
-  grid-template-columns:
-    minmax(120px, 0.9fr) minmax(140px, 1fr) 58px minmax(84px, 100px) 36px 28px;
-}
-
 .cols-editor .col-row input,
 .cols-editor .col-row select,
 .cols-editor .col-row button {
   min-height: 26px;
-}
-
-.cols-editor .col-row>input:first-child {
-  font-family: var(--sans);
-  background: var(--paper);
-}
-
-.cols-editor .col-row>input:nth-child(2) {
-  font-family: var(--mono);
-  background: color-mix(in srgb,
-      var(--panel) 70%,
-      var(--paper));
-}
-
-.cols-editor .col-row-wrap {
-  margin-bottom: 7px;
-}
-
-.cols-editor .col-row-wrap.is-nested {
-  padding: 7px 8px;
 }
 
 /* Prevent long property labels from colliding with inputs. */
@@ -193,19 +154,6 @@
   }
 }
 
-@media (max-width: 520px) {
-  .cols-editor {
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .cols-editor .col-row,
-  .cols-editor .col-row.nested,
-  .cols-editor .subcols-editor .col-row {
-    min-width: 540px;
-  }
-}
-
 /* Page-level watermark preview. */
 .page-watermark-overlay {
   position: absolute;
@@ -216,15 +164,20 @@
   user-select: none;
 }
 
+.page-watermark-overlay > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
 .page-watermark-overlay span {
   position: absolute;
-  display: block;
   white-space: nowrap;
-  font-family: var(--sans);
   font-weight: 700;
-  letter-spacing: 0.08em;
   line-height: 1;
-  transform-origin: center;
+  transform: translate(-50%, -50%);
 }
 
 /* Watermark properties. */

@@ -1,5 +1,6 @@
 /** DataSourceWizard — connect SAP OData / CDS / API / JSON / CPI and generate a bindable sample payload. */
 import { useState } from 'react';
+import { Backdrop } from './Backdrop';
 
 type Kind = 'odata' | 'api' | 'paste';
 
@@ -99,11 +100,11 @@ export function DataSourceWizard({ onApply, onClose }: {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal dsw" onClick={(e) => e.stopPropagation()}>
+    <Backdrop className="modal-backdrop" onClose={onClose}>
+      <div className="modal dsw">
         <div className="tp-head dsw-head">
           <strong>⚡ Connect a data source</strong>
-          <span className="info" tabIndex={0} data-tip="Generates a sample payload from your source. The field tree then shows every path (e.g. BuyerName, Items[].Material) — click fields to bind them to texts, QR codes and tables, or use them in conditions.">ⓘ</span>
+          <span className="info" tabIndex={0} data-tip="Generates a sample payload from your source. The field tree then shows every path (e.g. BuyerName, Items[].Material): click fields to bind them to texts, QR codes and tables, or use them in conditions.">ⓘ</span>
           <span className="spacer" />
           <button onClick={onClose} title="Close">×</button>
         </div>
@@ -171,7 +172,7 @@ export function DataSourceWizard({ onApply, onClose }: {
                   <>
                     <div className="cols-head sub" style={{ marginTop: 10 }}>
                       <span>1 : n relations (bind these to TABLE windows)</span>
-                      <span className="info" tabIndex={0} data-tip="Each relation becomes an array in the sample (e.g. Items[]). In the Data panel, select your TABLE window and click the array — its rows then come from these fields.">ⓘ</span>
+                      <span className="info" tabIndex={0} data-tip="Each relation becomes an array in the sample (e.g. Items[]). In the Data panel, select your table section and click the array. Its rows then come from these fields.">ⓘ</span>
                     </div>
                     {detail.collections.map((c) => (
                       <div className="dsw-rel" key={c.name}>
@@ -189,7 +190,7 @@ export function DataSourceWizard({ onApply, onClose }: {
                     ))}
                   </>
                 ) : (
-                  <p className="muted" style={{ fontSize: 11 }}>No 1:n relations on this entity — it has only flat fields.</p>
+                  <p className="muted" style={{ fontSize: 11 }}>No 1:n relations on this entity: it has only flat fields.</p>
                 )}
                 <div className="tp-row" style={{ marginTop: 12 }}>
                   <button className="primary" disabled={busy} onClick={() => pickEntity(detail.name)}>
@@ -203,7 +204,7 @@ export function DataSourceWizard({ onApply, onClose }: {
 
         {kind === 'paste' && (
           <>
-            <div className="cols-head sub"><span>Payload</span><span className="info" tabIndex={0} data-tip="Paste any JSON — a plain payload, an OData response, or a CPI message body. Envelopes (d.results, value) are unwrapped automatically.">ⓘ</span></div>
+            <div className="cols-head sub"><span>Payload</span><span className="info" tabIndex={0} data-tip="Paste any JSON: a plain payload, an OData response, or a CPI message body. Envelopes (d.results, value) are unwrapped automatically.">ⓘ</span></div>
             <textarea className="mono dsw-paste" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder='{ "SalesOrder": "4711", "BuyerName": "…", "Items": [ { "Material": "…" } ] }' />
             <div className="tp-row">
               <button className="primary" disabled={!pasted.trim()} onClick={applyPasted}>Use as sample payload</button>
@@ -225,6 +226,6 @@ export function DataSourceWizard({ onApply, onClose }: {
 
         {error && <p className="dsw-error">⚠ {error}</p>}
       </div>
-    </div>
+    </Backdrop>
   );
 }

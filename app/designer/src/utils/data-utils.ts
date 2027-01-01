@@ -175,23 +175,23 @@ export function ensureBindings(data: Obj, layout: Layout): number {
           const row: Obj = isObj(r) ? { ...r } : {};
           for (const c of table.cols) {
             if (!c.key) continue;
-            const cur = row[c.key];
+            const cur = getPath(row, c.key);
             if (c.sub) {
               const sub = c.sub;
               // nested column must hold an array of sub-rows
               if (Array.isArray(cur) && cur.length) {
-                row[c.key] = (cur as Obj[]).map((sr) => {
+                forceSetPath(row, c.key, (cur as Obj[]).map((sr) => {
                   const s: Obj = isObj(sr) ? { ...sr } : {};
                   for (const sc of sub) if (sc.key && s[sc.key] === undefined) { s[sc.key] = sampleValue(sc.format, '…'); touched = true; }
                   return s;
-                });
+                }));
               } else {
-                row[c.key] = [buildSub(sub), buildSub(sub)];
+                forceSetPath(row, c.key, [buildSub(sub), buildSub(sub)]);
                 touched = true;
               }
             } else if (cur === undefined || Array.isArray(cur) || isObj(cur)) {
               // plain column: fill if missing, or repair if it was wrongly an array/object
-              row[c.key] = sampleValue(c.format, '…');
+              forceSetPath(row, c.key, sampleValue(c.format, '…'));
               touched = true;
             }
           }
@@ -219,7 +219,7 @@ export function ensureBindings(data: Obj, layout: Layout): number {
         let touched = false;
         const fixed = items.map((it) => {
           const o: Obj = isObj(it) ? { ...it } : {};
-          for (const f of subform.fields) if (f.key && o[f.key] === undefined) { o[f.key] = sampleValue(f.format, '…'); touched = true; }
+          for (const f of subform.fields) if (f.key && getPath(o, f.key) === undefined) { forceSetPath(o, f.key, sampleValue(f.format, '…')); touched = true; }
           return o;
         });
         if (touched) { forceSetPath(data, subform.rows, fixed); changed++; }

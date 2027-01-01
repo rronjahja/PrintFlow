@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from '../core/api';
+import { pageDims } from '../core/types';
 import type { Layout } from '../core/types';
 
 /** Split-screen live preview: re-renders the unsaved layout as you edit. */
@@ -21,21 +22,22 @@ export function PreviewPane({
   useEffect(() => {
     if (!frameRef.current) return;
     const el = frameRef.current;
-    const A4_W = 595;
-    const A4_H = 842;
     const compute = () => {
-      const w = (el.clientWidth - 24) / A4_W;
-      const h = (el.clientHeight - 24) / A4_H;
+      // page size in CSS pixels (1pt = 4/3 px)
+      const page = pageDims(layout);
+      const w = (el.clientWidth - 24) / (page.width * 4 / 3);
+      const h = (el.clientHeight - 24) / (page.height * 4 / 3);
       setFitZoom(Math.max(0.05, Math.min(w, h)));
     };
     compute();
     const ro = new ResizeObserver(compute);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [layout.page]);
   // Effective CSS zoom: whole-page fit, then the user's relative %.
   const zoom = Math.round(fitZoom * (scalePct / 100) * 100);
   const [pages, setPages] = useState(0);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -59,6 +61,7 @@ export function PreviewPane({
         const zoomCss = `<style>html{zoom:${zoom / 100};background:#9a9a9a}body{margin:0}.page{margin:8px auto;box-shadow:0 2px 14px rgba(0,0,0,0.35)}</style>`;
         setHtml(r.html.replace('</head>', zoomCss + '</head>'));
         setPages(r.pages);
+        setWarnings(r.warnings ?? []);
         setError(null);
       } catch (e) {
         if (mySeq === seq.current) setError((e as Error).message);
@@ -82,10 +85,11 @@ export function PreviewPane({
         <span className={`live-dot${pending ? ' busy' : ''}`} title={pending ? 'Rendering…' : 'Up to date'} />
       </div>
       {error && <p className="issue error">{error}</p>}
+      {warnings.map((w) => <p key={w} className="issue warning">{w}</p>)}
       <div className="preview-scroll" ref={frameRef}>
         <iframe title="preview" className="preview-frame" srcDoc={html} sandbox="allow-same-origin" />
       </div>
-      <p className="panel-hint">Updates ~1s after each change. QR codes, barcodes, growing tables, and translations all render here exactly as in the PDF.</p>
+      <p className="panel-hint">Updates about a second after each change. Drawn by the same renderer as the PDF: same positions, page breaks and codes.</p>
     </div>
   );
 }

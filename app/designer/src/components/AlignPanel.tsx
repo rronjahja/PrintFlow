@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { ZMove } from '../core/state';
+import { ArrangeButtons } from './PanelPrimitives';
 import type { AlignOp, AlignTo, DistributeOp, MatchDim, SpacingOp } from '../utils/align';
 
 /**
@@ -6,7 +8,7 @@ import type { AlignOp, AlignTo, DistributeOp, MatchDim, SpacingOp } from '../uti
  * Layout mirrors the Illustrator Align panel: 7 align buttons, 6 distribute
  * buttons, distribute-spacing with a pt stepper, and an "Align To" switch.
  */
-export function AlignPanel({ count, elementCount, canDistribute, hasKey, grouped, alignTo, onAlignTo, onAlign, onDistribute, onSpacing, onMatch, onGroup, onUngroup, readOnly }: {
+export function AlignPanel({ count, elementCount, canDistribute, hasKey, grouped, alignTo, onAlignTo, onAlign, onDistribute, onSpacing, onMatch, onGroup, onUngroup, onArrange, onDuplicate, onDelete, readOnly }: {
     count: number;
     elementCount: number;
     canDistribute: boolean;
@@ -20,6 +22,9 @@ export function AlignPanel({ count, elementCount, canDistribute, hasKey, grouped
     onMatch: (dim: MatchDim) => void;
     onGroup: () => void;
     onUngroup: () => void;
+    onArrange: (to: ZMove) => void;
+    onDuplicate: () => void;
+    onDelete: () => void;
     readOnly: boolean;
 }) {
     const [gap, setGap] = useState<string>('');
@@ -84,7 +89,7 @@ export function AlignPanel({ count, elementCount, canDistribute, hasKey, grouped
                 <div className="seg align-to-seg">
                     <button className={alignTo === 'selection' ? 'on' : ''} title="Align to the selection's bounding box" onClick={() => onAlignTo('selection')}>{I.toSel} Selection</button>
                     <button className={alignTo === 'page' ? 'on' : ''} title="Align to the page" onClick={() => onAlignTo('page')}>{I.toPage} Page</button>
-                    <button className={`${alignTo === 'key' ? 'on' : ''}${hasKey ? '' : ' dim'}`} title="Align to the last-clicked (key) item — it stays put" onClick={() => onAlignTo('key')}>{I.toKey} Key</button>
+                    <button className={`${alignTo === 'key' ? 'on' : ''}${hasKey ? '' : ' dim'}`} title="Align to the item that was clicked last. It stays where it is." onClick={() => onAlignTo('key')}>{I.toKey} Key</button>
                 </div>
             </section>
             <section className="align-group">
@@ -106,6 +111,14 @@ export function AlignPanel({ count, elementCount, canDistribute, hasKey, grouped
                     </div>
                 </section>
             )}
+            <section className="align-group">
+                <span className="align-label">Arrange</span>
+                <ArrangeButtons disabled={readOnly} onArrange={onArrange} />
+            </section>
+            <div className="btn-row">
+                <button disabled={readOnly} onClick={onDuplicate}>Duplicate</button>
+                <button className="danger" disabled={readOnly} onClick={onDelete}>Delete {count} items</button>
+            </div>
         </div>
     );
 }

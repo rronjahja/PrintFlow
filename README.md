@@ -2,7 +2,7 @@
 
 A complete, standalone deployment of PrintFlow: the drag-and-drop PDF form designer
 and generation service. React frontend, Express backend, MySQL database. No cloud
-platform dependencies — runs on any server with Node.js 18+ and MySQL/MariaDB.
+platform dependencies — runs on any server with Node.js 20+ and MySQL/MariaDB.
 
 ```
 webapp/
@@ -11,12 +11,15 @@ webapp/
 ├── .env.example               all configuration (copy to .env)
 ├── db/schema.sql              MySQL schema (8 tables)
 ├── scripts/init-db.js         applies the schema:  npm run db:init
-├── itest.js                   integration suite (27 checks) — node itest.js
 ├── lib/                       application logic
 │   ├── db.js                  MySQL data layer (pool, query builders, transactions)
 │   ├── odata-shim.js          the JSON API the designer calls (templates, versions, …)
 │   ├── pdfkit-renderer.js     PDF engine (text auto-fit + reflow, wrapping table rows)
-│   ├── html-renderer.js       live HTML preview renderer
+│   ├── pdf-doc.js             drawing surface: PDF, or SVG pages for the live preview
+│   ├── html-renderer.js       live preview (same renderer as the PDF)
+│   ├── safe-fetch.js          outgoing requests, blocked for internal addresses
+│   ├── rate-limit.js          request limits for the public endpoints
+│   ├── demo-keys.js           owner, demo keys, visitors: workspaces and limits
 │   ├── binding-resolver.js    data binding + formatting (locales, currency, dates)
 │   ├── layout-validator.js    layout validation
 │   ├── element-rules.js       conditional render rules
@@ -51,7 +54,6 @@ webapp/
 3. **Install + schema** — `npm install && npm run db:init`
 4. **Start** — `npm start` → open **http://localhost:4004/designer/**
    (a sample invoice template is seeded on first start; disable with `SEED=false`).
-5. **Verify (optional)** — with the server running: `node itest.js` → 27 checks.
 
 ### Frontend development
 The UI ships pre-built in `app/designer/dist`. To change it:
@@ -69,7 +71,15 @@ npm run build    # production build → dist/, served by server.js at /designer
 | `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` | localhost/3306/printflow | DB connection |
 | `MYSQL_POOL` | 10 | connection pool size |
 | `PDF_ENGINE` | pdfkit | `pdfkit` (recommended) or `chromium` (needs Playwright) |
-| `PDF_API_KEY` | — | if set, `/api/v1/templates/*` and `/api/v1/render-html` require the `x-api-key` header |
+| `PUBLIC_DEMO` | true | visitors without a key get a read-only showcase. `false` = private install, no key needed |
+| `PDF_API_KEY` | | your own key: full access to the `default` workspace, sent as `x-api-key` or entered under "Insert API Key" |
+| `PREVIEW_STAMP` | PREVIEW | text across the free previews of demo keys. Empty = no stamp |
+| `PDF_TIMEZONE` | server | time zone for dates, e.g. `Europe/Berlin` |
+| `DEMO_MAX_GENERATIONS` / `DEMO_MAX_TEMPLATES` | 50 / 5 | limits of a demo key |
+| `DEMO_REQUIRE_APPROVAL` | false | hold new keys back until you approve them |
+| `ADMIN_EMAIL` / `ADMIN_TOKEN` | | who is told about key requests / opens the console `/api/v1/admin/demo-keys?token=...` |
+| `PUBLIC_URL` / `APP_URL` | | addresses used in emails |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | | outgoing mail |
 | `PDF_RATE_LIMIT` | 0 | generations/minute per tenant (0 = unlimited) |
 | `SEED` | true | seed the sample template on first start |
 

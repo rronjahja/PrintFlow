@@ -110,7 +110,7 @@ export function PostmanPane({
         `curl -X POST "${url}"`,
         `  -H "Content-Type: application/json"`,
         `  -H "x-demo-key: ${demoKey}"`,
-        `  -d '${JSON.stringify(bodyObj)}'`
+        `  -d '${JSON.stringify(bodyObj).replace(/'/g, "'\\''")}'` // an apostrophe in the data would end the text early
     ].join(' \\\n');
 
     const remaining = usage ? Math.max(0, usage.generations.max - usage.generations.used) : null;
@@ -122,7 +122,7 @@ export function PostmanPane({
                 <div className="pm-hero-badge"><IconSend /></div>
                 <div>
                     <h4>Try it in Postman</h4>
-                    <p>Call this template from your own systems — everything below is ready to copy.</p>
+                    <p>Call this template from your own systems. Everything below is ready to copy.</p>
                 </div>
             </div>
 
@@ -134,7 +134,7 @@ export function PostmanPane({
                         <b>E-Invoice XML</b>
                         <span>
                             {xmlMode
-                                ? <>Returns the raw <i className="mono">factur-x.xml</i> (EN&nbsp;16931) — no PDF.</>
+                                ? <>Returns the raw <i className="mono">factur-x.xml</i> (EN&nbsp;16931), no PDF.</>
                                 : <>Switch on to request the bare XML instead of the PDF/A-3b document.</>}
                         </span>
                     </div>
@@ -159,13 +159,13 @@ export function PostmanPane({
                     <span><b>3</b> Paste &amp; <em>Send</em></span>
                 </div>
                 <CopyBtn text={curl} label="Copy request as cURL" primary />
-                <p className="pm-hint">Postman turns the pasted cURL into a full request — URL, headers and body included.</p>
+                <p className="pm-hint">Postman turns the pasted cURL into a full request: URL, headers and body included.</p>
             </div>
 
             {!hasPublished && (
                 <div className="pm-warn">
-                    This template has no <b>published</b> version yet — the API renders the latest published
-                    version, so hit <b>Publish</b> first.
+                    This template has no <b>published</b> version yet. The API renders the latest published
+                    version, so click <b>Publish</b> first.
                 </div>
             )}
 
@@ -202,7 +202,7 @@ export function PostmanPane({
                     <CopyBtn text={body} />
                 </div>
                 <pre className="pm-code mono">{body}</pre>
-                <p className="pm-hint">The <span className="mono">data</span> payload is this template's current sample data — edit it in the Data tab and it updates here.</p>
+                <p className="pm-hint">The <span className="mono">data</span> payload is this template's current sample data. Edit it in the Data tab and it updates here.</p>
             </div>
 
             {/* what comes back */}
@@ -210,7 +210,7 @@ export function PostmanPane({
                 <div className="pm-card-title">Response</div>
                 {xmlMode ? (
                     <p className="pm-resp">
-                        The raw <span className="mono">factur-x.xml</span> (<span className="mono">application/xml</span>) —
+                        The raw <span className="mono">factur-x.xml</span> (<span className="mono">application/xml</span>):
                         the EN 16931 invoice, ready for Peppol, email or portal upload. Append
                         <span className="mono"> ?format=json</span> to the URL for a JSON envelope with
                         <span className="mono"> contentBase64</span> and the preflight report. Fails with
@@ -218,7 +218,7 @@ export function PostmanPane({
                     </p>
                 ) : (
                     <p className="pm-resp">
-                        A JSON body with the finished PDF in <span className="mono">contentBase64</span> —
+                        A JSON body with the finished PDF in <span className="mono">contentBase64</span>:
                         decode it to get the PDF bytes. Pin an exact version with <span className="mono">"version": 2</span>.
                         {einvoiceEnabled && <> E-invoice templates additionally carry the XML in <span className="mono">einvoice.xmlBase64</span>.</>}
                     </p>

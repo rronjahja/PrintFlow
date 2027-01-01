@@ -1,23 +1,25 @@
 import type { Dispatch } from 'react';
 import { useState } from 'react';
 import type { EditorAction } from '../core/state';
-import type { Layout, LayoutElement, LayoutWindow, Selection, TableColumn } from '../core/types';
-import { SETTABLE_PROPS } from '../core/types';
-import { InfoTip, Num, Row, Txt } from './PanelPrimitives';
-import { CategorySelect, FormatDetailsForCategory, formatOptions } from './FormatControls';
-import { RulesEditor } from './RulesEditor';
+import type { LayoutWindow, TableColumn } from '../core/types';
+import { bindablePaths } from '../utils/fields';
+import { BindingInput, InfoTip, Num, Row, Txt } from './PanelPrimitives';
+import { CategorySelect, FormatDetailsForCategory } from './FormatControls';
 
 /* ── Table columns editor ───────────────────────────────────────────── */
 export function ColumnsEditor({
     win,
+    sampleData,
     readOnly,
     dispatch
 }: {
     win: LayoutWindow;
+    sampleData: string;
     readOnly: boolean;
     dispatch: Dispatch<EditorAction>;
 }) {
     const cols = win.columns ?? [];
+    const fields = bindablePaths(sampleData, { ...win, type: 'SUBFORM' }); // the fields of one row
     const update = (i: number, patch: Partial<TableColumn>) =>
         dispatch({
             type: 'update-window',
@@ -44,24 +46,26 @@ export function ColumnsEditor({
             {cols.map((c, i) => (
                 <div className={`col-row-wrap${c.subtable ? ' is-nested' : ''}`} key={i}>
                     <div className={`col-row${c.subtable ? ' nested' : ''}`}>
-                        <Txt value={c.label} disabled={readOnly} onChange={(v) => update(i, { label: v ?? '' })} placeholder="Label" />
-                        <Txt
-                            value={c.binding}
-                            disabled={readOnly}
-                            mono
-                            onChange={(v) => dispatch({ type: 'rename-column-binding', windowId: win.id, index: i, binding: v ?? '' })}
-                            placeholder={c.subtable ? 'array field' : 'binding'}
-                        />
-                        <Num value={c.width} disabled={readOnly} min={10} onChange={(v) => update(i, { width: v ?? 10 })} />
+                        <span className="c-label"><Txt value={c.label} disabled={readOnly} onChange={(v) => update(i, { label: v ?? '' })} placeholder="Title" /></span>
+                        <span className="c-field">
+                            <BindingInput
+                                value={c.binding}
+                                disabled={readOnly}
+                                paths={fields}
+                                onChange={(v) => dispatch({ type: 'rename-column-binding', windowId: win.id, index: i, binding: v ?? '' })}
+                                placeholder={c.subtable ? 'array field' : 'field'}
+                            />
+                        </span>
+                        <span className="c-width" title="Width in pt"><Num value={c.width} disabled={readOnly} min={10} onChange={(v) => v !== undefined && update(i, { width: v })} /></span>
                         {c.subtable ? (
                             <span className="col-nested-tag">nested</span>
                         ) : (
                             <>
-                                <CategorySelect f={c} kind="value" readOnly={readOnly} patch={(p) => update(i, p)} />
-                                <select value={c.align ?? 'left'} disabled={readOnly} onChange={(e) => update(i, { align: e.target.value === 'left' ? undefined : (e.target.value as TableColumn['align']) })} title="Alignment">
-                                    <option value="left">←</option>
-                                    <option value="center">↔</option>
-                                    <option value="right">→</option>
+                                <span className="c-type"><CategorySelect f={c} kind="value" readOnly={readOnly} patch={(p) => update(i, p)} /></span>
+                                <select className="c-align" value={c.align ?? 'left'} disabled={readOnly} onChange={(e) => update(i, { align: e.target.value === 'left' ? undefined : (e.target.value as TableColumn['align']) })} title="Alignment">
+                                    <option value="left">Left</option>
+                                    <option value="center">Center</option>
+                                    <option value="right">Right</option>
                                 </select>
                             </>
                         )}
@@ -79,7 +83,7 @@ export function ColumnsEditor({
                                 }
                             })}
                         >{c.subtable ? '⊟' : '⊞'}</button>
-                        <button className="icon danger" disabled={readOnly} onClick={() => remove(i)} title="Remove column">×</button>
+                        <button className="icon danger c-remove" disabled={readOnly} onClick={() => remove(i)} title="Remove column">×</button>
                     </div>
                     {!c.subtable && (
                         <div className="col-numfmt">
@@ -153,14 +157,14 @@ function SubColumnsEditor({ col, readOnly, onChange }: {
                 <>
                     {subCols.map((c, i) => (
                         <div className="col-row" key={i}>
-                            <Txt value={c.label} disabled={readOnly} onChange={(v) => update(i, { label: v ?? '' })} placeholder="Header" />
-                            <Txt value={c.binding} disabled={readOnly} mono onChange={(v) => update(i, { binding: v ?? '' })} placeholder="field name" />
-                            <Num value={c.width} disabled={readOnly} min={10} onChange={(v) => update(i, { width: v ?? 10 })} />
-                            <CategorySelect f={c} kind="value" readOnly={readOnly} patch={(p) => update(i, p)} />
-                            <select value={c.align ?? 'left'} disabled={readOnly} onChange={(e) => update(i, { align: e.target.value === 'left' ? undefined : (e.target.value as TableColumn['align']) })} title="Alignment">
-                                <option value="left">←</option><option value="center">↔</option><option value="right">→</option>
+                            <span className="c-label"><Txt value={c.label} disabled={readOnly} onChange={(v) => update(i, { label: v ?? '' })} placeholder="Title" /></span>
+                            <span className="c-field"><Txt value={c.binding} disabled={readOnly} mono onChange={(v) => update(i, { binding: v ?? '' })} placeholder="field name" /></span>
+                            <span className="c-width" title="Width in pt"><Num value={c.width} disabled={readOnly} min={10} onChange={(v) => v !== undefined && update(i, { width: v })} /></span>
+                            <span className="c-type"><CategorySelect f={c} kind="value" readOnly={readOnly} patch={(p) => update(i, p)} /></span>
+                            <select className="c-align" value={c.align ?? 'left'} disabled={readOnly} onChange={(e) => update(i, { align: e.target.value === 'left' ? undefined : (e.target.value as TableColumn['align']) })} title="Alignment">
+                                <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
                             </select>
-                            <button className="icon danger" disabled={readOnly} onClick={() => setCols(subCols.filter((_, j) => j !== i))} title="Remove sub-column">×</button>
+                            <button className="icon danger c-remove" disabled={readOnly} onClick={() => setCols(subCols.filter((_, j) => j !== i))} title="Remove sub-column">×</button>
                         </div>
                     )).flatMap((rowNode, i) => {
                         const c = subCols[i];
@@ -168,88 +172,9 @@ function SubColumnsEditor({ col, readOnly, onChange }: {
                     })}
                     <div className="prow2">
                         <button disabled={readOnly} onClick={() => setCols([...subCols, { label: `Field ${subCols.length + 1}`, binding: `field${subCols.length + 1}`, width: 60 }])}>+ Add sub-column</button>
-                        <Row label="Row height pt"><Num value={sub.rowHeight ?? 14} disabled={readOnly} min={5} max={500} step={1} onChange={(v) => onChange({ ...sub, rowHeight: v ?? 14 })} /></Row>
+                        <Row label="Row height pt"><Num value={sub.rowHeight ?? 14} disabled={readOnly} min={5} max={500} onChange={(v) => onChange({ ...sub, rowHeight: v })} /></Row>
                     </div>
                 </>
-            )}
-        </div>
-    );
-}
-
-/* ── Subform template editor (repeating child block) ────────────────── */
-const SUBFORM_CHILD_TYPES = ['TEXT', 'IMAGE', 'LINE', 'RECTANGLE', 'CURRENT_DATE'] as const;
-
-export function SubformTemplateEditor({ win, readOnly, dispatch, onSelect, layout }: {
-    win: LayoutWindow;
-    readOnly: boolean;
-    dispatch: Dispatch<EditorAction>;
-    onSelect: (s: Selection) => void;
-    layout: Layout;
-}) {
-    const tmpl = win.template ?? [];
-    const commit = (next: LayoutElement[]) => dispatch({ type: 'update-window', id: win.id, patch: { template: next } });
-    const update = (i: number, patch: Partial<LayoutElement>) => commit(tmpl.map((e, j) => (j === i ? { ...e, ...patch } : e)));
-    const remove = (i: number) => commit(tmpl.filter((_, j) => j !== i));
-    const add = (type: (typeof SUBFORM_CHILD_TYPES)[number]) => {
-        const used = new Set(tmpl.map((e) => e.id));
-        let base = type.toLowerCase(); let id = base; let n = 2;
-        while (used.has(id)) id = `${base}${n++}`;
-        const el: LayoutElement = {
-            id, type, x: 0, y: 0,
-            ...(type === 'TEXT' ? { binding: 'field', fontSize: 11 } : {}),
-            ...(type === 'IMAGE' ? { binding: 'image', width: 40, height: 40 } : {}),
-            ...(type === 'LINE' ? { width: win.width, height: 1 } : {}),
-            ...(type === 'RECTANGLE' ? { width: 60, height: 20 } : {})
-        };
-        commit([...tmpl, el]);
-        onSelect({ kind: 'window', windowId: win.id });
-    };
-
-    return (
-        <div className="cols-editor subform-template">
-            <div className="cols-head"><span>Item template ({tmpl.length})</span><span className="mono">{win.itemHeight ?? 'auto'}pt tall</span></div>
-            {tmpl.map((el, i) => (
-                <div className="subform-child" key={i}>
-                    <div className="subform-child-row">
-                        <span className="mono subform-child-type">{el.type}</span>
-                        <button className="icon danger" disabled={readOnly} onClick={() => remove(i)} title="Remove child">×</button>
-                    </div>
-                    {el.type !== 'LINE' && el.type !== 'RECTANGLE' && (
-                        <Row label="Binding"><Txt value={el.binding} disabled={readOnly} mono placeholder="material (relative to item)" onChange={(v) => update(i, { binding: v })} /></Row>
-                    )}
-                    <div className="prow2">
-                        <Row label="X-axis"><Num value={el.x} disabled={readOnly} onChange={(v) => update(i, { x: v ?? 0 })} /></Row>
-                        <Row label="Y-axis"><Num value={el.y} disabled={readOnly} onChange={(v) => update(i, { y: v ?? 0 })} /></Row>
-                    </div>
-                    <div className="prow2">
-                        <Row label="W"><Num value={el.width} disabled={readOnly} onChange={(v) => update(i, { width: v })} /></Row>
-                        {el.type === 'TEXT' || el.type === 'CURRENT_DATE'
-                            ? <Row label="Font pt"><Num value={el.fontSize ?? 10} disabled={readOnly} min={5} max={200} step={1} onChange={(v) => update(i, { fontSize: v ?? 10 })} /></Row>
-                            : <Row label="H"><Num value={el.height} disabled={readOnly} onChange={(v) => update(i, { height: v })} /></Row>}
-                    </div>
-                    {(el.type === 'TEXT' || el.type === 'CURRENT_DATE') && (
-                        <Row label="Format">
-                            <select value={el.format ?? 'text'} disabled={readOnly} onChange={(e) => update(i, { format: e.target.value === 'text' ? undefined : e.target.value })}>
-                                <option value="text">Plain text</option>
-                                {formatOptions(el.type === 'CURRENT_DATE' ? 'date' : 'value')}
-                            </select>
-                        </Row>
-                    )}
-                    <RulesEditor
-                        rules={el.rules}
-                        settable={[...SETTABLE_PROPS]}
-                        theme={layout.theme}
-                        readOnly={readOnly}
-                        onChange={(rules) => update(i, { rules })}
-                    />
-                </div>
-            ))}
-            {!readOnly && (
-                <div className="el-add">
-                    {SUBFORM_CHILD_TYPES.map((t) => (
-                        <button key={t} onClick={() => add(t)}>+ {t.toLowerCase()}</button>
-                    ))}
-                </div>
             )}
         </div>
     );

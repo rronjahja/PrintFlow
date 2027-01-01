@@ -170,7 +170,7 @@ export function RulesEditor({ rules, settable, theme, readOnly, onChange }: {
         <div className="rules-editor">
             <div className="rules-head">
                 <span>Rules <span className="muted">({list.length})</span>
-                    <InfoTip tip="Show, hide, move, or restyle this when the data meets a condition — e.g. hide when total == 0, or turn red when status == 'overdue'. Rules run top to bottom; a later rule overrides an earlier one. Functions: round, upper, lower, contains, coalesce, if … · paths · + − * / · == != > < · && || !" />
+                    <InfoTip tip="Show, hide, move, or restyle this when the data meets a condition, e.g. hide when total == 0, or turn red when status == 'overdue'. Rules run top to bottom; a later rule overrides an earlier one. Functions: round, upper, lower, contains, coalesce, if … · paths · + − * / · == != > < · && || !" />
                 </span>
                 {!readOnly && (
                     <button className="linkish" onClick={() => commit([...list, { when: '', set: {} }])}>+ rule</button>
@@ -200,7 +200,7 @@ export function RulesEditor({ rules, settable, theme, readOnly, onChange }: {
                         </Row>
                         {!readOnly && <ConditionBuilder onApply={(expr) => updateRule(i, { when: expr })} />}
                         <div className="rule-sets">
-                            {setEntries.length === 0 && <span className="muted" style={{ fontSize: 11 }}>no changes yet — add one →</span>}
+                            {setEntries.length === 0 && <span className="muted" style={{ fontSize: 11 }}>no changes yet, add one →</span>}
                             {setEntries.map(([prop, val]) => (
                                 <div className="rule-set-row" key={prop}>
                                     <span className="rule-set-prop">{prop}</span>

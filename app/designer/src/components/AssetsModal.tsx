@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as api from '../core/api';
 import type { AssetMeta } from '../core/types';
+import { Backdrop } from './Backdrop';
 
 /** Asset library: upload logos/images once, reference them anywhere by ID. */
 export function AssetsModal({
@@ -38,12 +39,12 @@ export function AssetsModal({
   };
 
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+    <Backdrop onClose={onClose}>
+      <div className="dialog">
         <h3>{onPick ? 'Choose an image' : 'Asset library'}</h3>
         <p className="muted">Upload logos and images once and reuse them across all templates. Swapping an asset updates every document that references it.</p>
         <button disabled={busy} onClick={() => file.current?.click()}>{busy ? 'Uploading…' : 'Upload image'}</button>
-        <input ref={file} type="file" accept="image/*" style={{ display: 'none' }}
+        <input ref={file} type="file" accept="image/png,image/jpeg" style={{ display: 'none' }}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
         {err && <p className="issue error">{err}</p>}
         <div className="asset-grid">
@@ -58,6 +59,6 @@ export function AssetsModal({
         </div>
         <button className="dialog-close" onClick={onClose}>Close</button>
       </div>
-    </div>
+    </Backdrop>
   );
 }

@@ -53,9 +53,16 @@ export function About({ section, onBack, onOpenChecker }: { section: AboutSectio
     // deep link from the dropdown: jump to the requested section
     useEffect(() => {
         setActive(section);
-        const el = refs.current[section];
-        const box = scroller.current;
-        if (el && box) box.scrollTo({ top: Math.max(0, el.offsetTop - 12), behavior: 'auto' });
+        const jump = () => {
+            const el = refs.current[section];
+            const box = scroller.current;
+            if (el && box) box.scrollTo({ top: Math.max(0, el.offsetTop - 12), behavior: 'auto' });
+        };
+        jump();
+        // the text gets taller once the web fonts are there, so the first jump can land too early
+        let stay = true;
+        void document.fonts?.ready.then(() => { if (stay) requestAnimationFrame(jump); });
+        return () => { stay = false; };
     }, [section]);
 
     // highlight the section currently in view
@@ -129,8 +136,8 @@ export function About({ section, onBack, onOpenChecker }: { section: AboutSectio
                         <p className="abt-p">
                             Document output is the part of every business system that nobody wants to own. The layout
                             lives in code, so a comma in an address means a developer ticket. Every customer wants their
-                            own variant. And from 2027, a German B2B invoice that is just a PDF is no longer a valid
-                            invoice at all.
+                            own variant. And since 2027, German companies with more than 800,000 euros in revenue may no
+                            longer send each other a plain PDF as an invoice. From 2028 this applies to everybody.
                         </p>
                         <p className="abt-p">
                             PrintFlow separates the two concerns. The layout becomes data, editable by the people who

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Notify } from '../App';
 import * as api from '../core/api';
 import type { Template } from '../core/types';
+import { Backdrop } from './Backdrop';
 
 export function TemplateSettingsModal({
   template,
@@ -32,9 +33,9 @@ export function TemplateSettingsModal({
   };
 
   return (
-    <div className="overlay" onClick={() => onClose(false)}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
-        <h3>Template settings — {template.name}</h3>
+    <Backdrop onClose={() => onClose(false)}>
+      <div className="dialog">
+        <h3>Settings for {template.name}</h3>
 
         <div className="prow">
           <label>File name pattern</label>
@@ -49,7 +50,7 @@ export function TemplateSettingsModal({
         <div className="prow">
           <label>Default locale</label>
           <select value={locale} onChange={(e) => setLocale(e.target.value)}>
-            <option value="">— request decides —</option>
+            <option value="">Use the locale of the request</option>
             <option>de-DE</option><option>en-US</option><option>fr-FR</option><option>it-IT</option><option>es-ES</option>
           </select>
         </div>
@@ -59,6 +60,6 @@ export function TemplateSettingsModal({
           <button onClick={() => onClose(false)}>Cancel</button>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }

@@ -45,7 +45,7 @@ export function ThemePanel({
         Reference tokens anywhere a color goes by typing <span className="mono">@name</span> (e.g.{' '}
         <span className="mono">@primary</span>). Re-theming the tokens restyles every element that uses them.
       </p>
-      {entries.length === 0 && <p className="muted">No tokens yet — apply a preset below or add your own.</p>}
+      {entries.length === 0 && <p className="muted">No tokens yet. Apply a preset below or add your own.</p>}
       {entries.map(([name, value]) => (
         <div className="tp-row" key={name}>
           <span className="mono tp-name">@{name}</span>

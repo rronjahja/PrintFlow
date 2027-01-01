@@ -84,7 +84,7 @@ export function RulesView({ onBack, notify }: { onBack: () => void; notify: (k: 
                 Rules run on every generation, in priority order. Conditions use the same expression language as element
                 visibility (<span className="mono">totals.gross &gt; 10000</span>, <span className="mono">customer.country == 'DE'</span>) plus{' '}
                 <span className="mono">_meta.documentType</span>, <span className="mono">_meta.templateName</span>, <span className="mono">_meta.language</span>.
-                Rules apply before rendering — switch template, swap a logo, or set a field value.
+                Rules apply before rendering: switch template, swap a logo, or set a field value.
             </p>
             {rules === null ? <p className="muted">Loading…</p> : (
                 <table className="rules-table">
@@ -96,14 +96,14 @@ export function RulesView({ onBack, notify }: { onBack: () => void; notify: (k: 
                                 <td>{r.name}</td>
                                 <td className="mono">{r.condition}</td>
                                 <td>{ACTION_LABELS[r.actionType]}{r.configJson ? <div className="mono cfg">{r.configJson}</div> : null}</td>
-                                <td>{r.active ? '✓' : '—'}</td>
+                                <td>{r.active ? '✓' : '-'}</td>
                                 <td>
                                     <button className="linkish" onClick={() => startEdit(r)}>edit</button>{' '}
                                     <button className="linkish danger" onClick={() => remove(r)}>delete</button>
                                 </td>
                             </tr>
                         ))}
-                        {rules.length === 0 && <tr><td colSpan={6} className="muted">No rules yet — click “+ New rule”, or start from an example below.</td></tr>}
+                        {rules.length === 0 && <tr><td colSpan={6} className="muted">No rules yet. Click “+ New rule”, or start from an example below.</td></tr>}
                     </tbody>
                 </table>
             )}

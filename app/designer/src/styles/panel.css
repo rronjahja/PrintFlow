@@ -142,6 +142,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 8px;
+  margin-bottom: 8px;
 }
 
 .prow2 .prow {
@@ -266,24 +267,34 @@
   white-space: normal;
 }
 
+/* One column, two lines: title, field, remove / width, type, alignment, nested table.
+   On one line the fields were too narrow to read. */
 .col-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 38px 74px 30px 22px 20px;
-  gap: 3px;
-  margin-bottom: 4px;
+  grid-template-columns: 52px minmax(0, 1fr) 24px minmax(0, 1fr) 24px;
+  gap: 4px;
   align-items: center;
 }
 
-/* nested rows have no format/align selects → binding gets that space */
-.col-row.nested {
-  grid-template-columns: 1fr 1.4fr 40px auto 22px 20px;
+.col-row > .c-label { grid-area: 1 / 1 / 2 / 3; }
+.col-row > .c-field { grid-area: 1 / 3 / 2 / 5; }
+.col-row > .c-remove { grid-area: 1 / 5; }
+.col-row > .c-width { grid-area: 2 / 1; }
+.col-row > .c-type { grid-area: 2 / 2 / 2 / 4; }
+.col-row > .c-align { grid-area: 2 / 4; }
+.col-row > .nest-toggle { grid-area: 2 / 5; }
+.col-row > .col-nested-tag { grid-area: 2 / 2 / 2 / 5; }
+
+.col-row > span {
+  display: flex;
+  min-width: 0;
 }
 
 .col-row input,
 .col-row select {
   width: 100%;
   min-width: 0;
-  padding: 3px 4px;
+  padding: 4px 6px;
   font-size: 11px;
   text-overflow: ellipsis;
 }
@@ -456,6 +467,7 @@
 }
 
 .issue {
+  overflow-wrap: anywhere;
   margin: 4px 0;
   padding: 6px 8px;
   border-radius: 4px;
@@ -533,11 +545,11 @@
   border-left: 3px solid var(--accent);
 }
 
-.toast.success {
+.toast.is-success {
   border-left-color: var(--ok);
 }
 
-.toast.error {
+.toast.is-error {
   border-left-color: var(--danger);
 }
 
@@ -739,4 +751,19 @@
 .align-hint {
   font-size: 10px;
   margin-left: 4px;
+}
+/* Title, copy button and text in the API help */
+.copy-block > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.dialog .copy-block pre {
+  max-height: 170px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 9px 11px;
 }

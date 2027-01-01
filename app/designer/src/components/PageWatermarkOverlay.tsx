@@ -1,91 +1,35 @@
-import type { CSSProperties } from 'react';
 import type { PageWatermark } from '../core/page-watermark';
+import { fontStack, textWidth } from '../utils/geometry';
 
-export function PageWatermarkOverlay({
-    watermark,
-    width,
-    height,
-    zoom
-}: {
-    watermark: PageWatermark;
-    width: number;
-    height: number;
-    zoom: number;
+/** The watermark of every page on the canvas: the same grid as drawWatermark() in lib/style.js. */
+export function PageWatermarkOverlay({ watermark, width, height, zoom }: {
+  watermark: PageWatermark;
+  width: number;
+  height: number;
+  zoom: number;
 }) {
-    const fontSize = (watermark.fontSize ?? 34) * zoom;
-    const spacingX = (watermark.spacingX ?? 210) * zoom;
-    const spacingY = (watermark.spacingY ?? 150) * zoom;
-    const repeat = watermark.repeat !== false;
-    const items: JSX.Element[] = [];
+  const text = watermark.text || 'DRAFT';
+  const size = watermark.fontSize ?? 34;
+  const spots: [number, number][] = [];
 
-    if (repeat) {
-        const columns =
-            Math.ceil((width * zoom) / spacingX) + 2;
-
-        const rows =
-            Math.ceil((height * zoom) / spacingY) + 2;
-
-        for (let row = -1; row < rows; row += 1) {
-            for (
-                let column = -1;
-                column < columns;
-                column += 1
-            ) {
-                const offset =
-                    row % 2 ? spacingX / 2 : 0;
-
-                items.push(
-                    <span
-                        key={`${row}:${column}`}
-                        style={{
-                            left: column * spacingX + offset,
-                            top: row * spacingY,
-                            fontSize,
-                            color:
-                                watermark.color ?? '#64748b',
-                            opacity:
-                                watermark.opacity ?? 0.14,
-                            transform: `translate(-50%, -50%) rotate(${watermark.angle ?? -30
-                                }deg)`
-                        }}
-                    >
-                        {watermark.text || 'DRAFT'}
-                    </span>
-                );
-            }
-        }
-    } else {
-        items.push(
-            <span
-                key="center"
-                style={
-                    {
-                        left: '50%',
-                        top: '50%',
-                        fontSize: Math.max(
-                            fontSize,
-                            54 * zoom
-                        ),
-                        color:
-                            watermark.color ?? '#64748b',
-                        opacity:
-                            watermark.opacity ?? 0.14,
-                        transform: `translate(-50%, -50%) rotate(${watermark.angle ?? -30
-                            }deg)`
-                    } as CSSProperties
-                }
-            >
-                {watermark.text || 'DRAFT'}
-            </span>
-        );
+  if (watermark.repeat === false) spots.push([0, 0]);
+  else {
+    const gapX = Math.max(textWidth(text, { bold: true }, size) + 56, watermark.spacingX ?? 210);
+    const gapY = Math.max(size * 2.8, watermark.spacingY ?? 150);
+    const reach = Math.hypot(width, height) / 2 + 100; // covers the page at every angle
+    const rows = Math.ceil(reach / gapY), cols = Math.ceil(reach / gapX);
+    for (let row = -rows; row <= rows; row++) {
+      for (let col = -cols; col <= cols; col++) spots.push([col * gapX + (row % 2 ? gapX / 2 : 0), row * gapY]);
     }
+  }
 
-    return (
-        <div
-            className="page-watermark-overlay"
-            aria-hidden="true"
-        >
-            {items}
-        </div>
-    );
+  return (
+    <div className="page-watermark-overlay" aria-hidden="true">
+      <div style={{ transform: `rotate(${watermark.angle ?? -30}deg)`, opacity: watermark.opacity ?? 0.14, color: watermark.color ?? '#64748b', fontFamily: fontStack(), fontSize: size * zoom }}>
+        {spots.map(([x, y]) => (
+          <span key={`${x}:${y}`} style={{ left: x * zoom, top: y * zoom }}>{text}</span>
+        ))}
+      </div>
+    </div>
+  );
 }

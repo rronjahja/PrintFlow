@@ -100,8 +100,8 @@
           "y": 16,
           "width": 120,
           "height": 40,
-          "url": "sender.logoUrl",
-          "fit": "contain"
+          "fit": "contain",
+          "binding": "sender.logoUrl"
         },
         {
           "id": "senderName",
@@ -517,15 +517,16 @@
         },
         {
           "id": "datV",
-          "type": "CURRENT_DATE",
+          "type": "TEXT",
           "x": 435,
           "y": 20,
-          "width": 57,
+          "width": 90,
           "fontSize": 10,
           "bold": true,
           "color": "@primary",
           "format": "date_medium",
-          "height": 13
+          "height": 13,
+          "binding": "shipment.date"
         },
         {
           "id": "liDiv",
@@ -1024,7 +1025,7 @@
           "binding": "sender.legal",
           "x": 0,
           "y": 8,
-          "width": 360,
+          "width": 285,
           "fontSize": 7,
           "color": "@muted"
         },
@@ -1032,9 +1033,9 @@
           "id": "fBar",
           "type": "BARCODE",
           "binding": "note.number",
-          "x": 250,
+          "x": 295,
           "y": 8,
-          "width": 150,
+          "width": 130,
           "height": 18,
           "symbology": "code128",
           "showText": false
@@ -1042,9 +1043,9 @@
         {
           "id": "fPage",
           "type": "PAGE_NUMBER",
-          "x": 410,
+          "x": 435,
           "y": 10,
-          "width": 125,
+          "width": 100,
           "fontSize": 8,
           "color": "@muted",
           "alignment": "right"
