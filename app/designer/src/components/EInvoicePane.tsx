@@ -1,373 +1,171 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
+import { einvoiceCheck, type EInvoiceCheckResult, type EInvoiceFinding } from '../core/api';
+import { t, tm, tn } from '../core/i18n';
+import { messageOf, notify } from '../core/notify';
 import type { EditorAction } from '../core/state';
 import type { EInvoiceConfig, EInvoiceProfile } from '../core/types';
-import { einvoiceCheck, EInvoiceCheckResult } from '../core/api';
+import { formatValue, resolveValue, toSourceMap } from '../core/values';
+import { listFields, parseData, type FieldInfo } from '../utils/fields';
+import { guess } from '../utils/meaning';
+import { FieldInput } from './FieldPicker';
+import { Button, Caption, Field, Group, Icon, NumberInput, openGroup, saveFile, Switch } from './ui';
 
-/** E-Invoice pane: ZUGFeRD 2.3 / Factur-X on PDF/A-3b.
- *  Configures the EN 16931 field mapping stored in `layout.einvoice` and runs
- *  the server's stateless compliance preflight against the sample data. */
+/** ZUGFeRD / Factur-X: which field of the data is which part of the invoice, and whether it is complete. */
 
-const ib = {
-    width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none',
-    stroke: 'currentColor', strokeWidth: 1.4,
-    strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const
-};
-const IconShield = () => (
-    <svg {...ib} width={18} height={18}><path d="M8 1.5l5.5 2v4c0 3.4-2.3 5.9-5.5 7-3.2-1.1-5.5-3.6-5.5-7v-4z" /><path d="M5.6 8l1.7 1.7L10.6 6.3" /></svg>
-);
-const IconOk = () => (
-    <svg {...ib}><circle cx="8" cy="8" r="6.4" /><path d="M5.4 8.2l1.8 1.8 3.4-3.9" /></svg>
-);
-const IconFail = () => (
-    <svg {...ib}><circle cx="8" cy="8" r="6.4" /><path d="M6 6l4 4M10 6l-4 4" /></svg>
-);
-const IconWarnSm = () => (
-    <svg {...ib}><path d="M8 2.2L14.6 13H1.4z" /><path d="M8 6.4v3" /><circle cx="8" cy="11.4" r=".2" /></svg>
-);
-const IconDownload = () => (
-    <svg {...ib}><path d="M8 2.5v7.5M4.8 7.2L8 10.4l3.2-3.2M2.8 12.6h10.4" /></svg>
-);
-const IconPlay = () => (
-    <svg {...ib}><path d="M5 3.2l7 4.8-7 4.8z" /></svg>
-);
-
-const PROFILE_INFO: Record<EInvoiceProfile, { label: string; desc: string }> = {
-    EN16931: { label: 'EN 16931 (Comfort)', desc: 'The full European core invoice. Compliant with the German B2B e-invoicing mandate. Recommended.' },
-    XRECHNUNG: { label: 'XRechnung (German CIUS)', desc: 'EN 16931 plus German public sector rules (BR-DE): Leitweg-ID, seller contact, payment details.' },
-    BASIC: { label: 'Basic', desc: 'EN 16931 subset with line items, compliant for simple invoices.' },
-    MINIMUM: { label: 'Minimum', desc: 'Header data only. A booking aid, NOT a compliant e-invoice under the German mandate.' }
-};
-
-/** Mapping fields shown in the editor, grouped. [key, label, defaultBinding] */
-const GROUPS: { title: string; note?: string; fields: [string, string, string][] }[] = [
-    {
-        title: 'Document',
-        fields: [
-            ['number', 'Invoice number', 'invoice.number'],
-            ['issueDate', 'Issue date', 'invoice.date'],
-            ['dueDate', 'Due date', 'invoice.dueDate'],
-            ['deliveryDate', 'Delivery date', 'invoice.deliveryDate'],
-            ['currency', 'Currency', 'invoice.currency'],
-            ['typeCode', 'Type code (380 invoice, 381 credit note, CREDIT works too)', 'invoice.typeCode'],
-            ['buyerReference', 'Buyer reference / Leitweg-ID', 'invoice.buyerReference'],
-            ['orderReference', 'Order / PO number', 'invoice.poNumber'],
-            ['note', 'Note', 'invoice.note'],
-            ['prepaidAmount', 'Prepaid amount (BT-113)', 'totals.prepaid'],
-            ['roundingAmount', 'Rounding amount (BT-114)', 'totals.rounding']
-        ]
-    },
-    {
-        title: 'Seller',
-        fields: [
-            ['seller.name', 'Name', 'seller.name'],
-            ['seller.street', 'Street', 'seller.street'],
-            ['seller.zip', 'ZIP', 'seller.zip'],
-            ['seller.city', 'City', 'seller.city'],
-            ['seller.country', 'Country (2 letters)', 'seller.country'],
-            ['seller.vatId', 'VAT ID (USt-IdNr.)', 'seller.vatId'],
-            ['seller.taxNumber', 'Tax number (Steuernummer)', 'seller.taxNumber'],
-            ['seller.id', 'Seller ID (if there is no VAT ID)', 'seller.id'],
-            ['seller.email', 'Email', 'seller.email'],
-            ['seller.contactName', 'Contact person (XRechnung)', 'seller.contactName'],
-            ['seller.phone', 'Phone (XRechnung)', 'seller.phone']
-        ]
-    },
-    {
-        title: 'Buyer',
-        fields: [
-            ['buyer.name', 'Name', 'buyer.name'],
-            ['buyer.street', 'Street', 'buyer.street'],
-            ['buyer.zip', 'ZIP', 'buyer.zip'],
-            ['buyer.city', 'City', 'buyer.city'],
-            ['buyer.country', 'Country (2 letters)', 'buyer.country'],
-            ['buyer.vatId', 'VAT ID', 'buyer.vatId'],
-            ['buyer.email', 'Email', 'buyer.email']
-        ]
-    },
-    {
-        title: 'Payment',
-        fields: [
-            ['payment.iban', 'IBAN', 'payment.iban'],
-            ['payment.bic', 'BIC', 'payment.bic'],
-            ['payment.terms', 'Payment terms', 'payment.terms']
-        ]
-    },
-    {
-        title: 'Line items',
-        note: 'The paths below are read from each entry of the items array. VAT categories: S standard, Z zero rated, E exempt, AE reverse charge, K intra-community, G export.',
-        fields: [
-            ['lines', 'Items array', 'items'],
-            ['line.name', 'Item name', 'description'],
-            ['line.quantity', 'Quantity', 'quantity'],
-            ['line.unit', 'Unit (C62 = piece; Stk, kg, Std. work too)', '=C62'],
-            ['line.unitPrice', 'Unit price (net)', 'unitPrice'],
-            ['line.netAmount', 'Line net amount', 'amount'],
-            ['line.taxPercent', 'VAT % of the line', 'taxPercent'],
-            ['line.taxCategory', 'VAT category (S, Z, E, AE, K, G)', 'taxCategory']
-        ]
-    },
-    {
-        title: 'Discounts & charges',
-        note: 'Document level allowances (BG-20) and charges (BG-21), e.g. discounts and shipping. Each entry needs an amount, a reason and a VAT rate.',
-        fields: [
-            ['allowances', 'Allowances array (discounts)', 'allowances'],
-            ['allowance.amount', 'Allowance amount', 'amount'],
-            ['allowance.reason', 'Allowance reason', 'reason'],
-            ['allowance.taxPercent', 'Allowance VAT %', 'taxPercent'],
-            ['charges', 'Charges array (shipping, fees)', 'charges'],
-            ['charge.amount', 'Charge amount', 'amount'],
-            ['charge.reason', 'Charge reason', 'reason'],
-            ['charge.taxPercent', 'Charge VAT %', 'taxPercent']
-        ]
-    },
-    {
-        title: 'Delivery (ship-to)',
-        note: 'Needed for intra-community supplies (category K): deliver-to country and delivery date are mandatory there.',
-        fields: [
-            ['delivery.name', 'Recipient name', 'delivery.name'],
-            ['delivery.street', 'Street', 'delivery.street'],
-            ['delivery.zip', 'ZIP', 'delivery.zip'],
-            ['delivery.city', 'City', 'delivery.city'],
-            ['delivery.country', 'Country (2 letters)', 'delivery.country']
-        ]
-    }
+const PROFILES: [EInvoiceProfile, string, string][] = [
+  ['EN16931', 'EN 16931 (Comfort)', 'For invoices between companies in Germany and the EU. The right choice in most cases.'],
+  ['XRECHNUNG', 'XRechnung', 'For public authorities in Germany. They also ask for a Leitweg-ID, a contact person and the payment details.'],
+  ['BASIC', 'Basic', 'For simple invoices, without contact persons and BIC.'],
+  ['MINIMUM', 'Minimum', 'Only the most important figures as an aid for booking. It does not count as an e-invoice in Germany.']
 ];
+const ZERO: [string, string][] = [['Z', 'Zero rate (Z)'], ['E', 'Exempt from VAT (E)'], ['AE', 'Reverse charge (AE)'], ['K', 'Delivery within the EU (K)'], ['G', 'Export (G)']];
 
-function Finding({ f }: { f: { rule: string; message: string; hint?: string; level: string } }) {
-    return (
-        <div className={`ei-finding ${f.level}`}>
-            <span className="ei-finding-icon">{f.level === 'warning' ? <IconWarnSm /> : <IconFail />}</span>
-            <div>
-                <span className="ei-rule mono">{f.rule}</span> {f.message}
-                {f.hint && <div className="ei-hint-line">{f.hint}</div>}
-            </div>
-        </div>
-    );
+/** key of the mapping, label, field that is used without a mapping, explanation */
+type Part = [string, string, string, string?];
+const PARTS: { id: string; title: string; note?: string; parts: Part[] }[] = [
+  { id: 'invoice', title: 'Invoice', parts: [
+    ['number', 'Invoice number', 'invoice.number'], ['issueDate', 'Invoice date', 'invoice.date'], ['dueDate', 'Due date', 'invoice.dueDate'],
+    ['deliveryDate', 'Delivery date', 'invoice.deliveryDate'], ['currency', 'Currency', 'invoice.currency'], ['typeCode', 'Kind of invoice', 'invoice.typeCode', 'Empty: a normal invoice (380). 381 or "CREDIT" is a credit note, 384 a corrected invoice.'],
+    ['buyerReference', 'Reference of the buyer', 'invoice.buyerReference', 'For public authorities in Germany this is the Leitweg-ID.'], ['orderReference', 'Order number', 'invoice.poNumber'], ['note', 'Remark', 'invoice.note']
+  ] },
+  { id: 'seller', title: 'Seller', note: 'Your own company. What your system does not send is written down here with an equals sign in front: =Sample Ltd.', parts: [
+    ['seller.name', 'Name', 'seller.name'], ['seller.street', 'Street', 'seller.street'], ['seller.zip', 'Postcode', 'seller.zip'], ['seller.city', 'City', 'seller.city'], ['seller.country', 'Country', 'seller.country', 'Two letters, for example DE. A fixed value is written with an equals sign: =DE'],
+    ['seller.vatId', 'VAT ID', 'seller.vatId'], ['seller.taxNumber', 'Tax number', 'seller.taxNumber'], ['seller.id', 'Other ID', 'seller.id', 'Only needed when there is neither a VAT ID nor a tax number.'], ['seller.email', 'Email', 'seller.email'], ['seller.contactName', 'Contact person', 'seller.contactName'], ['seller.phone', 'Phone', 'seller.phone']
+  ] },
+  { id: 'buyer', title: 'Buyer', parts: [
+    ['buyer.name', 'Name', 'buyer.name'], ['buyer.street', 'Street', 'buyer.street'], ['buyer.zip', 'Postcode', 'buyer.zip'], ['buyer.city', 'City', 'buyer.city'], ['buyer.country', 'Country', 'buyer.country'], ['buyer.vatId', 'VAT ID', 'buyer.vatId'], ['buyer.email', 'Email', 'buyer.email']
+  ] },
+  { id: 'payment', title: 'Payment', parts: [['payment.iban', 'IBAN', 'payment.iban'], ['payment.bic', 'BIC', 'payment.bic'], ['payment.terms', 'Payment terms', 'payment.terms'], ['prepaidAmount', 'Already paid', 'totals.prepaid'], ['roundingAmount', 'Rounding', 'totals.rounding']] },
+  { id: 'lines', title: 'Items', note: 'The list with the items, and the fields of one item.', parts: [
+    ['lines', 'List of the items', 'items'], ['line.name', 'Description', 'description'], ['line.quantity', 'Quantity', 'quantity'], ['line.unit', 'Unit', '=C62', 'Everyday names such as Stk, pcs, kg or Std are translated. Without a field it is "piece" (C62).'],
+    ['line.unitPrice', 'Price per unit, net', 'unitPrice'], ['line.netAmount', 'Amount, net', 'amount'], ['line.taxPercent', 'VAT in %', 'taxPercent'], ['line.taxCategory', 'VAT category', 'taxCategory', 'S standard rate, Z zero rate, E exempt, AE reverse charge, K within the EU, G export. Without a field it follows from the rate.']
+  ] },
+  { id: 'extra', title: 'Discounts and surcharges', note: 'For the whole invoice, for example a discount or shipping costs. Each entry needs an amount, a reason and a VAT rate.', parts: [
+    ['allowances', 'List of the discounts', 'allowances'], ['allowance.amount', 'Discount: amount', 'amount'], ['allowance.reason', 'Discount: reason', 'reason'], ['allowance.taxPercent', 'Discount: VAT in %', 'taxPercent'],
+    ['charges', 'List of the surcharges', 'charges'], ['charge.amount', 'Surcharge: amount', 'amount'], ['charge.reason', 'Surcharge: reason', 'reason'], ['charge.taxPercent', 'Surcharge: VAT in %', 'taxPercent']
+  ] },
+  { id: 'delivery', title: 'Delivery address', note: 'Needed for deliveries within the EU without VAT.', parts: [['delivery.name', 'Name', 'delivery.name'], ['delivery.street', 'Street', 'delivery.street'], ['delivery.zip', 'Postcode', 'delivery.zip'], ['delivery.city', 'City', 'delivery.city'], ['delivery.country', 'Country', 'delivery.country']] }
+];
+const LISTS: Record<string, string> = { line: 'lines', allowance: 'allowances', charge: 'charges' };
+/** The part behind the number of a business term, such as BT-31. */
+const TERMS: Record<string, string> = {
+  1: 'number', 2: 'issueDate', 9: 'dueDate', 10: 'buyerReference', 27: 'seller.name', 31: 'seller.vatId', 32: 'seller.taxNumber', 37: 'seller.city', 38: 'seller.zip', 40: 'seller.country', 41: 'seller.contactName', 42: 'seller.phone', 43: 'seller.email',
+  44: 'buyer.name', 48: 'buyer.vatId', 52: 'buyer.city', 53: 'buyer.zip', 55: 'buyer.country', 72: 'deliveryDate', 80: 'delivery.country', 129: 'line.quantity', 131: 'line.netAmount', 146: 'line.unitPrice', 153: 'line.name'
+};
+/** One message for all items with the same mistake, and none for what follows from another one. */
+export function summary(list: EInvoiceFinding[]): EInvoiceFinding[] {
+  const has = (rule: string) => list.some((f) => f.rule === rule), lines = new Map<string, { f: EInvoiceFinding; of: string[] }>(), out: EInvoiceFinding[] = [];
+  for (const f of list) {
+    if ((f.rule === 'BR-S-02' && has('BR-CO-26')) || (f.rule === 'BR-S-05' && has('BR-CO-04'))) continue;
+    const [, line, text] = /^Line (\S+): (.*)$/s.exec(f.message) ?? [], known = text && lines.get(f.rule + text);
+    if (known) { known.of.push(line!); continue; }
+    const one = { ...f }; out.push(one);
+    if (text) lines.set(f.rule + text, { f: one, of: [line!] });
+  }
+  for (const [, { f, of }] of lines) if (of.length > 1) f.message = f.message.replace(/^Line \S+:/, `Line ${of.slice(0, 4).join(', ')}${of.length > 4 ? ', \u2026' : ''}:`);
+  return out;
 }
 
-export function EInvoicePane({
-    cfg,
-    sampleData,
-    readOnly,
-    dispatch
-}: {
-    cfg: EInvoiceConfig | undefined;
-    sampleData: string;
-    readOnly: boolean;
-    dispatch: Dispatch<EditorAction>;
-}) {
-    const eff: EInvoiceConfig = cfg ?? { enabled: false, profile: 'EN16931' };
-    const [result, setResult] = useState<EInvoiceCheckResult | null>(null);
-    const [checking, setChecking] = useState(false);
-    const [checkErr, setCheckErr] = useState<string | null>(null);
+export function EInvoicePane({ cfg, sampleData, readOnly: off, dispatch }: { cfg: EInvoiceConfig | undefined; sampleData: string; readOnly: boolean; dispatch: Dispatch<EditorAction> }) {
+  const now: EInvoiceConfig = cfg ?? { enabled: false, profile: 'EN16931' }, map = now.map ?? {}, [check, setCheck] = useState<EInvoiceCheckResult | null>(null), [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), seq = useRef(0);
+  const set = (p: Partial<EInvoiceConfig>, gesture?: string) => dispatch({ type: 'set-einvoice', einvoice: { ...now, ...p }, gesture });
+  const setMap = (next: Record<string, string>, gesture?: string) => set({ map: Object.keys(next).length ? next : undefined }, gesture);
+  const data = parseData(sampleData), source = useMemo(() => toSourceMap(data), [data]), values = useMemo(() => listFields(sampleData), [sampleData]), lists = useMemo(() => listFields(sampleData, undefined, 'list'), [sampleData]);
+  const pathOf = (p: Part) => map[p[0]] ?? p[2];
+  const rowFields = (key: string): FieldInfo[] => { const list = PARTS.flatMap((g) => g.parts).find((p) => p[0] === LISTS[key.split('.')[0]])!; return listFields(sampleData, { type: 'TABLE', binding: pathOf(list) }); };
+  const isRow = (key: string) => key.split('.')[0] in LISTS, fieldsFor = (key: string) => (isRow(key) ? rowFields(key) : Object.values(LISTS).includes(key) ? lists : values);
+  const shownValue = (p: Part): string => {
+    const path = pathOf(p);
+    if (path.startsWith('=')) return path.slice(1);
+    const scope = isRow(p[0]) ? rowFields(p[0]).find((f) => f.path === path)?.value : resolveValue(source, path);
+    return Array.isArray(scope) ? tn(scope.length, '{n} entry', '{n} entries') : scope === undefined || scope === null ? '' : String(scope);
+  };
 
-    /** gesture: typing in one field is one undo step */
-    const set = (patch: Partial<EInvoiceConfig>, gesture?: string) =>
-        dispatch({ type: 'set-einvoice', einvoice: { ...eff, ...patch }, gesture });
-    const setMap = (key: string, value: string) => {
-        const map = { ...(eff.map || {}) };
-        if (value.trim()) map[key] = value.trim(); else delete map[key];
-        set({ map: Object.keys(map).length ? map : undefined }, `einvoice:${key}`);
-    };
+  // checked by itself, a moment after every change
+  useEffect(() => {
+    if (!now.enabled) { setCheck(null); setError(null); return; }
+    setBusy(true);
+    const mine = ++seq.current, timer = window.setTimeout(() => {
+      einvoiceCheck({ ...now, enabled: true }, data).then((r) => { if (mine === seq.current) { setCheck(r); setError(null); } }).catch((e) => { if (mine === seq.current) { setCheck(null); setError(messageOf(e)); } }).finally(() => { if (mine === seq.current) setBusy(false); });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [cfg, data]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const dataObj = useMemo(() => {
-        try { return JSON.parse(sampleData); } catch { return {}; }
-    }, [sampleData]);
+  /** Every part whose field does not exist in the data gets the one that is probably meant. */
+  const findFields = () => {
+    const next = { ...map };
+    let found = 0;
+    for (const g of PARTS) for (const p of g.parts) {
+      const [key, , standard] = p, path = next[key] ?? standard;
+      const pool = isRow(key) ? listFields(sampleData, { type: 'TABLE', binding: next[LISTS[key.split('.')[0]]] ?? pathOf(PARTS.flatMap((x) => x.parts).find((x) => x[0] === LISTS[key.split('.')[0]])!) }) : fieldsFor(key);
+      if (next[key]?.startsWith('=') || pool.some((f) => f.path === path)) continue;
+      const hit = guess(key, standard.startsWith('=') ? 'unit' : standard, pool);
+      if (hit) { next[key] = hit; found += 1; }
+    }
+    if (found) { setMap(next); notify('success', tn(found, '{n} field found', '{n} fields found'), t('Please look through the list once.')); } else notify('info', t('No other fields were found'), t('Please choose the missing ones yourself.'));
+  };
+  const jump = (key: string) => {
+    const g = PARTS.find((x) => x.parts.some((p) => p[0] === key));
+    if (!g) return;
+    openGroup(`einvoice-${g.id}`);
+    window.setTimeout(() => { const n = document.querySelector<HTMLElement>(`[data-part="${key}"]`); n?.scrollIntoView({ block: 'center', behavior: 'smooth' }); n?.querySelector('input')?.focus({ preventScroll: true }); }, 60);
+  };
+  const finding = (f: EInvoiceFinding, i: number) => {
+    const key = /Map "([\w.]+)"/.exec(`${f.message} ${f.hint ?? ''}`)?.[1] ?? TERMS[/\(BT-(\d+)\)/.exec(f.message)?.[1] ?? ''];
+    return <div key={`${f.rule}${i}`} className={`notice ${f.level}`}><Icon name={f.level === 'error' ? 'error' : 'warn'} /><div>{tm(f.message.replace(/ Map "[\w.]+".*$/, ''))} <span className="rule-id">{f.rule}</span>{key && !off && <><br /><button type="button" className="link" onClick={() => jump(key)}>{t('Choose the field')}</button></>}</div></div>;
+  };
+  const money = (n?: number) => (n === undefined ? '' : formatValue(n, { format: 'currency' }, { locale: document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB', currency: check?.model.currency ?? 'EUR' }));
+  const profile = PROFILES.find(([k]) => k === now.profile) ?? PROFILES[0], errors = summary(check?.preflight.errors ?? []);
 
-    const runCheck = async () => {
-        setChecking(true); setCheckErr(null);
-        try {
-            setResult(await einvoiceCheck({ ...eff, enabled: true }, dataObj));
-        } catch (e) {
-            setResult(null);
-            setCheckErr((e as Error).message);
-        } finally {
-            setChecking(false);
-        }
-    };
+  return (
+    <div className="einvoice-pane">
+      <div className="einvoice-head">
+        <Switch checked={now.enabled} disabled={off} label={<b>{t('Create as an e-invoice')}</b>} onChange={(enabled) => set({ enabled })} />
+        <p>{t('The PDF looks the same. In addition it contains the invoice as data (XML), so that the recipient can book it automatically: ZUGFeRD 2.3, which is the same as Factur-X 1.0.7.')}</p>
+      </div>
+      {now.enabled && (
+        <>
+          <Field label={t('Profile')} stacked><select value={now.profile} disabled={off} onChange={(e) => set({ profile: e.target.value as EInvoiceProfile })}>{PROFILES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+          <p className={now.profile === 'MINIMUM' ? 'notice warning' : 'group-note'}>{t(profile[2])}</p>
 
-    const downloadXml = () => {
-        if (!result) return;
-        const blob = new Blob([result.xml], { type: 'application/xml' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = result.xmlFileName;
-        a.click();
-        URL.revokeObjectURL(a.href);
-    };
+          <section className="einvoice-check">
+            {error ? <div className="notice error"><Icon name="error" /><div>{tm(error)}</div></div> : !check ? <div className="notice"><span className="spinner" /><div>{t('The sample data is being checked …')}</div></div> : check.preflight.ok ? <div className="notice ok"><Icon name="ok" /><div><b>{t('Complete')}</b><br />{t('{n} rules of the standard checked with the sample data, no errors.', { n: check.preflight.rulesChecked })}</div></div> : <h4>{tn(errors.length, '{n} thing is missing or wrong', '{n} things are missing or wrong')}{busy && <span className="spinner" />}</h4>}
+            {errors.map(finding)}{check?.preflight.warnings.map(finding)}
+            {check && !check.preflight.ok && !off && <Button icon="magic" size="small" tip={t('Looks for fields of your data with a fitting name')} onClick={findFields}>{t('Find the fields by themselves')}</Button>}
+            {check && (
+              <dl className="einvoice-sum">
+                <div><dt>{t('From')}</dt><dd>{check.model.seller || t('missing')}</dd></div><div><dt>{t('To')}</dt><dd>{check.model.buyer || t('missing')}</dd></div><div><dt>{t('Number')}</dt><dd>{check.model.number || t('missing')}</dd></div><div><dt>{t('Items')}</dt><dd>{check.model.lines}</dd></div>
+                <div><dt>{t('Net')}</dt><dd>{money(check.model.totals.taxBasisTotal)}</dd></div>{check.model.taxBreakdown.map((x, i) => <div key={i}><dt>{t('VAT {rate} %', { rate: x.rate })}{x.category !== 'S' && ` (${x.category})`}</dt><dd>{money(x.tax)}</dd></div>)}<div className="total"><dt>{t('Total')}</dt><dd>{money(check.model.totals.grandTotal)}</dd></div>
+              </dl>
+            )}
+            {check && <Button size="small" kind="quiet" icon="download" onClick={() => saveFile(check.xmlFileName, check.xml, 'application/xml')}>{t('Save the XML of the sample data')}</Button>}
+          </section>
 
-    const fmt = (n?: number) => n === undefined ? '\u2013' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    return (
-        <div className="einvoice-pane">
-            {/* hero */}
-            <div className="ei-hero">
-                <div className="ei-hero-badge"><IconShield /></div>
-                <div>
-                    <h4>E-Invoice: ZUGFeRD / Factur-X</h4>
-                    <p>One PDF, two layers: your designed document stays human-readable, with a machine-readable EN 16931 invoice embedded inside a PDF/A-3b file.</p>
+          <h3>{t('Where the data comes from')}</h3>
+          {PARTS.map((g) => (
+            <Group key={g.id} id={`einvoice-${g.id}`} title={t(g.title)} closed count={g.parts.filter((p) => map[p[0]]).length || undefined}>
+              {g.note && <p className="group-note">{t(g.note)}</p>}
+              {g.parts.map((p) => { const value = shownValue(p); return (
+                <div key={p[0]} data-part={p[0]} className="einvoice-part">
+                  <span><Caption label={t(p[1])} hint={p[3] && t(p[3])} /></span>
+                  <FieldInput value={map[p[0]]} placeholder={p[2]} fields={fieldsFor(p[0])} disabled={off} clear onChange={(v) => { const next = { ...map }; if (v) next[p[0]] = v; else delete next[p[0]]; setMap(next, `einvoice:${p[0]}`); }} />
+                  <small className={value ? '' : 'none'}>{value || t('not in the data')}</small>
                 </div>
-            </div>
-
-            {/* compliance badges + validation proof */}
-            <div className="ei-proof">
-                <div className="ei-badges">
-                    <span className="ei-chip">PDF/A-3b</span>
-                    <span className="ei-chip">ZUGFeRD 2.3 · Factur-X 1.0.7</span>
-                    <span className="ei-chip">EN 16931</span>
-                    <span className="ei-chip">XRechnung 3.0</span>
-                </div>
-                <div className="ei-checks">
-                    <div className="ei-checkrow"><span className="ei-ok"><IconOk /></span><span><b>veraPDF</b> · PDF/A-3b conformance <em>passes</em></span></div>
-                    <div className="ei-checkrow"><span className="ei-ok"><IconOk /></span><span><b>KoSIT validator</b> · EN 16931 / XRechnung business rules <em>pass</em></span></div>
-                    <div className="ei-checkrow"><span className="ei-ok"><IconOk /></span><span><b>Mustang</b> · ZUGFeRD structure &amp; XMP <em>passes</em></span></div>
-                </div>
-                <p className="ei-proof-note">
-                    PrintFlow's e-invoice output is verified against the official validators: veraPDF (PDF/A-3b),
-                    the KoSIT validation tool with the XRechnung configuration, and the Mustang ZUGFeRD validator.
-                    Ready for Germany's B2B e-invoicing mandate.
-                </p>
-            </div>
-
-            {/* enable + profile */}
-            <div className="ei-card">
-                <label className="ei-toggle">
-                    <input
-                        type="checkbox"
-                        checked={eff.enabled}
-                        disabled={readOnly}
-                        onChange={(e) => set({ enabled: e.target.checked })}
-                    />
-                    <span>Generate this template as an e-invoice</span>
-                </label>
-                <div className="ei-field">
-                    <label>Profile</label>
-                    <select
-                        value={eff.profile}
-                        disabled={readOnly}
-                        onChange={(e) => set({ profile: e.target.value as EInvoiceProfile })}
-                    >
-                        {(Object.keys(PROFILE_INFO) as EInvoiceProfile[]).map((p) => (
-                            <option key={p} value={p}>{PROFILE_INFO[p].label}</option>
-                        ))}
-                    </select>
-                    <p className="ei-hint-line">{PROFILE_INFO[eff.profile]?.desc}</p>
-                    {eff.profile === 'MINIMUM' && (
-                        <div className="ei-warn">
-                            <IconWarnSm /> The MINIMUM profile does <b>not</b> satisfy the German B2B mandate. Pick EN&nbsp;16931 for compliant invoices.
-                        </div>
-                    )}
-                </div>
-                <div className="ei-field ei-field-inline">
-                    <label>Default VAT % <span className="ei-optional">for lines without a mapped rate</span></label>
-                    <input
-                        type="number"
-                        step="0.1"
-                        placeholder="e.g. 19"
-                        disabled={readOnly}
-                        value={eff.defaultTaxPercent ?? ''}
-                        onChange={(e) => set({ defaultTaxPercent: e.target.value === '' ? undefined : Number(e.target.value) })}
-                    />
-                </div>
-            </div>
-
-            {/* field mapping */}
-            <div className="ei-card">
-                <div className="ei-card-title">Field mapping</div>
-                <p className="ei-hint-line">
-                    Each field points into your sample data (same paths as element bindings, <span className="mono">source:path</span> works).
-                    Prefix with <span className="mono">=</span> for a constant, e.g. <span className="mono">=DE</span> or <span className="mono">=19</span>.
-                    Empty fields use the defaults shown in grey.
-                </p>
-                {GROUPS.map((g) => (
-                    <details key={g.title} className="ei-group" open={g.title === 'Document'}>
-                        <summary>{g.title}</summary>
-                        {g.note && <p className="ei-hint-line">{g.note}</p>}
-                        {g.fields.map(([key, label, def]) => (
-                            <div className="ei-maprow" key={key}>
-                                <label title={key}>{label}</label>
-                                <input
-                                    className="mono"
-                                    disabled={readOnly}
-                                    placeholder={def}
-                                    value={(eff.map && eff.map[key]) || ''}
-                                    onChange={(e) => setMap(key, e.target.value)}
-                                />
-                            </div>
-                        ))}
-                    </details>
-                ))}
-            </div>
-
-            {/* live compliance check */}
-            <div className="ei-card">
-                <div className="ei-card-title">Compliance check</div>
-                <p className="ei-hint-line">
-                    Runs the EN 16931 business rules (BR, BR-CO, BR-DE, BR-AE, BR-IC) against this template's sample data,
-                    the same preflight that guards every API generation.
-                </p>
-                <button className="ei-run" onClick={runCheck} disabled={checking}>
-                    <IconPlay /> {checking ? 'Checking…' : 'Run compliance check'}
-                </button>
-                {checkErr && <div className="ei-warn"><IconWarnSm /> {checkErr}</div>}
-
-                {result && (
-                    <>
-                        <div className={`ei-status ${result.preflight.ok ? 'ok' : 'fail'}`}>
-                            {result.preflight.ok ? <IconOk /> : <IconFail />}
-                            <span>
-                                {result.preflight.ok
-                                    ? <>Compliant. <b>{result.preflight.rulesChecked} rules checked</b>, 0 errors</>
-                                    : <><b>{result.preflight.errors.length} issue{result.preflight.errors.length === 1 ? '' : 's'}</b> to fix ({result.preflight.rulesChecked} rules checked)</>}
-                                {result.preflight.warnings.length > 0 && <> · {result.preflight.warnings.length} warning{result.preflight.warnings.length === 1 ? '' : 's'}</>}
-                            </span>
-                        </div>
-
-                        {result.preflight.errors.map((f, i) => <Finding key={`e${i}`} f={f} />)}
-                        {result.preflight.warnings.map((f, i) => <Finding key={`w${i}`} f={f} />)}
-
-                        <div className="ei-summary">
-                            <div className="ei-sumrow"><span>Invoice</span><b className="mono">{result.model.number || '\u2013'}</b></div>
-                            <div className="ei-sumrow"><span>Parties</span><b>{result.model.seller || '\u2013'} → {result.model.buyer || '\u2013'}</b></div>
-                            <div className="ei-sumrow"><span>Lines</span><b>{result.model.lines}</b></div>
-                            <div className="ei-sumrow"><span>Net / VAT / Gross</span>
-                                <b className="mono">{fmt(result.model.totals.taxBasisTotal)} / {fmt(result.model.totals.taxTotal)} / {fmt(result.model.totals.grandTotal)} {result.model.currency}</b>
-                            </div>
-                            {result.model.taxBreakdown.map((t, i) => (
-                                <div className="ei-sumrow ei-sumtax" key={i}>
-                                    <span>VAT {t.rate}% ({t.category})</span>
-                                    <b className="mono">{fmt(t.basis)} → {fmt(t.tax)}</b>
-                                </div>
-                            ))}
-                        </div>
-
-                        <button className="ei-download" onClick={downloadXml}>
-                            <IconDownload /> Download {result.xmlFileName}
-                        </button>
-                    </>
-                )}
-            </div>
-
-            {/* what generation does */}
-            <div className="ei-card ei-api-note">
-                <div className="ei-card-title">At generation time</div>
-                <p>
-                    With e-invoice enabled, <span className="mono">POST .../generate</span> returns a <b>PDF/A-3b</b> document with
-                    <span className="mono"> factur-x.xml</span> embedded (AFRelationship <span className="mono">Alternative</span>),
-                    plus the XML separately in <span className="mono">einvoice.xmlBase64</span> and the preflight report in
-                    <span className="mono"> einvoice.preflight</span>.
-                </p>
-                <p>
-                    Need only the XML (Peppol, email, portal upload)? <span className="mono">POST …/einvoice.xml</span> returns the
-                    raw <span className="mono">factur-x.xml</span> without the PDF, same key and quota. Append
-                    <span className="mono"> ?format=json</span> for a JSON envelope. The Try-in-Postman tab has a ready-made switch for it.
-                </p>
-                <p>
-                    If the data violates EN 16931, generation fails with <span className="mono">EINVOICE_PREFLIGHT_FAILED</span> and
-                    the exact rule list. A non-compliant invoice never leaves your pipeline.
-                </p>
-            </div>
-        </div>
-    );
+              ); })}
+              {g.id === 'lines' && (
+                <>
+                  <Field label={t('VAT for items without a rate')} stacked><NumberInput value={now.defaultTaxPercent} min={0} max={99} suffix="%" clear placeholder={t('none')} disabled={off} onChange={(v) => set({ defaultTaxPercent: v }, 'einvoice:tax')} /></Field>
+                  <Field label={t('Items with 0 % VAT are')} stacked><select value={now.zeroTaxCategory ?? 'Z'} disabled={off} onChange={(e) => set({ zeroTaxCategory: e.target.value === 'Z' ? undefined : e.target.value })}>{ZERO.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select></Field>
+                  {now.zeroTaxCategory && now.zeroTaxCategory !== 'Z' && <Field label={t('Reason on the invoice')} stacked hint={t('Empty: the usual wording for this case.')}><input value={now.exemptionReasons?.[now.zeroTaxCategory]?.reason ?? ''} disabled={off} onChange={(e) => { const k = now.zeroTaxCategory!, { [k]: old, ...rest } = now.exemptionReasons ?? {}; set({ exemptionReasons: e.target.value ? { ...rest, [k]: { ...old, reason: e.target.value } } : Object.keys(rest).length ? rest : undefined }, 'einvoice:reason'); }} /></Field>}
+                </>
+              )}
+            </Group>
+          ))}
+          <p className="group-note">{t('When a document is created the real data is checked with the same rules. If something is missing the API answers with the list of the errors and creates no invoice.')}</p>
+        </>
+      )}
+      <p className="muted small-note">{t('The output is checked with veraPDF (PDF/A-3b), the KoSIT validator (EN 16931 and XRechnung) and Mustang (ZUGFeRD).')}</p>
+    </div>
+  );
 }

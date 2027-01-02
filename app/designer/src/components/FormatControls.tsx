@@ -1,261 +1,83 @@
-import type React from 'react';
-import { useState } from 'react';
-import { BARCODE_GROUPS, CURRENCY_SYMBOLS, DATE_FORMATS, DECIMAL_SEPS, formatKind, NUMBER_FORMATS, TEXT_FORMATS, THOUSANDS_SEPS } from '../core/types';
-import { HintLabel, Num, Row, Txt } from './PanelPrimitives';
+import { t } from '../core/i18n';
+import { useSheet } from '../core/sheet';
+import { THOUSANDS_SEPS } from '../core/types';
+import { formatValue, type FormatSpec } from '../core/values';
+import { Field, NumberInput, Segmented, TextInput, type IconName } from './ui';
 
-/* ── Field value formatting controls (category-first, collapsible details) ── */
+/** How a value is shown: as text, number, amount, percentage or date. */
 
-/** Kind-aware <optgroup> list for the value-format dropdown. */
-export function formatOptions(kind: 'date' | 'value') {
-    if (kind === 'date') {
-        return (
-            <optgroup label="Date & time">
-                {DATE_FORMATS.map((it) => <option key={it.key} value={it.key}>{it.label}</option>)}
-            </optgroup>
-        );
-    }
-    return (
-        <>
-            <optgroup label="Text">{TEXT_FORMATS.map((it) => <option key={it.key} value={it.key}>{it.label}</option>)}</optgroup>
-            <optgroup label="Date & time">{DATE_FORMATS.map((it) => <option key={it.key} value={it.key}>{it.label}</option>)}</optgroup>
-            <optgroup label="Number">{NUMBER_FORMATS.map((it) => <option key={it.key} value={it.key}>{it.label}</option>)}</optgroup>
-        </>
-    );
-}
+type Kind = 'text' | 'number' | 'currency' | 'percent' | 'date' | 'time' | 'yesno';
+const KINDS: [Kind, string][] = [['text', 'Text'], ['number', 'Plain number'], ['currency', 'Amount of money'], ['percent', 'Percentage'], ['date', 'Date'], ['time', 'Date and time'], ['yesno', 'Yes or no']];
+const DATES = ['date', 'date_medium', 'date_long', 'date_full', 'date_iso', 'month_year', 'weekday'], TIMES = ['datetime', 'datetime_long', 'time', 'time_long'];
+const CASES = ['uppercase', 'lowercase', 'capitalize'];
+export const kindOf = (f?: string): Kind => (!f || f === 'text' || CASES.includes(f) ? 'text' : f === 'yes_no' ? 'yesno' : TIMES.includes(f) ? 'time' : DATES.includes(f) || f === 'date_short' ? 'date' : /^(currency|accounting)/.test(f) ? 'currency' : f.startsWith('percent') ? 'percent' : 'number');
+const SYMBOLS = ['€', '$', '£', 'CHF', '¥', 'kr', 'zł', 'Kč', 'Ft', 'lei', 'ден', 'L'];
+export const LOCALES: [string, string][] = [['de-DE', 'German (Germany)'], ['de-AT', 'German (Austria)'], ['de-CH', 'German (Switzerland)'], ['en-US', 'English (USA)'], ['en-GB', 'English (UK)'], ['fr-FR', 'French'], ['it-IT', 'Italian'], ['es-ES', 'Spanish'], ['nl-NL', 'Dutch'], ['pl-PL', 'Polish'], ['sq-AL', 'Albanian'], ['tr-TR', 'Turkish']];
 
-/** <optgroup> option list for the barcode symbology dropdown. */
-export function barcodeOptions() {
-    return BARCODE_GROUPS.map((g) => (
-        <optgroup key={g.group} label={g.group}>
-            {g.items.map((it) => <option key={it.key} value={it.key}>{it.label}</option>)}
-        </optgroup>
-    ));
-}
+const EXAMPLE_DATE = '2027-01-14T14:30:00';
+/** A value that suits the format when the data has none that does. */
+const example = (kind: Kind, value: unknown): unknown => {
+  if (kind === 'text' || kind === 'yesno') return value ?? 'Abc def';
+  if (kind === 'date' || kind === 'time') return value !== undefined && value !== null && formatValue(value, { format: 'date_iso' }, { locale: 'en-US', currency: 'EUR' }) !== String(value) || /^\d{4}-\d{2}-\d{2}/.test(String(value)) ? value : EXAMPLE_DATE;
+  return value !== '' && value !== null && Number.isFinite(Number(value)) ? value : kind === 'percent' ? 0.19 : 1234.5;
+};
 
-/** Builds a live number sample mirroring srv/lib/binding-resolver buildNumber. */
-export function numberPreview(f: { format?: string; decimals?: number; thousandsSep?: string; decimalSep?: string; currencySymbol?: string; symbolPos?: string; locale?: string }): string {
-    const decimals = Math.max(0, Math.min(6, f.decimals ?? 2));
-    const parts = new Intl.NumberFormat(f.locale || 'de-DE').formatToParts(1234567.5);
-    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-    const dsep = f.decimalSep || part('decimal');
-    let tsep = f.thousandsSep === 'space' ? ' ' : f.thousandsSep === 'none' ? '' : (f.thousandsSep || part('group'));
-    if (tsep === dsep) tsep = f.thousandsSep ? '' : (dsep === ',' ? '.' : ',');
-    const isPercent = f.format === 'percent' || f.format === 'percentage';
-    const v = isPercent ? 18.75 : 1234.5;
-    const fixed = Math.abs(v).toFixed(decimals);
-    const [ipRaw, dp] = fixed.split('.');
-    const ip = tsep ? ipRaw.replace(/\B(?=(\d{3})+(?!\d))/g, tsep) : ipRaw;
-    let out = dp ? ip + dsep + dp : ip;
-    if (isPercent) out += '%';
-    if (f.format === 'currency' && f.currencySymbol) out = f.symbolPos === 'after' ? `${out}\u00A0${f.currencySymbol}` : `${f.currencySymbol}${out}`;
-    return out;
-}
-
-/** Format categories shown in the Type dropdown. */
-type FmtCat = 'text' | 'date' | 'datetime' | 'number' | 'currency' | 'percent';
-const FORMAT_CATEGORIES: { key: FmtCat; label: string }[] = [
-    { key: 'text', label: 'Text (String)' },
-    { key: 'date', label: 'Date' },
-    { key: 'datetime', label: 'Date & time' },
-    { key: 'number', label: 'Number' },
-    { key: 'currency', label: 'Currency' },
-    { key: 'percent', label: 'Percent' }
-];
-const DATETIME_KEYS = ['datetime', 'datetime_long', 'time', 'time_long'];
-const DATE_ONLY = DATE_FORMATS.filter((d) => !DATETIME_KEYS.includes(d.key));
-const DATETIME_ONLY = DATE_FORMATS.filter((d) => DATETIME_KEYS.includes(d.key));
-
-/** Which category a stored format key belongs to. */
-function formatCategory(key?: string): FmtCat {
-    if (!key || key === 'text' || key === 'uppercase' || key === 'lowercase' || key === 'capitalize') return 'text';
-    if (DATETIME_KEYS.includes(key)) return 'datetime';
-    if (DATE_ONLY.some((d) => d.key === key)) return 'date';
-    if (key === 'currency' || key === 'currency_code' || key === 'accounting') return 'currency';
-    if (key === 'percent' || key === 'percentage' || key === 'percent_0') return 'percent';
-    return 'number';
-}
-/** Default format key when a category is first chosen. */
-function categoryDefault(cat: FmtCat): string | undefined {
-    switch (cat) {
-        case 'text': return undefined; // plain text
-        case 'date': return 'date';
-        case 'datetime': return 'datetime';
-        case 'number': return 'number';
-        case 'currency': return 'currency';
-        case 'percent': return 'percent';
-    }
-}
-
-/** Live date sample mirroring the backend date formatting. */
-function dateSample(format: string | undefined, locale?: string): string {
-    const d = new Date('2026-07-08T14:30:00');
-    const loc = locale || undefined;
-    try {
-        switch (format) {
-            case 'date_medium': return new Intl.DateTimeFormat(loc, { dateStyle: 'medium' }).format(d);
-            case 'date_long': return new Intl.DateTimeFormat(loc, { dateStyle: 'long' }).format(d);
-            case 'date_full': return new Intl.DateTimeFormat(loc, { dateStyle: 'full' }).format(d);
-            case 'date_iso': return '2026-07-08';
-            case 'month_year': return new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(d);
-            case 'weekday': return new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(d);
-            case 'datetime': return new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
-            case 'datetime_long': return new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'medium' }).format(d);
-            case 'time': return new Intl.DateTimeFormat(loc, { timeStyle: 'short' }).format(d);
-            case 'time_long': return new Intl.DateTimeFormat(loc, { timeStyle: 'medium' }).format(d);
-            case 'date':
-            default: return new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
-        }
-    } catch { return ''; }
-}
-function textSample(format?: string): string {
-    switch (format) {
-        case 'uppercase': return 'ABC DEF';
-        case 'lowercase': return 'abc def';
-        case 'capitalize': return 'Abc Def';
-        default: return 'Abc Def';
-    }
-}
-
-export type FmtF = { format?: string; decimals?: number; thousandsSep?: string; decimalSep?: string; currencySymbol?: string; symbolPos?: string; locale?: string; currency?: string };
-
-/** Generic collapsible details wrapper — summary line you click to expand. */
-function FormatDetails({ label, sample, children }: { label: string; sample: string; children: React.ReactNode }) {
-    const [open, setOpen] = useState(false);
-    return (
-        <div className={`numfmt${open ? '' : ' collapsed'}`}>
-            <button type="button" className="numfmt-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-                <span className="twist">{open ? '▾' : '▸'}</span>
-                <span className="muted">{label}</span>
-                <span className="numfmt-sample mono">{sample}</span>
-            </button>
-            {open && <div className="numfmt-body">{children}</div>}
-        </div>
-    );
-}
-
-/** Text-transform body. */
-function TextFormatBody({ f, readOnly, patch }: { f: FmtF; readOnly: boolean; patch: (p: Record<string, unknown>) => void }) {
-    return (
-        <Row label="Transform">
-            <select value={f.format ?? 'text'} disabled={readOnly} onChange={(e) => patch({ format: e.target.value === 'text' ? undefined : e.target.value })}>
-                <option value="text">Plain (Abc Def)</option>
-                <option value="uppercase">UPPERCASE</option>
-                <option value="lowercase">lowercase</option>
-                <option value="capitalize">Capitalize Words</option>
-            </select>
-        </Row>
-    );
-}
-
-/** Date/time body: pick the specific format + locale. */
-function DateFormatBody({ f, options, readOnly, patch }: { f: FmtF; options: { key: string; label: string }[]; readOnly: boolean; patch: (p: Record<string, unknown>) => void }) {
-    return (
-        <>
-            <Row label="Format">
-                <select value={f.format ?? options[0].key} disabled={readOnly} onChange={(e) => patch({ format: e.target.value })}>
-                    {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-                </select>
-            </Row>
-            <Row label={<HintLabel text="Locale" tip="Overrides the request locale for this field (e.g. de-DE). Leave blank to inherit." />}>
-                <Txt value={f.locale} disabled={readOnly} mono placeholder="de-DE" onChange={(v) => patch({ locale: v })} />
-            </Row>
-        </>
-    );
-}
-
-/** Number/currency/percent body: decimals, separators, symbol. */
-function NumberFormatBody({ f, readOnly, patch }: { f: FmtF; readOnly: boolean; patch: (p: Record<string, unknown>) => void }) {
-    const isCurrency = f.format === 'currency';
-    return (
-        <>
-            <div className="prow2">
-                <Row label="Decimals"><Num value={f.decimals ?? 2} disabled={readOnly} min={0} onChange={(v) => patch({ decimals: v })} /></Row>
-                <Row label="Thousands">
-                    <select value={f.thousandsSep ?? ''} disabled={readOnly} onChange={(e) => patch({ thousandsSep: e.target.value || undefined })}>
-                        <option value="">By language</option>
-                        {THOUSANDS_SEPS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                    </select>
-                </Row>
-            </div>
-            <div className="prow2">
-                <Row label="Decimal sep">
-                    <select value={f.decimalSep ?? ''} disabled={readOnly} onChange={(e) => patch({ decimalSep: e.target.value || undefined })}>
-                        <option value="">By language</option>
-                        {DECIMAL_SEPS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                    </select>
-                </Row>
-                {isCurrency && (() => {
-                    const known = CURRENCY_SYMBOLS.some((c) => c.symbol === f.currencySymbol);
-                    const isOther = f.currencySymbol !== undefined && f.currencySymbol !== '' && !known;
-                    return (
-                        <Row label="Currency">
-                            <select
-                                value={isOther ? '__other' : (f.currencySymbol ?? '€')}
-                                disabled={readOnly}
-                                onChange={(e) => patch({ currencySymbol: e.target.value === '__other' ? ' ' : e.target.value })}
-                            >
-                                {CURRENCY_SYMBOLS.map((c) => <option key={c.symbol} value={c.symbol}>{c.label}</option>)}
-                                <option value="__other">Other…</option>
-                            </select>
-                        </Row>
-                    );
-                })()}
-            </div>
-            {isCurrency && f.currencySymbol !== undefined && f.currencySymbol !== '' && !CURRENCY_SYMBOLS.some((c) => c.symbol === f.currencySymbol) && (
-                <Row label="Custom symbol">
-                    <Txt value={f.currencySymbol === ' ' ? '' : f.currencySymbol} disabled={readOnly} placeholder="e.g. R$  ₺  Kč" onChange={(v) => patch({ currencySymbol: v ?? ' ' })} />
-                </Row>
-            )}
-            {isCurrency && (
-                <Row label="Symbol pos">
-                    <select value={f.symbolPos ?? 'before'} disabled={readOnly} onChange={(e) => patch({ symbolPos: e.target.value === 'before' ? undefined : e.target.value })}>
-                        <option value="before">before (€1,234)</option>
-                        <option value="after">after (1,234 €)</option>
-                    </select>
-                </Row>
-            )}
-        </>
-    );
-}
-
-/** The right collapsible details block for whatever category f.format is in. */
-export function FormatDetailsForCategory({ f, readOnly, patch }: { f: FmtF; readOnly: boolean; patch: (p: Record<string, unknown>) => void }) {
-    const cat = formatCategory(f.format);
-    if (cat === 'text') return <FormatDetails label="Text format" sample={textSample(f.format)}><TextFormatBody f={f} readOnly={readOnly} patch={patch} /></FormatDetails>;
-    if (cat === 'date') return <FormatDetails label="Date format" sample={dateSample(f.format, f.locale)}><DateFormatBody f={f} options={DATE_ONLY} readOnly={readOnly} patch={patch} /></FormatDetails>;
-    if (cat === 'datetime') return <FormatDetails label="Time format" sample={dateSample(f.format || 'datetime', f.locale)}><DateFormatBody f={f} options={DATETIME_ONLY} readOnly={readOnly} patch={patch} /></FormatDetails>;
-    const label = cat === 'currency' ? 'Currency format' : cat === 'percent' ? 'Percent format' : 'Number format';
-    return <FormatDetails label={label} sample={numberPreview(f)}><NumberFormatBody f={f} readOnly={readOnly} patch={patch} /></FormatDetails>;
-}
-
-/** Category <select> — the first-level Type picker. */
-export function CategorySelect({ f, kind, readOnly, patch }: { f: FmtF; kind: 'date' | 'value'; readOnly: boolean; patch: (p: Record<string, unknown>) => void }) {
-    const cat = formatCategory(f.format);
-    const allowed = kind === 'date' ? ['date', 'datetime'] : FORMAT_CATEGORIES.map((c) => c.key);
-    return (
-        <select value={cat} disabled={readOnly} onChange={(e) => patch({ format: categoryDefault(e.target.value as FmtCat) })}>
-            {FORMAT_CATEGORIES.filter((c) => allowed.includes(c.key)).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-        </select>
-    );
-}
-
-/**
- * Type-aware Format control. Hides entirely for types that can't be formatted.
- * First pick a category (Text/Date/Number/Currency/Percent), then a collapsible
- * panel exposes that category's specific format + settings.
- */
-export function FormatField({ type, f, readOnly, patch }: {
-    type: string;
-    f: FmtF;
-    readOnly: boolean;
-    patch: (p: Record<string, unknown>) => void;
+export function FormatControls({ value, patch, disabled, only, sample }: {
+  value: FormatSpec; patch: (p: Partial<FormatSpec>) => void; disabled?: boolean; /** dates only: an element that always shows a date */ only?: 'date'; /** the value of the field in the sample data */ sample?: unknown;
 }) {
-    const kind = formatKind(type);
-    if (kind === 'none') return null;
-    return (
+  const s = useSheet(), kind = only && kindOf(value.format) === 'text' ? 'date' : kindOf(value.format), shown = example(kind, sample);
+  const show = (f: Partial<FormatSpec>) => formatValue(shown, { ...value, ...f }, s);
+  // explicit settings replace what the language would do on its own; then the symbol has to be said, too
+  const number = (p: Partial<FormatSpec>) => {
+    if (kind !== 'currency' || value.currencySymbol !== undefined || 'currencySymbol' in p) return patch(p);
+    const auto = formatValue(1, { format: 'currency', locale: value.locale, currency: value.currency }, s);
+    patch({ currencySymbol: auto.replace(/[\d.,\s\u00a0]/g, '') || '€', symbolPos: /^\d/.test(auto) ? 'after' : 'before', ...p });
+  };
+  const choose = (k: Kind) => patch({ format: k === 'text' ? undefined : k === 'time' ? 'datetime' : k === 'yesno' ? 'yes_no' : k, ...(k === 'date' || k === 'time' || k === 'text' || k === 'yesno' ? { decimals: undefined, thousandsSep: undefined, decimalSep: undefined, currencySymbol: undefined, symbolPos: undefined } : k === 'currency' ? {} : { currencySymbol: undefined, symbolPos: undefined }) });
+  const numeric = kind === 'number' || kind === 'currency' || kind === 'percent';
+  return (
+    <>
+      <Field label={t('Show as')}>
+        <select value={kind} disabled={disabled} onChange={(e) => choose(e.target.value as Kind)}>{KINDS.filter(([k]) => !only || k === 'date' || k === 'time').map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
+      </Field>
+      {(kind === 'date' || kind === 'time') && (
+        <Field label={t('Format')}><select value={value.format ?? 'date'} disabled={disabled} onChange={(e) => patch({ format: e.target.value })}>{(kind === 'date' ? DATES : TIMES).map((f) => <option key={f} value={f}>{show({ format: f })}</option>)}</select></Field>
+      )}
+      {kind === 'text' && !only && (
+        <Field label={t('Letters')} plain><Segmented label={t('Letters')} disabled={disabled} value={value.format && CASES.includes(value.format) ? value.format : 'text'} onChange={(f) => patch({ format: f === 'text' ? undefined : f })} options={[{ value: 'text', label: 'Ab', tip: t('As in the data') }, { value: 'uppercase', label: 'AB', tip: t('CAPITALS') }, { value: 'lowercase', label: 'ab', tip: t('small letters') }, { value: 'capitalize', label: 'Ab Cd', tip: t('First Letters Large') }]} /></Field>
+      )}
+      {numeric && (
         <>
-            <Row label="Type"><CategorySelect f={f} kind={kind} readOnly={readOnly} patch={patch} /></Row>
-            <FormatDetailsForCategory f={f} readOnly={readOnly} patch={patch} />
+          <Field label={t('Decimals')}>
+            <NumberInput value={value.decimals ?? (kind === 'number' ? undefined : kind === 'percent' ? undefined : 2)} min={0} max={6} placeholder={t('automatic')} disabled={disabled} clear onChange={(v) => number({ decimals: v === undefined ? undefined : Math.round(v) })} />
+            <output className="sample">{show({})}</output>
+          </Field>
+          {kind === 'currency' && (
+            <Field label={t('Currency')}>
+              <select value={value.currencySymbol === undefined ? '' : SYMBOLS.includes(value.currencySymbol) ? value.currencySymbol : '…'} disabled={disabled} onChange={(e) => { const v = e.target.value; if (v === '') patch({ currencySymbol: undefined, symbolPos: undefined, decimals: undefined, thousandsSep: undefined, decimalSep: undefined }); else number({ currencySymbol: v === '…' ? ' ' : v }); }}>
+                <option value="">{t('From the document')}</option>{SYMBOLS.map((x) => <option key={x}>{x}</option>)}<option value="…">{t('Other')}</option>
+              </select>
+              {value.currencySymbol !== undefined && !SYMBOLS.includes(value.currencySymbol) && <TextInput value={value.currencySymbol.trim()} disabled={disabled} placeholder="R$" label={t('Currency symbol')} onChange={(v) => patch({ currencySymbol: v ?? ' ' })} />}
+              {value.currencySymbol !== undefined && <Segmented label={t('Position of the symbol')} disabled={disabled} value={value.symbolPos === 'after' ? 'after' : 'before'} onChange={(v) => patch({ symbolPos: v })} options={[{ value: 'before', label: '€1', tip: t('In front') }, { value: 'after', label: '1 €', tip: t('Behind') }]} />}
+            </Field>
+          )}
+          <Field label={t('Separators')}>
+            <select value={value.thousandsSep === undefined && value.decimalSep === undefined ? '' : `${value.thousandsSep ?? ''}|${value.decimalSep ?? ''}`} disabled={disabled} onChange={(e) => { const [a, b] = e.target.value.split('|'); number(e.target.value ? { thousandsSep: a || undefined, decimalSep: b || undefined, decimals: value.decimals ?? 2 } : { thousandsSep: undefined, decimalSep: undefined }); }}>
+              <option value="">{t('As usual in the language')}</option>
+              <option value=".|,">1.234,50</option><option value=",|.">1,234.50</option><option value="space|,">1 234,50</option><option value="'|.">1’234.50</option><option value="none|,">1234,50</option><option value="none|.">1234.50</option>
+              {(value.thousandsSep !== undefined || value.decimalSep !== undefined) && !['.|,', ',|.', 'space|,', "'|.", 'none|,', 'none|.'].includes(`${value.thousandsSep ?? ''}|${value.decimalSep ?? ''}`) && <option value={`${value.thousandsSep ?? ''}|${value.decimalSep ?? ''}`}>{THOUSANDS_SEPS.find((x) => x.key === value.thousandsSep)?.label ?? show({})}</option>}
+            </select>
+          </Field>
         </>
-    );
+      )}
+      {(numeric || kind === 'date' || kind === 'time' || kind === 'yesno') && (
+        <Field label={t('Language')} hint={t('Month names, separators and the order of day and month follow the language. Normally all fields use the language of the document.')}>
+          <select value={value.locale ?? ''} disabled={disabled} onChange={(e) => patch({ locale: e.target.value || undefined })}>
+            <option value="">{t('Of the document')}</option>{LOCALES.map(([code, name]) => <option key={code} value={code}>{t(name)}</option>)}{value.locale && !LOCALES.some(([c]) => c === value.locale) && <option value={value.locale}>{value.locale}</option>}
+          </select>
+        </Field>
+      )}
+    </>
+  );
 }
+export const alignIcons: Record<'left' | 'center' | 'right' | 'justify', IconName> = { left: 'a-left', center: 'a-center', right: 'a-right', justify: 'a-justify' };

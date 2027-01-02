@@ -1,4 +1,6 @@
-import type { Layout, LayoutElement } from '../core/types';
+import { t } from '../core/i18n';
+import { childrenOf, DEFAULT_SOURCE, splitBinding, type Layout, type LayoutElement, type LayoutWindow, type TableColumn } from '../core/types';
+import { DOC, isMap, neededFields } from '../core/values';
 
 /** Utilities that keep the sample data JSON in sync with layout bindings. */
 
@@ -60,190 +62,85 @@ export function deletePath(data: Obj, path: string): void {
   }
 }
 
-/** Moves a value from one path to another (used when a binding is renamed). */
-export function renamePath(data: Obj, oldPath: string, newPath: string): void {
-  if (!oldPath || !newPath || oldPath === newPath) return;
-  const v = getPath(data, oldPath);
-  if (v === undefined) return;
-  deletePath(data, oldPath);
-  setPath(data, newPath, v);
+/** An example for a new field, fitting to how it is shown. */
+export function sampleValue(format?: string, text = t('Sample text')): unknown {
+  const f = format ?? '';
+  if (/^(date|time|iso|year|month|weekday)/.test(f)) return new Date().toISOString().slice(0, 10);
+  if (/^percent/.test(f)) return 0.15;
+  if (/^(currency|accounting)/.test(f)) return 100;
+  if (/^(number|decimal|integer|scientific)/.test(f)) return 1;
+  return /^(yes|bool)/.test(f) ? true : text;
+}
+const MADE_UP = ['…', 'Sample text', 'Beispieltext'];
+/** Entries the designer made up itself (text1, table2, "Sample text"). Only these may disappear together with their element; the user's own data is never removed. */
+export const isMadeUp = (path: string, value: unknown): boolean => /^(text|image|qr|barcode|field|date|note|mark|table|col)\d+$/.test(path.split('.').pop() ?? '') || MADE_UP.includes(value as string);
+
+/** Where a field lies in the sample data. `several`: data of several sources; a source of its own is an object of the data otherwise, as on the server. */
+export function dataPath(binding: string, several: boolean): string {
+  const { source, path } = splitBinding(binding);
+  return several || source !== DEFAULT_SOURCE ? `${source}.${path}` : path;
 }
 
-/** Renames a key inside every row of an array at tablePath (table column rename). */
-export function renameRowKey(data: Obj, tablePath: string, oldKey: string, newKey: string): void {
-  if (!oldKey || !newKey || oldKey === newKey) return;
-  const rows = getPath(data, tablePath);
-  if (!Array.isArray(rows)) return;
-  for (const row of rows) {
-    if (isObj(row) && oldKey in row && !(newKey in row)) {
-      row[newKey] = row[oldKey];
-      delete row[oldKey];
-    }
-  }
-}
+/** A field that is shown; `rows`: a list within the row. */
+interface Shown { path: string; format?: string; rows?: Shown[] }
+const isField = (b: string | undefined): b is string => !!b && !b.startsWith('=');
+const columnFields = (cols: { binding?: string; format?: string; subtable?: { columns?: TableColumn[] } }[] | undefined): Shown[] => (cols ?? []).filter((c) => isField(c.binding)).map((c) => ({ path: c.binding!, format: c.format, ...(c.subtable?.columns?.length ? { rows: columnFields(c.subtable.columns) } : {}) }));
+/** What a section shows. `texts`: with the fields inside texts, otherwise only the ones elements are bound to. */
+const shownFields = (w: LayoutWindow, texts: boolean): Shown[] => (w.type === 'TABLE' ? columnFields(w.columns) : childrenOf(w).flatMap((e): Shown[] => (texts ? neededFields(e) : isField(e.binding) ? [{ path: e.binding, format: e.format }] : [])));
+/** Do both show the same fields? */
+export const sameFields = (a: LayoutWindow, b: LayoutWindow): boolean => a.binding === b.binding && JSON.stringify(shownFields(a, false)) === JSON.stringify(shownFields(b, false));
 
-/** A sensible placeholder for a binding, by display format. */
-export function sampleValue(format?: string, hint?: string): unknown {
-  switch (format) {
-    case 'date': return new Date().toISOString().slice(0, 10);
-    case 'currency': return 100;
-    case 'number': return 1;
-    case 'percentage': return 0.15;
-    default: return hint ?? 'Sample text';
-  }
-}
-
-/** All bindings used anywhere in the layout, with the format and table context. */
-type SubCol = { key: string; format?: string };
-type TableInfo = { rows: string; cols: { key: string; format?: string; sub?: SubCol[] }[] };
-type SubformInfo = { rows: string; fields: SubCol[] };
-type Binding = { path: string; format?: string; table?: TableInfo; subform?: SubformInfo };
-
-export function collectBindings(layout: Layout): Binding[] {
-  const out: Binding[] = [];
-  for (const w of layout.windows) {
-    if (w.type === 'TABLE' && w.binding) {
-      out.push({
-        path: w.binding,
-        table: {
-          rows: w.binding,
-          cols: (w.columns ?? []).map((c) => ({
-            key: c.binding,
-            format: c.format,
-            // nested column → carry its sub-columns so the row cell becomes an array
-            sub: c.subtable && Array.isArray(c.subtable.columns) && c.subtable.columns.length
-              ? c.subtable.columns.map((sc) => ({ key: sc.binding, format: sc.format }))
-              : undefined
-          }))
-        }
-      });
-    } else if (w.type === 'SUBFORM' && w.binding) {
-      out.push({
-        path: w.binding,
-        subform: {
-          rows: w.binding,
-          fields: (w.template ?? []).filter((el) => el.binding).map((el) => ({ key: el.binding as string, format: el.format }))
-        }
-      });
-    }
-    for (const el of w.elements ?? []) {
-      if (el.binding) out.push({ path: el.binding, format: el.format });
-    }
-  }
-  return out;
-}
-
-/** Adds every layout binding that is missing from the data. Returns the count added. */
-/** Builds one sub-row object from sub-column defs. */
-function buildSub(cols: SubCol[]): Obj {
-  const s: Obj = {};
-  for (const c of cols) if (c.key) s[c.key] = sampleValue(c.format, '…');
-  return s;
-}
-
-/** Builds one table row; a nested column's cell is an array of sub-rows. */
-function buildRow(cols: TableInfo['cols']): Obj {
-  const row: Obj = {};
-  for (const c of cols) {
-    if (!c.key) continue;
-    row[c.key] = c.sub ? [buildSub(c.sub), buildSub(c.sub)] : sampleValue(c.format, '…');
+function fillRow(row: Obj, fields: Shown[]): Obj {
+  for (const f of fields) {
+    const now = getPath(row, f.path);
+    if (f.rows && Array.isArray(now)) { for (const r of now) if (isObj(r)) fillRow(r, f.rows); }
+    else if (now === undefined) setPath(row, f.path, f.rows ? [fillRow({}, f.rows), fillRow({}, f.rows)] : sampleValue(f.format, '…'));
   }
   return row;
 }
-
 /**
- * Adds an entry to the sample JSON for every binding that has no value yet, and
- * FIXES the shape of existing entries so they match the layout:
- *  • table rows gain any missing columns,
- *  • a nested column becomes an array of sub-rows (repaired if it was a scalar),
- *  • a subform binding becomes a list of item objects.
- * Returns the number of additions/repairs made.
+ * Adds an example value for every field that these sections show and the data does not have. What is there stays as it is.
+ * `all`: also the fields inside texts, and a first row for an empty list; only when somebody asks for it, because a field
+ * that was misspelled in a text should be noticed.
  */
-export function ensureBindings(data: Obj, layout: Layout): number {
-  let changed = 0;
-  for (const b of collectBindings(layout)) {
-    if (b.table) {
-      const table = b.table;
-      const existing = getPath(data, table.rows);
-      if (existing === undefined) {
-        setPath(data, table.rows, [buildRow(table.cols), buildRow(table.cols)]);
-        changed++;
-      } else if (Array.isArray(existing)) {
-        const rows = (existing.length ? existing : [{}]) as Obj[];
-        let touched = false;
-        const fixed = rows.map((r) => {
-          const row: Obj = isObj(r) ? { ...r } : {};
-          for (const c of table.cols) {
-            if (!c.key) continue;
-            const cur = getPath(row, c.key);
-            if (c.sub) {
-              const sub = c.sub;
-              // nested column must hold an array of sub-rows
-              if (Array.isArray(cur) && cur.length) {
-                forceSetPath(row, c.key, (cur as Obj[]).map((sr) => {
-                  const s: Obj = isObj(sr) ? { ...sr } : {};
-                  for (const sc of sub) if (sc.key && s[sc.key] === undefined) { s[sc.key] = sampleValue(sc.format, '…'); touched = true; }
-                  return s;
-                }));
-              } else {
-                forceSetPath(row, c.key, [buildSub(sub), buildSub(sub)]);
-                touched = true;
-              }
-            } else if (cur === undefined || Array.isArray(cur) || isObj(cur)) {
-              // plain column: fill if missing, or repair if it was wrongly an array/object
-              forceSetPath(row, c.key, sampleValue(c.format, '…'));
-              touched = true;
-            }
-          }
-          return row;
-        });
-        if (touched) { forceSetPath(data, table.rows, fixed); changed++; }
-      } else {
-        // was the wrong type entirely (e.g. a string) → reset to proper rows
-        forceSetPath(data, table.rows, [buildRow(table.cols), buildRow(table.cols)]);
-        changed++;
-      }
-    } else if (b.subform) {
-      const subform = b.subform;
-      const existing = getPath(data, subform.rows);
-      if (existing === undefined) {
-        const item = buildSub(subform.fields);
-        setPath(data, subform.rows, [item, { ...item }]);
-        changed++;
-      } else if (!Array.isArray(existing)) {
-        const item = buildSub(subform.fields);
-        forceSetPath(data, subform.rows, [item, { ...item }]);
-        changed++;
-      } else {
-        const items = (existing.length ? existing : [{}]) as Obj[];
-        let touched = false;
-        const fixed = items.map((it) => {
-          const o: Obj = isObj(it) ? { ...it } : {};
-          for (const f of subform.fields) if (f.key && getPath(o, f.key) === undefined) { forceSetPath(o, f.key, sampleValue(f.format, '…')); touched = true; }
-          return o;
-        });
-        if (touched) { forceSetPath(data, subform.rows, fixed); changed++; }
-      }
-    } else if (getPath(data, b.path) === undefined) {
-      setPath(data, b.path, sampleValue(b.format));
-      changed++;
-    }
+export function addMissing(data: Obj, windows: LayoutWindow[], all = false): void {
+  const several = isMap(data);
+  for (const w of windows) {
+    const list = w.type === 'TABLE' || w.type === 'SUBFORM', shown = shownFields(w, all), fields = shown.filter((f) => !f.path.startsWith(DOC));
+    for (const f of list ? shown.filter((x) => x.path.startsWith(DOC)) : fields) setPath(data, dataPath(list ? f.path.slice(DOC.length) : f.path, several), sampleValue(f.format));
+    if (!list) continue;
+    if (!isField(w.binding)) continue;
+    const at = dataPath(w.binding, several), rows = getPath(data, at);
+    if (rows === undefined) setPath(data, at, [fillRow({}, fields), fillRow({}, fields)]);
+    else if (Array.isArray(rows)) { if (all && !rows.length) rows.push({}); for (const r of rows) if (isObj(r)) fillRow(r, fields); }
   }
-  return changed;
 }
 
+/** Sample data for a layout that comes without any: a value for every field it shows. */
+export const exampleData = (layout: Layout): Obj => { const data: Obj = {}; addMissing(data, layout.windows, true); return data; };
+
+const usedFields = (layout: Layout): Set<string> => new Set(layout.windows.flatMap((w) => [w.binding, ...(w.type === 'SUBFORM' || w.type === 'TABLE' ? [] : childrenOf(w).map((e) => e.binding))]).filter((b): b is string => !!b));
 /** Auto-assigned binding names: text1, text2, image1, qr1 … unique across the layout. */
 export function nextBinding(layout: Layout, el: Pick<LayoutElement, 'type'>): string {
   const prefix = ({ TEXT: 'text', IMAGE: 'image', QR_CODE: 'qr', BARCODE: 'barcode', LINE: 'line', PAGE_NUMBER: 'page', RECTANGLE: 'rect', CURRENT_DATE: 'date', CALLOUT: 'note', WATERMARK: 'mark' } as Partial<Record<LayoutElement['type'], string>>)[el.type] ?? 'field';
-  const used = new Set(collectBindings(layout).map((b) => b.path));
+  const used = usedFields(layout);
   let i = 1;
   while (used.has(`${prefix}${i}`)) i += 1;
   return `${prefix}${i}`;
 }
 
 export function nextTableBinding(layout: Layout): string {
-  const used = new Set(collectBindings(layout).map((b) => b.path));
+  const used = usedFields(layout);
   let i = 1;
   while (used.has(`table${i}`)) i += 1;
   return `table${i}`;
+}
+
+/** The first levels of an object in one line: "invoice (number, date, …), items (12 entries)". */
+export function nodesPreview(data: Record<string, unknown>): string {
+  const keys = Object.keys(data), part = (k: string) => {
+    const v = data[k];
+    return Array.isArray(v) ? `${k} [${v.length}]` : isObj(v) ? `${k} (${Object.keys(v).slice(0, 3).join(', ')}${Object.keys(v).length > 3 ? ', …' : ''})` : k;
+  };
+  return keys.slice(0, 8).map(part).join(', ') + (keys.length > 8 ? ', …' : '');
 }

@@ -1,231 +1,79 @@
 import { useDraggable } from '@dnd-kit/core';
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { assetUrl } from '../core/api';
+import { t, tn } from '../core/i18n';
+import { artSize, boxEnds, ready, rowsOf, SheetContext, stackLines, useSheet, withEnds, withRules, type Ready } from '../core/sheet';
+import { isLight, resolveColor } from '../core/theme';
 import type { Layout, LayoutElement, LayoutWindow, Selection } from '../core/types';
-import { childrenOf, contentHeight, isTextual, pageDims, subformItemHeight, typeName } from '../core/types';
-import type { Theme } from '../core/theme';
-import { fillToCss, resolveColor } from '../core/theme';
+import { childrenOf, contentHeight, contentWidth, entryAt, growsWithText, isBoxed, isTextual, pageDims, pageMargin, perRow, sectionName, subformItemHeight } from '../core/types';
+import { fmtNumber, fmtSize, gridLine, round2, toUnit, useUnit } from '../core/units';
 import { pageWatermark } from '../core/page-watermark';
-import { PageWatermarkOverlay } from './PageWatermarkOverlay';
 import type { DragView } from '../hooks/useDesignerDnd';
-import { elementLines, fitText, fontStack, onPage, snapEdge, textWidth, windowLines } from '../utils/geometry';
+import { buildOf, elementLines, fontStack, onPage, snapEdge, toGrid, topShift, windowLines, type Box } from '../utils/geometry';
+import { lineStep } from '../utils/measure';
+import { cutTexts, listLines } from '../core/rows';
+import { flowLists, nextPages, pageTop } from '../utils/flow';
+import { isBackdrop } from '../utils/placing';
+import { ElementArt, Painted } from './Art';
+import { PageWatermarkOverlay } from './PageWatermarkOverlay';
+import { Rulers } from './Rulers';
+import { TableArt, useTable } from './TableArt';
+import { Icon } from './ui';
 
-/* ── shape previews (client-side mirror of the pdfkit shapes) ───────── */
-const SHAPE_TYPES = ['ELLIPSE', 'TRIANGLE', 'POLYGON', 'ARROW', 'DIVIDER', 'CALLOUT', 'WATERMARK', 'SIGNATURE', 'BACKGROUND', 'PAGE_BORDER'];
+/**
+ * The sheet: the document as it will be printed, with the sample data, and everything that
+ * can be done to it with the mouse. Sizes inside the sheet are points; it is scaled as a whole.
+ */
 
-function ShapePreview({ el, zoom, theme }: { el: LayoutElement; zoom: number; theme?: Theme }) {
-  const w = (el.width ?? 80) * zoom;
-  const h = (el.height ?? (el.type === 'DIVIDER' ? 0 : 40)) * zoom;
-  const fill = fillToCss(el.fill, theme);
-  const stroke = resolveColor(el.borderColor, theme) ?? '#333';
-  const sw = Math.max(0, (el.borderWidth ?? 0) * zoom);
-  const solid = typeof el.fill === 'string' || el.fill === undefined ? resolveColor(el.fill as string | undefined, theme) : undefined;
-  const svgFill = solid ?? (typeof el.fill === 'object' ? resolveColor(el.fill.stops?.[0]?.color, theme) : undefined) ?? 'none';
-  const dash = (st?: string) => (st === 'dashed' ? '6 4' : st === 'dotted' ? '1 4' : undefined);
-  const op = el.opacity;
+/* ── typing on the sheet ────────────────────────────────────────────────── */
 
-  if (el.type === 'ELLIPSE')
-    return (
-      <svg className="shape-prev" width={w} height={h} style={{ opacity: op }}>
-        <ellipse cx={w / 2} cy={h / 2} rx={Math.max(1, w / 2 - sw / 2)} ry={Math.max(1, h / 2 - sw / 2)} fill={svgFill} stroke={sw ? stroke : 'none'} strokeWidth={sw} strokeDasharray={dash(el.borderStyle)} />
-      </svg>
-    );
-  if (el.type === 'TRIANGLE' || el.type === 'POLYGON' || el.type === 'ARROW') {
-    let pts: [number, number][] = [];
-    if (el.type === 'TRIANGLE') {
-      const d = el.direction ?? 'up';
-      pts = d === 'down' ? [[0, 0], [w, 0], [w / 2, h]] : d === 'left' ? [[w, 0], [w, h], [0, h / 2]] : d === 'right' ? [[0, 0], [0, h], [w, h / 2]] : [[w / 2, 0], [w, h], [0, h]];
-    } else if (el.type === 'POLYGON') {
-      const n = el.sides && el.sides >= 3 ? el.sides : 6;
-      const rot = (((el.rotation ?? 0) - 90) * Math.PI) / 180;
-      const r = Math.min(w, h) / 2;
-      for (let i = 0; i < n; i++) {
-        const a = rot + (i * 2 * Math.PI) / n;
-        pts.push([w / 2 + r * Math.cos(a), h / 2 + r * Math.sin(a)]);
-      }
-    } else {
-      const d = el.direction ?? 'right';
-      const vert = d === 'up' || d === 'down';
-      const s = Math.min((el.thickness ?? (vert ? el.width ?? 26 : el.height ?? 26) * 0.4) * zoom, vert ? w : h);
-      const hd = Math.min((el.headSize ?? (vert ? el.height ?? 90 : el.width ?? 90) * 0.35) * zoom, vert ? h : w);
-      const cx = w / 2, cy = h / 2;
-      if (d === 'right') pts = [[0, cy - s / 2], [w - hd, cy - s / 2], [w - hd, 0], [w, cy], [w - hd, h], [w - hd, cy + s / 2], [0, cy + s / 2]];
-      else if (d === 'left') pts = [[w, cy - s / 2], [hd, cy - s / 2], [hd, 0], [0, cy], [hd, h], [hd, cy + s / 2], [w, cy + s / 2]];
-      else if (d === 'down') pts = [[cx - s / 2, 0], [cx - s / 2, h - hd], [0, h - hd], [cx, h], [w, h - hd], [cx + s / 2, h - hd], [cx + s / 2, 0]];
-      else pts = [[cx - s / 2, h], [cx - s / 2, hd], [0, hd], [cx, 0], [w, hd], [cx + s / 2, hd], [cx + s / 2, h]];
-    }
-    const arrowFill = el.type === 'ARROW' ? (svgFill !== 'none' ? svgFill : resolveColor(el.color, theme) ?? '#111827') : svgFill;
-    return (
-      <svg className="shape-prev" width={w} height={h} style={{ opacity: op }}>
-        <polygon points={pts.map((p) => p.join(',')).join(' ')} fill={arrowFill} stroke={sw ? stroke : 'none'} strokeWidth={sw} strokeDasharray={dash(el.borderStyle)} />
-      </svg>
-    );
-  }
-  if (el.type === 'DIVIDER') {
-    const c = resolveColor(el.color, theme) ?? '#D1D5DB';
-    const st = el.lineStyle;
-    const t = Math.max(1, (el.thickness ?? 1) * zoom);
-    return (
-      <span className="divider-prev" style={{ width: w, height: h, opacity: op }}>
-        <i style={{ borderTop: `${t}px ${st === 'double' ? 'double' : st ?? 'solid'} ${c}`, ...(st === 'double' ? { borderTopWidth: t * 3 } : {}) }} />
-        {(el.label || el.text) && <em style={{ fontFamily: fontStack(), fontSize: (el.fontSize ?? 8) * zoom, padding: `0 ${6 * zoom}px`, background: resolveColor(el.labelBackground, theme) ?? '#fff', color: resolveColor(el.color, theme) ?? '#6B7280' }}>{el.label || el.text}</em>}
-      </span>
-    );
-  }
-  const textStyle = (size: number): React.CSSProperties => ({ fontFamily: fontStack(), fontSize: size * zoom, lineHeight: 1.156 });
-  if (el.type === 'CALLOUT')
-    return (
-      <span
-        className="callout-prev"
-        style={{
-          ...textStyle(el.fontSize ?? 10),
-          width: w, height: h, opacity: op,
-          background: fill ?? '#F3F4F6',
-          border: sw ? `${sw}px solid ${stroke}` : undefined,
-          borderRadius: (el.cornerRadius ?? 6) * zoom,
-          borderLeft: `${(el.accentWidth ?? 3) * zoom}px solid ${resolveColor(el.accentColor, theme) ?? '#2563EB'}`,
-          padding: (el.padding ?? 8) * zoom,
-          color: resolveColor(el.color, theme) ?? '#111827',
-          fontWeight: el.bold ? 700 : 400,
-          textAlign: el.alignment
-        }}
-      >
-        {el.binding ? `{${el.binding}}` : el.text || <span className="el-empty">Double-click to type</span>}
-      </span>
-    );
-  if (el.type === 'WATERMARK' && !el.fullPage) {
-    const str = el.binding ? `{${el.binding}}` : el.text || 'DRAFT';
-    const auto = Math.max(18, Math.min(120, ((el.width ?? 200) * 90) / Math.max(1, textWidth(str, { bold: el.bold !== false }, 100))));
-    return (
-      <span className="wm-prev" style={{ ...textStyle(el.fontSize ?? auto), width: w, height: h, opacity: Math.max(0.15, el.opacity ?? 0), color: resolveColor(el.color, theme) ?? '#111', transform: `rotate(${el.angle ?? -30}deg)` }}>
-        {str}
-      </span>
-    );
-  }
-  if (el.type === 'SIGNATURE') {
-    const fs = el.fontSize ?? 8;
-    const line = (left: number, width: number, label: string) => (
-      <span style={{ position: 'absolute', left, width, top: h - (fs + 6) * zoom, borderTop: `${Math.max(1, (el.thickness ?? 1) * zoom)}px solid ${resolveColor(el.color, theme) ?? '#111827'}`, paddingTop: 3 * zoom, color: resolveColor(el.labelColor, theme) ?? '#6B7280' }}>{label}</span>
-    );
-    const main = el.showDate ? w * 0.6 : w;
-    return (
-      <span className="sig-prev" style={{ ...textStyle(fs), width: w, height: h, opacity: op }}>
-        {line(0, main, el.label ?? 'Signature')}
-        {el.showDate && w - main - 16 * zoom > 20 * zoom && line(main + 16 * zoom, w - main - 16 * zoom, el.dateLabel ?? 'Date')}
-      </span>
-    );
-  }
-  // BACKGROUND / PAGE_BORDER: page-scope — show a labeled chip on the canvas
-  return (
-    <span className="chip-prev">
-      <i style={{ background: fill ?? (el.type === 'PAGE_BORDER' ? 'transparent' : '#fff'), borderColor: resolveColor(el.borderColor, theme) ?? '#94a3b8' }} />
-      {el.type === 'BACKGROUND' ? 'Page background' : el.type === 'WATERMARK' ? `Page watermark: ${el.binding ? `{${el.binding}}` : el.text || 'DRAFT'}` : 'Page border'}
-    </span>
-  );
-}
+/** Inserts text where the cursor is; set while a text is being edited. */
+export const textCursor: { insert: ((text: string) => void) | null; /** ends the editing and keeps the text */ done: (() => void) | null; /** the list whose entries the text belongs to */ list: string | null } = { insert: null, done: null, list: null };
 
-const RULER = 22; // px width of the rulers
-const SHEET_X0 = 250; // default sheet-corner X (pt): centers the sheet for the eye; pasteboard extends around it
-const V_RULER_LEFT = 14; // vertical ruler is pinned to the far-left edge of the workspace
-
-/* ── Rulers (the drafting signature: pt ticks along the sheet) ──────── */
-function Ruler({ length, zoom, axis, posLeft, posTop, onAddGuide }: { length: number; zoom: number; axis: 'h' | 'v'; posLeft: number; posTop: number; onAddGuide?: (axis: 'h' | 'v', pt: number) => void }) {
-  const ticks = [];
-  for (let pt = 0; pt <= length; pt += 10) {
-    const major = pt % 50 === 0;
-    const pos = pt * zoom;
-    ticks.push(
-      <span
-        key={pt}
-        className={`tick${major ? ' major' : ''}`}
-        style={axis === 'h' ? { left: pos } : { top: pos }}
-      />
-    );
-    if (major && pt > 0) {
-      ticks.push(
-        <span
-          key={`l${pt}`}
-          className="tick-label"
-          style={axis === 'h' ? { left: pos } : { top: pos }}
-        >
-          {pt}
-        </span>
-      );
-    }
-  }
-  const style =
-    axis === 'h'
-      ? { left: posLeft, width: length * zoom, top: posTop }
-      : { top: posTop, height: length * zoom, left: posLeft };
-  return (
-    <div
-      className={`ruler ${axis}${onAddGuide ? ' addable' : ''}`}
-      style={style}
-      title={onAddGuide ? 'Double-click to add a guide' : undefined}
-      onDoubleClick={(e) => {
-        if (!onAddGuide) return;
-        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        const pt = axis === 'h' ? (e.clientX - r.left) / zoom : (e.clientY - r.top) / zoom;
-        onAddGuide(axis, Math.round(pt));
-      }}
-    >
-      {ticks}
-      <span className="axis-label">{axis === 'h' ? 'X→' : 'Y↓'}</span>
-    </div>
-  );
-}
-
-/* ── Elements ───────────────────────────────────────────────────────── */
-
-/** Text at the size and position the PDF prints it (drawTextAt / drawLabelled in lib/pdfkit-renderer.js). */
-function TextContent({ el, zoom, theme, stacked }: { el: LayoutElement; zoom: number; theme?: Theme; stacked: boolean }) {
-  const bound = !!el.binding || el.type === 'CURRENT_DATE';
-  const value = el.type === 'CURRENT_DATE' ? '{today}'
-    : el.type === 'PAGE_NUMBER' ? (el.text || 'Page {{page}} of {{pages}}').replace(/\{\{\s*(page|pages)\s*\}\}/g, 'n')
-      : el.binding ? `{${el.binding}}` : el.text ?? '';
-  const fit = bound || stacked || el.label !== undefined ? { fontSize: el.fontSize ?? 10, wrap: stacked && !bound } : fitText(value, el);
-  const style: React.CSSProperties = {
-    fontFamily: fontStack(el.fontFamily),
-    fontSize: fit.fontSize * zoom,
-    fontWeight: el.bold ? 700 : 400,
-    fontStyle: el.italic ? 'italic' : undefined,
-    color: resolveColor(el.color, theme) ?? '#111111',
-    textAlign: el.alignment,
-    whiteSpace: fit.wrap ? 'pre-wrap' : 'pre'
-  };
-  const shown = bound ? <span className="b">{value}</span> : value || <span className="el-empty">Double-click to type</span>;
-  if (el.label !== undefined) {
-    return (
-      <span className="el-text labelled" style={style}>
-        <span style={{ color: '#555555', fontWeight: 400, fontStyle: 'normal', fontFamily: fontStack() }}>{el.label}</span>
-        <span className="el-value">{shown}</span>
-      </span>
-    );
-  }
-  return <span className={`el-text${bound ? ' clip' : ''}`} style={style}>{shown}</span>;
-}
-
-/** Typing directly on the sheet: Enter or Esc finishes, Shift+Enter starts a new line. Undo brings the old text back. */
-function InlineEditor({ el, zoom, theme, onDone }: { el: LayoutElement; zoom: number; theme?: Theme; onDone: (text: string) => void }) {
+/** Enter or Escape finishes, Shift+Enter starts a new line. Undo brings the old text back. */
+function InlineEditor({ el, color, list, onDone }: { el: LayoutElement; color: string; list: string | null; onDone: (text: string) => void }) {
   const [text, setText] = useState(el.text ?? '');
   const ref = useRef<HTMLTextAreaElement | null>(null);
+  const latest = useRef(text);
+  latest.current = text;
   const done = useRef(false);
-  useEffect(() => { ref.current?.focus(); ref.current?.select(); }, []);
-  const finish = () => { if (!done.current) { done.current = true; onDone(text); } };
+  const fs = el.fontSize ?? (el.type === 'CALLOUT' ? 10 : 10), note = el.type === 'CALLOUT', pad = note ? el.padding ?? 8 : isBoxed(el) ? el.padding ?? 0 : 0, side = note ? pad + (el.accentWidth ?? 3) : pad;
+  const line = note ? buildOf(el).line : lineStep(1, el), shift = topShift(el, line);
+  const finish = () => { if (!done.current) { done.current = true; onDone(latest.current); } };
+  const fit = () => { const n = ref.current; if (n) { n.style.height = '0'; n.style.height = `${n.scrollHeight}px`; if (!el.width) { n.style.width = '0'; n.style.width = `${Math.max(40, n.scrollWidth + 4)}px`; } } };
+  useLayoutEffect(fit, [text]);
+  useEffect(() => {
+    const n = ref.current!;
+    n.focus({ preventScroll: true });
+    n.select();
+    textCursor.insert = (add) => {
+      const a = n.selectionStart, b = n.selectionEnd, next = latest.current.slice(0, a) + add + latest.current.slice(b);
+      setText(next);
+      requestAnimationFrame(() => { n.focus(); n.setSelectionRange(a + add.length, a + add.length); });
+    };
+    textCursor.done = finish;
+    textCursor.list = list;
+    // while somebody looks for a field on the left the text stays open; a click anywhere else ends it
+    const outside = (e: PointerEvent) => { const at = e.target as HTMLElement; if (!n.contains(at) && !at.closest('[data-keep-editing]')) finish(); };
+    window.addEventListener('pointerdown', outside, true);
+    return () => { textCursor.insert = null; textCursor.done = null; textCursor.list = null; window.removeEventListener('pointerdown', outside, true); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <textarea
       ref={ref}
       className="inline-edit"
-      rows={Math.max(1, text.split('\n').length)}
+      aria-label={t('Text')}
+      rows={1}
       value={text}
+      wrap={el.width ? 'soft' : 'off'}
       style={{
-        fontFamily: fontStack(el.fontFamily), fontSize: (el.fontSize ?? 10) * zoom, fontWeight: el.bold ? 700 : 400,
-        fontStyle: el.italic ? 'italic' : undefined, color: resolveColor(el.color, theme) ?? '#111111', textAlign: el.alignment,
-        minWidth: Math.max(60, (el.width ?? 60) * zoom)
+        fontFamily: fontStack(el.fontFamily), fontSize: fs, fontWeight: el.bold ? 700 : 400, fontStyle: el.italic ? 'italic' : undefined, letterSpacing: el.letterSpacing || undefined,
+        color, background: isLight(color) ? 'rgba(24, 30, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)', textAlign: el.alignment, lineHeight: line, left: side, top: pad + shift * fs, width: el.width ? el.width - side - pad : 60
       }}
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
       onChange={(e) => setText(e.target.value)}
-      onBlur={finish}
+      onBlur={(e) => { if (!(e.relatedTarget as HTMLElement | null)?.closest?.('[data-keep-editing]')) finish(); }}
       onKeyDown={(e) => {
         e.stopPropagation();
         if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Escape') { e.preventDefault(); finish(); }
@@ -234,618 +82,560 @@ function InlineEditor({ el, zoom, theme, onDone }: { el: LayoutElement; zoom: nu
   );
 }
 
-/** What the pointer does on the sheet. The canvas decides, the views only report. */
+/* ── elements ───────────────────────────────────────────────────────────── */
+
+/** What the mouse does on the sheet. The canvas decides, the views only report. */
 interface Pointers {
   /** returns true when the item may be dragged */
   down: (e: React.PointerEvent, windowId: string, elementId?: string) => boolean;
   double: (windowId: string, elementId?: string) => void;
   menu: (e: React.MouseEvent, windowId: string, elementId?: string, col?: number) => void;
+  edited: (windowId: string, elementId: string, text: string) => void;
+  column: (windowId: string, col: number) => void;
+  columns: (windowId: string, columns: NonNullable<LayoutWindow['columns']>, gesture: string) => void;
+  itemHeight: (windowId: string, height: number, gesture: string) => void;
 }
 
-const ElementView = memo(function ElementView({ win, el, zoom, theme, selected, moving, editing, readOnly, pointers, onEdited }: {
-  win: LayoutWindow;
-  el: LayoutElement;
-  zoom: number;
-  theme?: Theme;
-  selected: boolean;
-  moving?: { dx: number; dy: number };
-  editing: boolean;
-  readOnly: boolean;
-  pointers: Pointers;
-  onEdited: (text: string) => void;
+const ElementView = memo(function ElementView({ win, r, scope, selected, dx, dy, editing, readOnly, pointers }: {
+  win: LayoutWindow; r: Ready; scope: unknown; selected: boolean; /** while it is being dragged */ dx?: number; dy?: number; editing: boolean; readOnly: boolean; pointers: Pointers;
 }) {
-  const abs = typeof el.x === 'number' && typeof el.y === 'number';
+  const s = useSheet(), { el } = r;
   const { listeners, setNodeRef } = useDraggable({ id: `el:${win.id}:${el.id}`, disabled: readOnly || editing });
-  const text = isTextual(el.type);
-  const fs = (el.fontSize ?? 10) * zoom;
-  const style: React.CSSProperties = {
-    ...(abs
-      ? { left: (el.x as number) * zoom, top: (el.y as number) * zoom, width: el.width ? el.width * zoom : undefined }
-      : text
-        ? { height: fs * 1.35, marginBottom: (win.type === 'TOTALS' && el.label !== undefined ? 4 : 2) * zoom }
-        : { marginBottom: 4 * zoom, width: el.width ? el.width * zoom : undefined }),
-    transform: moving ? `translate(${moving.dx * zoom}px, ${moving.dy * zoom}px)` : undefined
-  };
-  const box = { width: (el.width ?? 60) * zoom, height: (el.height ?? 30) * zoom };
+  const { w, h } = artSize(r), moving = dx !== undefined, turn = el.rotation && el.type !== 'POLYGON' ? `rotate(${el.rotation}deg)` : '';
   return (
     <div
       ref={setNodeRef}
       data-el={`${win.id}:${el.id}`}
       data-type={el.type}
-      className={`el${abs ? ' abs' : ''}${readOnly ? '' : ' draggable'}${selected ? ' selected' : ''}${moving ? ' moving' : ''}`}
-      style={style}
-      onPointerDown={(e) => {
-        e.stopPropagation();
-        if (pointers.down(e, win.id, el.id)) listeners?.onPointerDown(e);
+      data-w={w}
+      data-h={h}
+      data-r={turn ? el.rotation : undefined}
+      className={`el${readOnly ? '' : ' draggable'}${selected ? ' selected' : ''}${moving ? ' moving' : ''}${r.faded ? ' faded' : ''}${r.shown.state === 'empty' ? ' no-content' : ''}`}
+      style={{
+        left: el.x ?? 0, top: (el.y ?? 0) + r.dy, width: Math.max(1, w), height: Math.max(1, h),
+        transform: `${moving ? `translate(${dx}px, ${dy}px) ` : ''}${turn}` || undefined
       }}
+      onPointerDown={(e) => { e.stopPropagation(); if (pointers.down(e, win.id, el.id)) listeners?.onPointerDown(e); }}
       onDoubleClick={(e) => { e.stopPropagation(); pointers.double(win.id, el.id); }}
       onContextMenu={(e) => pointers.menu(e, win.id, el.id)}
     >
-      {editing ? (
-        <InlineEditor el={el} zoom={zoom} theme={theme} onDone={onEdited} />
-      ) : SHAPE_TYPES.includes(el.type) ? (
-        <ShapePreview el={el} zoom={zoom} theme={theme} />
-      ) : el.type === 'RECTANGLE' ? (
-        <div
-          className="rect-preview"
-          style={{
-            ...box,
-            border: el.borderWidth ? `${el.borderWidth * zoom}px ${el.borderStyle ?? 'solid'} ${resolveColor(el.borderColor, theme) ?? '#333'}` : undefined,
-            background: fillToCss(el.fill, theme),
-            borderRadius: (el.cornerRadius ?? 0) * zoom,
-            opacity: el.opacity
-          }}
-        />
-      ) : el.type === 'QR_CODE' || el.type === 'BARCODE' ? (
-        <span className={`code-ph ${el.type === 'QR_CODE' ? 'qr' : 'bar'}`} style={{ width: (el.width ?? el.height ?? 60) * zoom, height: (el.height ?? el.width ?? 60) * zoom }}>
-          <i aria-hidden="true" />
-          <span>{el.binding ? `{${el.binding}}` : el.text || (el.type === 'QR_CODE' ? 'QR code' : 'Barcode')}</span>
-        </span>
-      ) : el.type === 'IMAGE' ? (
-        el.assetId ? (
-          <img className="img-preview" draggable={false} src={`/api/v1/assets/${el.assetId}`} alt="" style={{ width: box.width, height: el.height ? box.height : undefined, objectFit: el.fit ?? 'fill', opacity: el.opacity }} />
-        ) : (
-          <span className="img-ph" style={box}><span>{el.binding || el.url ? `{${el.binding || el.url}}` : 'Image'}</span></span>
-        )
-      ) : el.type === 'LINE' ? (
-        <LinePreview el={el} zoom={zoom} theme={theme} />
-      ) : (
-        <TextContent el={el} zoom={zoom} theme={theme} stacked={!abs} />
-      )}
+      {editing ? <InlineEditor el={el} color={resolveColor(el.color, s.theme) ?? '#111111'} list={win.type === 'SUBFORM' ? win.binding ?? null : null} onDone={(text) => pointers.edited(win.id, el.id, text)} /> : <ElementArt r={r} scope={scope} />}
+      {(el.type === 'BACKGROUND' || el.type === 'PAGE_BORDER' || (el.type === 'WATERMARK' && el.fullPage)) && <span className="page-chip">{t(el.type === 'BACKGROUND' ? 'Page background' : el.type === 'WATERMARK' ? 'Watermark' : 'Page border')}</span>}
     </div>
   );
 });
 
-function LinePreview({ el, zoom, theme }: { el: LayoutElement; zoom: number; theme?: Theme }) {
-  const vertical = el.orientation === 'vertical';
-  const thick = Math.max(1, (el.thickness ?? (!vertical && el.height ? el.height : 1)) * zoom);
-  const line = `${thick}px ${el.lineStyle ?? 'solid'} ${resolveColor(el.color, theme) ?? '#333333'}`;
-  return <span className="line-prev" style={vertical ? { height: (el.height ?? 40) * zoom, borderLeft: line } : { width: (el.width ?? 100) * zoom, borderTop: line }} />;
+/** Moves something while the mouse button is down. */
+function follow(move: (e: PointerEvent) => void, end?: (e: PointerEvent) => void): void {
+  const up = (e: PointerEvent) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); end?.(e); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
 }
 
-/* ── Tables ─────────────────────────────────────────────────────────── */
-function TableView({ win, zoom, selectedCol, readOnly, pointers, onSelectColumn, onColumns }: {
-  win: LayoutWindow;
-  zoom: number;
-  selectedCol: number | null;
-  readOnly: boolean;
-  pointers: Pointers;
-  onSelectColumn: (windowId: string, col: number) => void;
-  onColumns: (windowId: string, columns: NonNullable<LayoutWindow['columns']>, gesture: string) => void;
-}) {
-  const cols = win.columns ?? [];
-  const total = cols.reduce((a, c) => a + (c.width || 60), 0) || 1;
-  const [renaming, setRenaming] = useState<number | null>(null);
-  const row = (win.rowHeight ?? 16) * zoom;
-  const cell = { height: row, padding: `${4 * zoom}px ${4 * zoom}px 0`, fontSize: 9 * zoom, fontFamily: fontStack() };
+/* ── tables ─────────────────────────────────────────────────────────────── */
 
-  /** Drags the border between column i and i+1. */
+function TableView({ win, zoom, selectedCol, readOnly, pointers }: { win: LayoutWindow; zoom: number; selectedCol: number | null; readOnly: boolean; pointers: Pointers }) {
+  const table = useTable(win), cols = win.columns ?? [], [renaming, setRenaming] = useState<number | null>(null);
+  const body = Math.min(win.height, table.end), total = cols.reduce((a, c) => a + (c.width || 60), 0) || 1;
+
+  /** Drags the border between two columns; the others keep their width. */
   const startColResize = (e: React.PointerEvent, i: number) => {
-    e.stopPropagation();
-    e.preventDefault();
-    const x0 = e.clientX, a = cols[i].width || 60, b = cols[i + 1].width || 60;
-    const perPx = total / (win.width * zoom);
-    const gesture = `col:${win.id}:${i}:${e.timeStamp}`;
-    const move = (ev: PointerEvent) => {
-      const d = Math.round(Math.max(10 - a, Math.min(b - 10, (ev.clientX - x0) * perPx)));
-      onColumns(win.id, cols.map((c, j) => (j === i ? { ...c, width: a + d } : j === i + 1 ? { ...c, width: b - d } : c)), gesture);
-    };
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    e.stopPropagation(); e.preventDefault();
+    const x0 = e.clientX, a = cols[i].width || 60, b = cols[i + 1].width || 60, per = total / (win.width * zoom), gesture = `col:${win.id}:${i}:${e.timeStamp}`;
+    follow((ev) => {
+      const d = round2(Math.max(10 - a, Math.min(b - 10, (ev.clientX - x0) * per)));
+      pointers.columns(win.id, cols.map((c, j) => (j === i ? { ...c, width: round2(a + d) } : j === i + 1 ? { ...c, width: round2(b - d) } : c)), gesture);
+    });
   };
-  let edge = 0;
+  let x = 0;
   return (
     <>
-      <table className="tbl-preview">
-        <colgroup>{cols.map((c, i) => <col key={i} style={{ width: `${((c.width || 60) / total) * 100}%` }} />)}</colgroup>
-        <thead>
-          <tr>
-            {cols.map((c, i) => (
-              <th
-                key={i}
-                data-col={i}
-                style={{ ...cell, textAlign: c.align }}
-                className={selectedCol === i ? 'col-sel' : 'col-click'}
-                title={readOnly ? undefined : 'Click to select the column, double-click to rename it. Drag a field from the Data tab here to show it.'}
-                onClick={(e) => { e.stopPropagation(); onSelectColumn(win.id, i); }}
-                onDoubleClick={(e) => { e.stopPropagation(); if (!readOnly) setRenaming(i); }}
-                onContextMenu={(e) => pointers.menu(e, win.id, undefined, i)}
-              >
-                {renaming === i ? (
-                  <input
-                    className="col-rename"
-                    autoFocus
-                    defaultValue={c.label}
-                    onFocus={(e) => e.target.select()}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onBlur={(e) => { setRenaming(null); if (e.target.value !== c.label) onColumns(win.id, cols.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)), `rename:${e.timeStamp}`); }}
-                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') (e.target as HTMLInputElement).value = c.label; if (e.key === 'Enter' || e.key === 'Escape') (e.target as HTMLInputElement).blur(); }}
-                  />
-                ) : c.label || <span className="el-empty">Column {i + 1}</span>}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            {cols.map((c, i) => (
-              <td
-                key={i}
-                data-col={i}
-                style={{ ...cell, textAlign: c.align ?? (/^(currency|number|percentage)$/.test(c.format ?? '') ? 'right' : undefined) }}
-                className={selectedCol === i ? 'col-sel' : 'col-click'}
-                onClick={(e) => { e.stopPropagation(); onSelectColumn(win.id, i); }}
-                onContextMenu={(e) => pointers.menu(e, win.id, undefined, i)}
-              >{c.subtable ? '⊞ ' : ''}{c.binding ? `{${c.binding}}` : <span className="el-empty">no field</span>}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-      {!readOnly && cols.slice(0, -1).map((c, i) => {
-        edge += ((c.width || 60) / total) * 100;
-        return <span key={i} className="col-edge" style={{ left: `${edge}%`, height: 2 * row }} title="Drag to change the column widths" onPointerDown={(e) => startColResize(e, i)} />;
-      })}
+      <TableArt win={win} table={table} />
+      <div className="tbl-hit" data-head={table.head} style={{ height: body }}>
+        {cols.map((c, i) => {
+          const left = x, w = table.widths[i];
+          x += w;
+          return (
+            <div
+              key={i} data-col={i} className={`tbl-col${selectedCol === i ? ' on' : ''}`} style={{ left, width: w }}
+              onClick={(e) => { e.stopPropagation(); pointers.column(win.id, i); }}
+              onDoubleClick={(e) => { e.stopPropagation(); if (!readOnly) setRenaming(i); }}
+              onContextMenu={(e) => pointers.menu(e, win.id, undefined, i)}
+            >
+              {renaming === i && (
+                <input
+                  className="col-rename" autoFocus defaultValue={c.label} aria-label={t('Title of the column')}
+                  style={{ height: Math.max(14, table.head || 16), fontFamily: fontStack(win.tableStyle?.fontFamily), textAlign: c.align }}
+                  onFocus={(e) => e.target.select()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                  onBlur={(e) => { setRenaming(null); if (e.target.value !== c.label) pointers.columns(win.id, cols.map((k, j) => (j === i ? { ...k, label: e.target.value } : k)), `rename:${e.timeStamp}`); }}
+                  onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') (e.target as HTMLInputElement).value = c.label; if (e.key === 'Enter' || e.key === 'Escape') (e.target as HTMLInputElement).blur(); }}
+                />
+              )}
+              {!readOnly && i < cols.length - 1 && <span className="col-edge" onPointerDown={(e) => startColResize(e, i)} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} />}
+            </div>
+          );
+        })}
+      </div>
+      {table.hidden > 0 && <span className={`tbl-more${win.grow ? '' : ' bad'}${win.flow ? ' under' : ''}`}>{win.grow ? tn(table.hidden, '{n} more row follows in the PDF', '{n} more rows follow in the PDF') : tn(table.hidden, '{n} more row does not fit and will be missing', '{n} more rows do not fit and will be missing')}</span>}
     </>
   );
 }
 
-/* ── Window on the sheet ────────────────────────────────────────────── */
-function WindowView({ win, zoom, theme, selected, selectedKeys, drag, editKey, readOnly, pointers, onEdited, selectedCol, onSelectColumn, onColumns, onItemHeight }: {
+/* ── sections ───────────────────────────────────────────────────────────── */
+
+const NO_ELEMENTS: readonly string[] = [];
+
+const WindowView = memo(function WindowView({ win, zoom, backdrop, selected, selectedEls, moving, movingEls, dx, dy, into, editing, readOnly, pointers, selectedCol }: {
   win: LayoutWindow;
   zoom: number;
-  theme?: Theme;
+  /** as large as the page: everything passes through it */
+  backdrop: boolean;
   selected: boolean;
-  selectedKeys: Set<string>;
-  drag: DragView | null;
-  editKey: string | null;
+  /** IDs of the selected elements, joined: compared by value */
+  selectedEls: string;
+  /** the section itself is being dragged */
+  moving: boolean;
+  /** elements of this section that are being dragged, and how far */
+  movingEls: string;
+  dx?: number;
+  dy?: number;
+  into: boolean;
+  editing: string | null;
   readOnly: boolean;
   pointers: Pointers;
-  onEdited: (windowId: string, elementId: string, text: string) => void;
   selectedCol: number | null;
-  onSelectColumn: (windowId: string, col: number) => void;
-  onColumns: (windowId: string, columns: NonNullable<LayoutWindow['columns']>, gesture: string) => void;
-  onItemHeight: (windowId: string, height: number, gesture: string) => void;
 }) {
+  const s = useSheet(), { item: shown, faded } = withRules(win, s.data, s), list = win.type === 'SUBFORM';
   const { listeners, setNodeRef } = useDraggable({ id: `win:${win.id}`, disabled: readOnly || !!win.locked });
-  const move = drag?.moving;
-  const moving = move?.keys.has(`w:${win.id}`) ? move : undefined;
-  const holdsMoving = !!move && childrenOf(win).some((e) => move.keys.has(`e:${win.id}:${e.id}`));
-  const itemH = win.type === 'SUBFORM' ? subformItemHeight(win) * zoom : 0;
-  const pad = win.type === 'TABLE' || win.type === 'SUBFORM' ? 0 : (win.padding ?? 0) * zoom;
+  const entries = list ? rowsOf(win, s) : [], scope = list ? entries[0] ?? {} : s.data;
+  const names = s.names || (list && !entries.length);
+  const chosen = selectedEls ? selectedEls.split('|') : NO_ELEMENTS, dragged = movingEls ? movingEls.split('|') : NO_ELEMENTS;
+  // the entries stand in lines, and with long texts a line may be higher than the others
+  const itemH = list ? subformItemHeight(win) : 0, itemW = contentWidth(win), lineOf = useMemo(() => (list ? listLines(win, s, win.height) : []), [list, win, s]), count = Math.max(1, Math.min(120, entries.length, lineOf.length * perRow(win)));
+  // side by side the boxes of a line have the same height
+  const ends = useMemo(() => (win.flow && list && !names && perRow(win) > 1 ? lineOf.map((_, l) => boxEnds(entries.slice(l * perRow(win), (l + 1) * perRow(win)).map((e) => ready(win, e, s)))) : []), [win, s, list, names, lineOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => (win.type === 'TABLE' ? [] : withEnds(ready(win, scope, names ? { ...s, names } : s), ends[0])), [win, scope, s, names, ends]), lines = stackLines(win, items);
+  const spot = (i: number) => { const line = lineOf[Math.floor(i / perRow(win))] ?? { top: 0, height: itemH }; return { x: entryAt(win, i).x, y: line.top, height: line.height }; };
+  const empty = win.type !== 'TABLE' && !childrenOf(win).length, beyond = useMemo(() => !names && growsWithText(win) && cutTexts(win, s).length > 0, [win, s, names]);
+  const through = win.auto || backdrop || win.locked;
 
   const startItemResize = (e: React.PointerEvent) => {
-    e.stopPropagation();
-    const y0 = e.clientY, h0 = subformItemHeight(win), gesture = `item:${win.id}:${e.timeStamp}`;
-    const onMove = (ev: PointerEvent) => onItemHeight(win.id, Math.max(8, Math.min(win.height, Math.round(h0 + (ev.clientY - y0) / zoom))), gesture);
-    const up = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', up);
+    e.stopPropagation(); e.preventDefault();
+    const y0 = e.clientY, gesture = `item:${win.id}:${e.timeStamp}`;
+    follow((ev) => pointers.itemHeight(win.id, Math.max(8, Math.min(win.flow ? Infinity : win.height, toGrid(itemH + (ev.clientY - y0) / zoom, false))), gesture));
   };
+  const separator = ({ x, y, height }: { x: number; y: number; height: number }) => win.itemSeparator && <i className="item-line" style={{ left: x, width: itemW, top: y + height - 1, background: resolveColor(win.itemSeparator === true ? '#dddddd' : win.itemSeparator, s.theme) ?? '#dddddd' }} />;
 
   return (
     <div
       ref={setNodeRef}
       data-window={win.id}
-      className={`win t-${win.type}${selected ? ' selected' : ''}${win.type !== 'TABLE' && !childrenOf(win).length ? ' is-empty' : ''}${moving ? ' moving' : ''}${holdsMoving ? ' holds-moving' : ''}${drag?.into === win.id ? ' drop-into' : ''}${win.locked ? ' locked' : ''}`}
-      style={{
-        left: win.x * zoom,
-        top: win.y * zoom,
-        width: win.width * zoom,
-        height: win.height * zoom,
-        background: resolveColor(win.background, theme),
-        borderRadius: win.cornerRadius ? win.cornerRadius * zoom : undefined,
-        transform: moving ? `translate(${moving.dx * zoom}px, ${moving.dy * zoom}px)` : undefined
-      }}
-      onPointerDown={(e) => {
-        e.stopPropagation();
-        if (pointers.down(e, win.id)) listeners?.onPointerDown(e);
-      }}
+      className={`win t-${win.type}${win.auto ? ' auto' : ''}${win.flow ? ' flow' : ''}${through ? ' through' : ''}${selected ? ' selected' : ''}${chosen.length ? ' active' : ''}${editing ? ' typing' : ''}${empty ? ' is-empty' : ''}${moving ? ' moving' : ''}${dragged.length ? ' holds-moving' : ''}${into ? ' drop-into' : ''}${faded ? ' faded' : ''}${win.y * zoom < 20 ? ' tag-inside' : ''}`}
+      style={{ left: win.x, top: win.y, width: win.width, height: win.height, transform: moving ? `translate(${dx}px, ${dy}px)` : undefined }}
+      onPointerDown={(e) => { e.stopPropagation(); if (pointers.down(e, win.id)) listeners?.onPointerDown(e); }}
       onDoubleClick={(e) => { e.stopPropagation(); pointers.double(win.id); }}
       onContextMenu={(e) => pointers.menu(e, win.id)}
     >
-      {win.borderWidth ? <span className="win-frame" style={{ boxShadow: `inset 0 0 0 ${Math.max(1, win.borderWidth * zoom)}px ${resolveColor(win.borderColor, theme) ?? '#333'}`, borderRadius: 'inherit' }} /> : null}
-      <span className="win-tag">
-        {win.id} · {win.name || typeName(win.type)}
-        {win.repeatOnEveryPage ? ' · every page' : win.lastPageOnly ? ' · last page' : ''}
-        {win.locked ? ' 🔒' : ''}
-        {win.visibleIf ? ' 👁' : ''}
-      </span>
-      <div className={`win-body${win.type === 'FOOTER' ? ' one-line' : ''}`} style={{ padding: pad, paddingTop: win.type === 'FOOTER' ? pad + 4 * zoom : pad }}>
-        {win.type === 'TABLE' ? (
-          <TableView win={win} zoom={zoom} selectedCol={selectedCol} readOnly={readOnly} pointers={pointers} onSelectColumn={onSelectColumn} onColumns={onColumns} />
-        ) : (
-          childrenOf(win).map((el) => {
-            const key = `e:${win.id}:${el.id}`;
-            return (
-              <ElementView
-                key={el.id}
-                win={win}
-                el={el}
-                zoom={zoom}
-                theme={theme}
-                selected={selectedKeys.has(key)}
-                moving={move?.keys.has(key) ? move : undefined}
-                editing={editKey === key}
-                readOnly={readOnly}
-                pointers={pointers}
-                onEdited={(text) => onEdited(win.id, el.id, text)}
-              />
-            );
-          })
-        )}
-        {win.type === 'SUBFORM' && (
-          <>
-            {Array.from({ length: Math.max(0, Math.min(30, Math.ceil((win.height * zoom) / itemH) - 1)) }, (_, i) => (
-              <span key={i} className="item-rest" style={{ top: itemH * (i + 1), height: itemH }}>{i === 0 ? `repeats for every entry in {${win.binding ?? '…'}}` : ''}</span>
-            ))}
-            {!readOnly && <span className="item-edge" style={{ top: itemH }} title="Drag to change the height of one item" onPointerDown={startItemResize} />}
-          </>
-        )}
+      {(shown.background || (shown.borderWidth ?? 0) > 0) && (
+        <svg className="art" width={win.width} height={win.height}><rect width={win.width} height={win.height} rx={shown.cornerRadius ?? 0} fill={resolveColor(shown.background, s.theme) ?? 'none'} stroke={shown.borderWidth ? resolveColor(shown.borderColor, s.theme) ?? '#333333' : 'none'} strokeWidth={shown.borderWidth} /></svg>
+      )}
+      {!win.auto && (
+        <span className="win-tag">
+          <Icon name={win.type === 'HEADER' ? 'header' : win.type === 'FOOTER' ? 'footer' : win.type === 'TABLE' ? 'table' : win.type === 'TOTALS' ? 'totals' : list ? 'list' : 'section'} size={12} />
+          {win.name || t(sectionName(win))}
+          {win.repeatOnEveryPage && <small>{t('every page')}</small>}
+          {win.lastPageOnly && <small>{t('last page')}</small>}
+          {win.locked && <Icon name="lock" size={11} />}
+          {(win.visibleIf || win.rules?.length) && <Icon name="condition" size={11} />}
+        </span>
+      )}
+      <div className="win-body">
+        {lines.length > 0 && <svg className="art" width={win.width} height={win.height}>{lines.map((l, i) => <path key={i} d={`M${l.x} ${l.y}h${l.w}`} stroke={l.color} strokeWidth={l.thick} />)}</svg>}
+        {win.type === 'TABLE' ? <TableView win={win} zoom={zoom} selectedCol={selectedCol} readOnly={readOnly} pointers={pointers} /> : items.map((r) => (
+          <ElementView key={r.el.id} win={win} r={r} scope={scope} selected={chosen.includes(r.el.id)} dx={dragged.includes(r.el.id) ? dx : undefined} dy={dragged.includes(r.el.id) ? dy : undefined} editing={editing === r.el.id} readOnly={readOnly} pointers={pointers} />
+        ))}
+        {empty && <span className="empty-note">{list ? t('Drop the fields of one entry here') : t('Drop something here')}</span>}
+        {list && !names && Array.from({ length: count - 1 }, (_, i) => <ItemCopy key={i} win={win} entry={entries[i + 1]} ends={ends[Math.floor((i + 1) / perRow(win))]} x={spot(i + 1).x} y={spot(i + 1).y} />)}
+        {list && Array.from({ length: count }, (_, i) => <span key={`l${i}`}>{separator(spot(i))}</span>)}
+        {list && perRow(win) > 1 && <i className="item-frame" style={{ width: itemW, height: spot(0).height }} />}
+        {list && !readOnly && <span className="item-edge" style={{ top: itemH, width: itemW }} data-tip={t('Drag to change the height of one entry')} onPointerDown={startItemResize} />}
       </div>
+      {beyond && <span className="tbl-more bad">{t('No room for more: the last lines are missing in the PDF')}</span>}
+      {list && entries.length > count && <span className={`tbl-more${win.grow ? '' : ' bad'}${win.flow ? ' under' : ''}`}>{win.grow ? tn(entries.length - count, '{n} more entry follows in the PDF', '{n} more entries follow in the PDF') : tn(entries.length - count, '{n} more entry does not fit and will be missing', '{n} more entries do not fit and will be missing')}</span>}
     </div>
   );
-}
+});
 
-/* ── Selection frame with handles, drawn above everything ───────────── */
-type Rect = { left: number; top: number; width: number; height: number };
+/** The second, third ... entry of a repeating list, as it will be printed. */
+const ItemCopy = memo(function ItemCopy({ win, entry, ends, x, y }: { win: LayoutWindow; entry: unknown; ends?: Record<string, number>; x: number; y: number }) {
+  const s = useSheet(), items = useMemo(() => withEnds(ready(win, entry, s), ends), [win, entry, s, ends]);
+  return (
+    <div className="item-copy" style={{ left: x, top: y }}>
+      {items.filter((r) => !r.faded && typeof r.el.x === 'number').map((r) => { const { w, h } = artSize(r); return <div key={r.el.id} className="el" style={{ left: r.el.x, top: (r.el.y ?? 0) + r.dy, width: w, height: h, transform: r.el.rotation && r.el.type !== 'POLYGON' ? `rotate(${r.el.rotation}deg)` : undefined }}><ElementArt r={r} scope={entry} /></div>; })}
+    </div>
+  );
+});
+
+/* ── the frame around what is selected, drawn above everything ──────────── */
+
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
 export type Handle = (typeof HANDLES)[number];
-
+const WIDTH_ONLY: readonly Handle[] = ['w', 'e']; // the rows decide how high it is
 function handlesFor(el?: LayoutElement): readonly Handle[] {
   if (!el) return HANDLES;
   if (el.type === 'LINE') return el.orientation === 'vertical' ? ['n', 's'] : ['w', 'e'];
-  if (isTextual(el.type)) return ['w', 'e']; // the height follows from the text
+  if (isTextual(el.type) && !(isBoxed(el) && el.height)) return ['nw', 'ne', 'e', 'se', 'sw', 'w']; // the height follows from the text; corners change its size
   return HANDLES;
 }
+/** In page coordinates; x and y are the upper left corner before the rotation. */
+type Frame = Box & { turn: number; section: boolean };
 
-function SelectionFrames({ sheet, keys, handles, deps, onResizeStart }: {
-  sheet: React.RefObject<HTMLDivElement>;
-  keys: string[];
-  handles: readonly Handle[];
-  deps: unknown[];
-  onResizeStart: (e: React.PointerEvent, h: Handle, rect: Rect) => void;
-}) {
-  const [rects, setRects] = useState<Rect[]>([]);
-  // measured from the page, so it is right for stacked elements and texts without a size, too
-  useLayoutEffect(() => {
-    const base = sheet.current?.getBoundingClientRect();
-    if (!base) return;
-    const next = keys.flatMap((k) => {
-      const node = sheet.current!.querySelector(k.startsWith('w:') ? `[data-window="${k.slice(2)}"]` : `[data-el="${k.slice(2)}"]`);
-      if (!node) return [];
-      const r = node.getBoundingClientRect();
-      return [{ left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height }];
-    });
-    setRects((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys.join(), ...deps]);
-  return (
-    <>
-      {rects.map((r, i) => (
-        <div key={i} className={`sel-frame${keys[i]?.startsWith('w:') ? ' of-window' : ''}`} style={r}>
-          {rects.length === 1 && handles.map((h) => (
-            <span key={h} className={`resize-handle ${h}`} title="Drag to resize (Shift keeps or frees the proportions)" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); onResizeStart(e, h, r); }} />
-          ))}
-        </div>
-      ))}
-    </>
-  );
+function measureFrames(sheet: HTMLElement, keys: string[], zoom: number): Frame[] {
+  const base = sheet.getBoundingClientRect();
+  return keys.flatMap((k) => {
+    const section = k.startsWith('w:'), node = sheet.querySelector<HTMLElement>(section ? `[data-window="${k.slice(2)}"]` : `[data-el="${CSS.escape(k.slice(2)).replace(/\\:/g, ':')}"]`);
+    if (!node) return [];
+    const r = node.getBoundingClientRect(), cx = (r.left + r.width / 2 - base.left) / zoom, cy = (r.top + r.height / 2 - base.top) / zoom;
+    const turn = Number(node.dataset.r ?? 0), w = turn ? Number(node.dataset.w) : r.width / zoom, h = turn ? Number(node.dataset.h) : section ? r.height / zoom : Number(node.dataset.h);
+    return [{ x: cx - w / 2, y: turn || section ? cy - h / 2 : (r.top - base.top) / zoom, w, h, turn, section }];
+  });
 }
 
-/* ── Canvas ─────────────────────────────────────────────────────────── */
-export type ResizePatch = { x: number; y: number; width: number; height: number };
+export type ResizePatch = { x: number; y: number; width: number; height: number; /** the sides that were dragged */ across: boolean; down: boolean; /** corner of a text: size of the letters */ scale?: number };
 type Marquee = { x0: number; y0: number; x1: number; y1: number; additive: boolean; moved: boolean; inside?: string };
 
-export function Canvas({
-  layout, zoom, grid, drag, currentPage, paintMode, repositionMode, selection, selectedKeys, editKey, readOnly, colTarget,
-  onPress, onDouble, onMenu, onEdited, onMarquee, onGuidesChange, onSheetClick, onClear, onResize, onSelectColumn, onColumns, onItemHeight, onZoom, onMoveSheet, registerSheet
-}: {
+export interface CanvasActions {
+  /** mouse button went down on an item; returns false if it must not be dragged */
+  press: (e: React.PointerEvent, windowId: string, elementId?: string) => boolean;
+  double: (windowId: string, elementId?: string) => void;
+  menu: (at: { x: number; y: number }, windowId?: string, elementId?: string, col?: number) => void;
+  edited: (windowId: string, elementId: string, text: string) => void;
+  marquee: (rect: Box, additive: boolean, inside?: string) => void;
+  guides: (guides: { v?: number[]; h?: number[] }) => void;
+  clear: () => void;
+  resize: (windowId: string, elementId: string | undefined, patch: ResizePatch, gesture: string) => void;
+  rotate: (windowId: string, elementId: string, angle: number, gesture: string) => void;
+  column: (windowId: string, col: number) => void;
+  columns: (windowId: string, columns: NonNullable<LayoutWindow['columns']>, gesture: string) => void;
+  itemHeight: (windowId: string, height: number, gesture: string) => void;
+  zoom: (zoom: number) => void;
+  /** pictures from the computer were dropped */
+  files: (files: File[], at: { x: number; y: number }) => void;
+}
+
+export function Canvas({ layout, zoom, grid, outlines, drag, currentPage, painting, selection, selectedKeys, editKey, readOnly, colTarget, actions, registerSheet, children }: {
   layout: Layout;
   zoom: number;
   grid: boolean;
+  /** faint lines around the sections */
+  outlines: boolean;
   drag: DragView | null;
   currentPage: number;
-  paintMode?: boolean;
-  repositionMode?: boolean;
+  /** the fill tool is on: a click on the empty page colours it */
+  painting: (() => void) | null;
   selection: Selection;
   selectedKeys: Set<string>;
   /** element whose text is being typed on the sheet */
   editKey: string | null;
   readOnly: boolean;
   colTarget: { windowId: string; col: number } | null;
-  /** mouse button went down on an item; returns false if it must not be dragged */
-  onPress: (e: React.PointerEvent, windowId: string, elementId?: string) => boolean;
-  onDouble: (windowId: string, elementId?: string) => void;
-  onMenu: (at: { x: number; y: number }, windowId?: string, elementId?: string, col?: number) => void;
-  onEdited: (windowId: string, elementId: string, text: string) => void;
-  onMarquee: (rect: { x: number; y: number; w: number; h: number }, additive: boolean, inside?: string) => void;
-  onGuidesChange: (guides: { v?: number[]; h?: number[] }) => void;
-  onSheetClick?: () => void;
-  onClear: () => void;
-  onResize: (windowId: string, elementId: string | undefined, patch: ResizePatch, gesture: string) => void;
-  onSelectColumn: (windowId: string, col: number) => void;
-  onColumns: (windowId: string, columns: NonNullable<LayoutWindow['columns']>, gesture: string) => void;
-  onItemHeight: (windowId: string, height: number, gesture: string) => void;
-  onZoom: (zoom: number) => void;
-  onMoveSheet: (x: number, y: number) => void;
+  actions: CanvasActions;
   registerSheet: (el: HTMLDivElement | null) => void;
+  /** lies above the page, e.g. the first steps on an empty one */
+  children?: React.ReactNode;
 }) {
-  const page = pageDims(layout);
+  const page = pageDims(layout), margin = pageMargin(layout), unit = useUnit(), theme = layout.theme;
   const watermark = pageWatermark(layout.page);
-  const sheetRef = useRef<HTMLDivElement | null>(null);
-  const deskRef = useRef<HTMLDivElement | null>(null);
-  const panning = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null), deskRef = useRef<HTMLDivElement | null>(null);
   const [marquee, setMarquee] = useState<Marquee | null>(null);
-  const marqueeRef = useRef<Marquee | null>(null);
   const [lines, setLines] = useState<{ v?: number; h?: number } | null>(null); // alignment lines while resizing
+  const [busy, setBusy] = useState<'resize' | 'rotate' | null>(null);
+  const [guide, setGuide] = useState<{ axis: 'v' | 'h'; pos: number | null; index: number | null } | null>(null);
+  const [fileOver, setFileOver] = useState(false);
+  const [frames, setFrames] = useState<Frame[]>([]);
 
   useEffect(() => { registerSheet(sheetRef.current); return () => registerSheet(null); }, [registerSheet]);
 
-  // uploaded fonts, so the sheet shows them like the PDF
-  useEffect(() => {
-    for (const f of layout.fonts ?? []) {
-      if ([...document.fonts].some((x) => x.family.replace(/['"]/g, '') === f.name)) continue;
-      const face = new FontFace(f.name, `url(/api/v1/assets/${f.assetId})`);
-      document.fonts.add(face);
-      face.load().catch(() => document.fonts.delete(face));
-    }
-  }, [layout.fonts]);
-
-  const toPage = (clientX: number, clientY: number) => {
+  const toPage = useCallback((clientX: number, clientY: number) => {
     const r = sheetRef.current!.getBoundingClientRect();
     return { x: (clientX - r.left) / zoom, y: (clientY - r.top) / zoom };
-  };
+  }, [zoom]);
 
-  /* Resizing from any side. Edges snap to the grid and to other edges. */
+  // measured from the page, so the frame is right for stacked elements and for texts that grew
+  const keys = [...selectedKeys].join('\n');
+  const sheetData = useSheet();
+  useLayoutEffect(() => {
+    if (!sheetRef.current) return;
+    const next = keys && !editKey ? measureFrames(sheetRef.current, keys.split('\n'), zoom) : [];
+    setFrames((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+  }, [keys, layout, zoom, drag, currentPage, editKey, sheetData]);
+
+  /* ── resizing and turning ── */
   const selWin = selection ? layout.windows.find((w) => w.id === selection.windowId) : undefined;
   const selEl = selection?.kind === 'element' && selWin ? childrenOf(selWin).find((e) => e.id === selection.elementId) : undefined;
-  const startResize = (e: React.PointerEvent, h: Handle, rect: Rect) => {
-    if (!selWin) return;
-    const win = selWin, el = selEl;
-    const area = el ? { x: win.x, y: win.y, w: win.width, h: contentHeight(win) } : { x: 0, y: 0, w: page.width, h: page.height };
-    const start = { x: rect.left / zoom, y: rect.top / zoom, w: rect.width / zoom, h: rect.height / zoom };
+  const startResize = (e: React.PointerEvent, h: Handle, f: Frame) => {
+    if (!selWin || e.button !== 0) return;
+    e.stopPropagation(); e.preventDefault();
+    const win = selWin, el = selEl, gesture = `resize:${e.timeStamp}`, x0 = e.clientX, y0 = e.clientY;
+    const corner = h.length === 2, letters = !!el && corner && isTextual(el.type) && !(isBoxed(el) && el.height);
+    const keep = corner && (letters || ['IMAGE', 'QR_CODE', 'ICON'].includes(el?.type ?? '')), ratio = f.h > 0 ? f.w / f.h : 1;
+    const min = { w: Math.min(f.w, el ? 3 : 20), h: el?.type === 'LINE' ? 0 : Math.min(f.h, el ? 1 : 10) }, origin = el ? { x: win.x, y: win.y } : { x: 0, y: 0 };
+    const area = el && !win.auto ? { x: win.x, y: win.y, w: contentWidth(win), h: contentHeight(win) } : { x: 0, y: pageTop(win, page.height), w: page.width, h: page.height };
     const snapTo = el ? elementLines(layout, win, area.h, new Set([el.id])) : windowLines(layout, page, currentPage, new Set([win.id]));
-    const origin = el ? win : { x: 0, y: 0 };
-    const min = el ? { w: 5, h: 1 } : { w: 20, h: 15 };
-    const ratio = start.h > 0 ? start.w / start.h : 1;
-    const corner = h.length === 2;
-    const proportional = corner && (el?.type === 'IMAGE' || el?.type === 'QR_CODE');
-    const gesture = `resize:${e.timeStamp}`;
-    const x0 = e.clientX, y0 = e.clientY;
-    const move = (ev: PointerEvent) => {
-      const dx = (ev.clientX - x0) / zoom, dy = (ev.clientY - y0) / zoom;
-      let { x, y } = start;
-      let right = start.x + start.w, bottom = start.y + start.h;
-      const hit: { v?: number; h?: number } = {};
-      const tol = 5 / zoom;
-      if (h.includes('e')) { const s = snapEdge(right + dx, snapTo.v, tol, grid, origin.x); right = Math.min(area.x + area.w, Math.max(x + min.w, s.pos)); hit.v = s.line; }
-      if (h.includes('w')) { const s = snapEdge(x + dx, snapTo.v, tol, grid, origin.x); x = Math.max(area.x, Math.min(right - min.w, s.pos)); hit.v = s.line; }
-      if (h.includes('s')) { const s = snapEdge(bottom + dy, snapTo.h, tol, grid, origin.y); bottom = Math.min(area.y + area.h, Math.max(y + min.h, s.pos)); hit.h = s.line; }
-      if (h.includes('n')) { const s = snapEdge(y + dy, snapTo.h, tol, grid, origin.y); y = Math.max(area.y, Math.min(bottom - min.h, s.pos)); hit.h = s.line; }
-      if (corner && proportional !== ev.shiftKey) {
-        const w = right - x, height = Math.min(w / ratio, h.includes('n') ? bottom - area.y : area.y + area.h - y);
-        if (h.includes('n')) y = bottom - height; else bottom = y + height;
-        if (h.includes('w')) x = right - height * ratio; else right = x + height * ratio;
+    const rad = (f.turn * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad), grown = el ? f.y - win.y - (el.y ?? 0) : 0; // moved down by a text above
+    setBusy('resize');
+    follow((ev) => {
+      let dx = (ev.clientX - x0) / zoom, dy = (ev.clientY - y0) / zoom;
+      let left = f.x, top = f.y, right = f.x + f.w, bottom = f.y + f.h;
+      const hit: { v?: number; h?: number } = {}, tol = 5 / zoom, snap = grid && !ev.altKey;
+      if (f.turn) {
+        // along the axes of the element; the opposite side stays where it is
+        [dx, dy] = [dx * cos + dy * sin, dy * cos - dx * sin];
+        if (h.includes('e')) right = Math.max(left + min.w, right + dx);
+        if (h.includes('w')) left = Math.min(right - min.w, left + dx);
+        if (h.includes('s')) bottom = Math.max(top + min.h, bottom + dy);
+        if (h.includes('n')) top = Math.min(bottom - min.h, top + dy);
+      } else {
+        if (h.includes('e')) { const p = snapEdge(right + dx, snapTo.v, tol, snap, origin.x); right = Math.min(Math.max(area.x + area.w, f.x + f.w), Math.max(left + min.w, p.pos)); hit.v = p.line; }
+        if (h.includes('w')) { const p = snapEdge(left + dx, snapTo.v, tol, snap, origin.x); left = Math.max(Math.min(area.x, f.x), Math.min(right - min.w, p.pos)); hit.v = p.line; }
+        if (!letters && h.includes('s')) { const p = snapEdge(bottom + dy, snapTo.h, tol, snap, origin.y); bottom = Math.min(Math.max(area.y + area.h, f.y + f.h), Math.max(top + min.h, p.pos)); hit.h = p.line; }
+        if (!letters && h.includes('n')) { const p = snapEdge(top + dy, snapTo.h, tol, snap, origin.y); top = Math.max(Math.min(area.y, f.y), Math.min(bottom - min.h, p.pos)); hit.h = p.line; }
+      }
+      if (corner && keep !== ev.shiftKey) {
+        // in proportion, and not higher than there is room
+        const room = letters || f.turn ? Infinity : h.includes('n') ? bottom - Math.min(area.y, f.y) : Math.max(area.y + area.h, f.y + f.h) - top;
+        const width = Math.max(min.w, min.h * ratio, Math.min(right - left, room * ratio));
+        if (h.includes('w')) left = right - width; else right = left + width;
+        if (h.includes('n')) top = bottom - width / ratio; else bottom = top + width / ratio;
         hit.h = undefined;
       }
+      const w = right - left, height = bottom - top;
+      if (f.turn) {
+        // the centre moves half as far as the dragged corner, turned back into the page
+        const mx = (left + right) / 2 - (f.x + f.w / 2), my = (top + bottom) / 2 - (f.y + f.h / 2);
+        left = f.x + f.w / 2 + mx * cos - my * sin - w / 2; top = f.y + f.h / 2 + mx * sin + my * cos - height / 2;
+      }
       setLines(hit);
-      onResize(win.id, el?.id, { x: Math.round(x - origin.x), y: Math.round(y - origin.y), width: Math.round(right - x), height: Math.round(bottom - y) }, gesture);
-    };
-    const up = () => { setLines(null); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+      actions.resize(win.id, el?.id, { x: round2(left - origin.x), y: round2(top - origin.y - grown), width: round2(Math.max(1, w)), height: round2(Math.max(0, height)), across: /[ew]/.test(h), down: /[ns]/.test(h), ...(letters ? { scale: w / f.w } : {}) }, gesture);
+    }, () => { setLines(null); setBusy(null); });
+  };
+  const startRotate = (e: React.PointerEvent, f: Frame) => {
+    if (!selWin || !selEl) return;
+    e.stopPropagation(); e.preventDefault();
+    const gesture = `rotate:${e.timeStamp}`, base = sheetRef.current!.getBoundingClientRect(), cx = base.left + (f.x + f.w / 2) * zoom, cy = base.top + (f.y + f.h / 2) * zoom;
+    const start = (selEl.rotation ?? 0) - (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI, winId = selWin.id, elId = selEl.id;
+    setBusy('rotate');
+    follow((ev) => {
+      let a = start + (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI;
+      const step = ev.shiftKey ? 15 : 45, near = Math.round(a / step) * step;
+      a = ev.shiftKey || Math.abs(a - near) < 4 ? near : Math.round(a);
+      a = ((a % 360) + 540) % 360 - 180;
+      actions.rotate(winId, elId, a === -180 ? 180 : a, gesture);
+    }, () => setBusy(null));
   };
 
-  // Drag-to-move the sheet: repositions the sheet's corner on the pasteboard (pt), persisted on the page
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      const p = panning.current;
-      if (p) onMoveSheet(Math.max(0, Math.round(p.ox + (e.clientX - p.x) / zoom)), Math.max(0, Math.round(p.oy + (e.clientY - p.y) / zoom)));
-    };
-    const up = () => { panning.current = null; deskRef.current?.classList.remove('panning-active'); };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-  }, [zoom, onMoveSheet]);
-
-  // Rubber band: drag on an empty area (or with Shift, or in a locked section) to select what it touches
+  /* ── selection frame with the mouse ── */
   const startMarquee = (e: React.PointerEvent, inside?: string) => {
-    if (paintMode || repositionMode || e.button !== 0 || !sheetRef.current) return;
+    if (painting || e.button !== 0 || !sheetRef.current) return;
     const p = toPage(e.clientX, e.clientY);
-    marqueeRef.current = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, additive: e.ctrlKey || e.metaKey, moved: false, inside };
-    const move = (ev: PointerEvent) => {
-      const m = marqueeRef.current;
-      if (!m) return;
+    const m: Marquee = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, additive: e.ctrlKey || e.metaKey, moved: false, inside };
+    follow((ev) => {
       const q = toPage(ev.clientX, ev.clientY);
       m.x1 = q.x; m.y1 = q.y;
       m.moved = m.moved || Math.abs(m.x1 - m.x0) > 2 || Math.abs(m.y1 - m.y0) > 2;
       if (m.moved) setMarquee({ ...m });
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      const m = marqueeRef.current;
-      marqueeRef.current = null;
+    }, () => {
       setMarquee(null);
-      if (m?.moved) onMarquee({ x: Math.min(m.x0, m.x1), y: Math.min(m.y0, m.y1), w: Math.abs(m.x1 - m.x0), h: Math.abs(m.y1 - m.y0) }, m.additive, m.inside);
-      else if (m && !m.additive && !m.inside) onClear();
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+      if (m.moved) actions.marquee({ x: Math.min(m.x0, m.x1), y: Math.min(m.y0, m.y1), w: Math.abs(m.x1 - m.x0), h: Math.abs(m.y1 - m.y0) }, m.additive, m.inside);
+      else if (!m.additive && !m.inside) actions.clear();
+    });
   };
 
-  const pointers: Pointers = {
+  /* ── guides: dragged out of the rulers, moved, and dragged back to remove them ── */
+  const guides = layout.page.guides ?? {};
+  const startGuide = (axis: 'v' | 'h', e: React.PointerEvent, index: number | null = null) => {
+    if (readOnly || e.button !== 0) return;
+    e.stopPropagation(); e.preventDefault();
+    let pos: number | null = index === null ? null : guides[axis]![index];
+    setGuide({ axis, pos, index });
+    follow((ev) => {
+      const p = toPage(ev.clientX, ev.clientY), v = axis === 'v' ? p.x : p.y, size = axis === 'v' ? page.width : page.height, d = deskRef.current!.getBoundingClientRect();
+      const over = axis === 'v' ? ev.clientX > d.left : ev.clientY > d.top;
+      pos = over && v >= 0 && v <= size ? Math.max(0, Math.min(size, toGrid(v, !ev.altKey))) : null;
+      setGuide({ axis, pos, index });
+    }, () => {
+      setGuide(null);
+      const list = (guides[axis] ?? []).filter((_, i) => i !== index);
+      if (pos !== null && !list.includes(pos)) list.push(pos);
+      if (index !== null || pos !== null) actions.guides({ ...guides, [axis]: list });
+    });
+  };
+
+  /* ── moving the page with the space bar or the middle button ── */
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+    const down = (e: KeyboardEvent) => { if (e.code === 'Space' && !typing(e) && !document.querySelector('.overlay')) { e.preventDefault(); deskRef.current?.classList.add('hand'); } };
+    const up = (e: KeyboardEvent) => { if (e.code === 'Space') deskRef.current?.classList.remove('hand'); };
+    const off = () => deskRef.current?.classList.remove('hand');
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', off);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', off); };
+  }, []);
+  const maybePan = (e: React.PointerEvent) => {
+    const desk = deskRef.current!;
+    if (e.button !== 1 && !(e.button === 0 && desk.classList.contains('hand'))) return;
+    e.preventDefault(); e.stopPropagation();
+    const x = e.clientX, y = e.clientY, sl = desk.scrollLeft, st = desk.scrollTop;
+    desk.classList.add('grabbing');
+    follow((ev) => { desk.scrollLeft = sl - (ev.clientX - x); desk.scrollTop = st - (ev.clientY - y); }, () => desk.classList.remove('grabbing'));
+  };
+
+  /* ── what the views report; always the same object, so they are not drawn again ── */
+  const latest = useRef<Pointers>(null!);
+  latest.current = {
     down: (e, windowId, elementId) => {
       if (e.button !== 0) return false;
       const win = layout.windows.find((w) => w.id === windowId);
-      if (!elementId && !paintMode && (win?.locked || e.shiftKey)) {
-        onPress(e, windowId);
-        startMarquee(e, windowId);
-        return false;
-      }
-      return onPress(e, windowId, elementId);
+      if (!elementId && !painting && (win?.locked || e.shiftKey)) { actions.press(e, windowId); startMarquee(e, windowId); return false; }
+      return actions.press(e, windowId, elementId);
     },
-    double: onDouble,
-    menu: (e, windowId, elementId, col) => { e.preventDefault(); e.stopPropagation(); onMenu({ x: e.clientX, y: e.clientY }, windowId, elementId, col); }
+    double: actions.double,
+    menu: (e, windowId, elementId, col) => { e.preventDefault(); e.stopPropagation(); actions.menu({ x: e.clientX, y: e.clientY }, windowId, elementId, col); },
+    edited: actions.edited, column: actions.column, columns: actions.columns, itemHeight: actions.itemHeight
   };
+  const pointers = useMemo<Pointers>(() => ({
+    down: (...a) => latest.current.down(...a), double: (...a) => latest.current.double(...a), menu: (...a) => latest.current.menu(...a), edited: (...a) => latest.current.edited(...a),
+    column: (...a) => latest.current.column(...a), columns: (...a) => latest.current.columns(...a), itemHeight: (...a) => latest.current.itemHeight(...a)
+  }), []);
 
-  // Ctrl+wheel zooms at the mouse position. React's own wheel handler cannot stop the browser from zooming the page.
-  const zoomState = useRef({ zoom, onZoom });
-  zoomState.current = { zoom, onZoom };
+  /* ── zoom at the mouse position ── */
+  const zoomNow = useRef({ zoom, set: actions.zoom });
+  zoomNow.current = { zoom, set: actions.zoom };
   const anchor = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   useEffect(() => {
-    const desk = deskRef.current;
-    if (!desk) return;
+    const desk = deskRef.current!;
     const wheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      const r = sheetRef.current!.getBoundingClientRect();
-      const z = zoomState.current.zoom;
+      e.preventDefault(); // React's own handler cannot stop the browser from zooming the whole program
+      const r = sheetRef.current!.getBoundingClientRect(), z = zoomNow.current.zoom;
       anchor.current = { x: e.clientX, y: e.clientY, px: (e.clientX - r.left) / z, py: (e.clientY - r.top) / z };
-      zoomState.current.onZoom(z * (e.deltaY > 0 ? 0.92 : 1.08));
+      zoomNow.current.set(z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 450));
     };
     desk.addEventListener('wheel', wheel, { passive: false });
     return () => desk.removeEventListener('wheel', wheel);
   }, []);
+  const lastZoom = useRef(zoom);
   useLayoutEffect(() => {
-    const a = anchor.current, desk = deskRef.current, r = sheetRef.current?.getBoundingClientRect();
+    const desk = deskRef.current!, r = sheetRef.current!.getBoundingClientRect(), d = desk.getBoundingClientRect(), before = lastZoom.current;
+    lastZoom.current = zoom;
+    let a = anchor.current;
     anchor.current = null;
-    if (!a || !desk || !r) return;
+    if (before === zoom) return;
+    if (!a) {
+      // buttons zoom around the middle of what is visible
+      const x = d.left + d.width / 2, y = d.top + d.height / 2;
+      a = { x, y, px: page.width / 2, py: (y - r.top) / before };
+      if (r.width <= d.width) desk.scrollLeft = (desk.scrollWidth - desk.clientWidth) / 2;
+      else desk.scrollLeft += r.left + a.px * zoom - a.x;
+      desk.scrollTop += r.top + a.py * zoom - a.y;
+      return;
+    }
     desk.scrollLeft += r.left + a.px * zoom - a.x;
     desk.scrollTop += r.top + a.py * zoom - a.y;
-  }, [zoom]);
+  }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fixed 0,0 origin at the far-left top corner. The rulers stay put; the sheet is
-  // placed within the workspace at (sheetX, sheetY), so moving it doesn't move the rulers.
-  const sheetXpt = layout.page.sheetX ?? SHEET_X0;
-  const sheetYpt = layout.page.sheetY ?? 0;
-  const originY = RULER + 14;
-  const hRulerLeft = V_RULER_LEFT + RULER;
-  const hRulerLen = (layout.page.canvasWidth ?? 750) + sheetXpt;
-  const vRulerLen = (layout.page.canvasHeight ?? 900) + sheetYpt;
-  const guides = drag?.guides ?? lines;
+  /* ── the item under the mouse gets a frame; done without React, the mouse moves all the time ── */
+  const hovered = useRef<Element | null>(null);
+  const hover = (target: Element | null) => {
+    const n = drag || busy ? null : target?.closest('[data-el], [data-window]') ?? null;
+    if (n === hovered.current) return;
+    hovered.current?.classList.remove('hover');
+    n?.classList.add('hover');
+    hovered.current = n;
+  };
+
+  const move = drag?.moving, alignment = drag?.guides ?? lines;
+  const visible = layout.windows.filter((w) => onPage(w, currentPage));
+  const inWindow = (w: LayoutWindow, set: Set<string> | undefined) => (set ? [...set].filter((k) => k.startsWith(`e:${w.id}:`)).map((k) => k.slice(w.id.length + 3)).join('|') : '');
+  const following = nextPages(layout, currentPage);
+  const scopePage = visible.flatMap((w) => (w.elements ?? []).filter((e) => e.type === 'BACKGROUND' || e.type === 'PAGE_BORDER' || (e.type === 'WATERMARK' && e.fullPage)));
+  const px = 1 / zoom, outer = frames.length ? { x: Math.min(...frames.map((f) => f.x)), y: Math.min(...frames.map((f) => f.y)), x1: Math.max(...frames.map((f) => f.x + f.w)), y1: Math.max(...frames.map((f) => f.y + f.h)) } : null;
+  const marked = outer && { x: outer.x, y: outer.y, w: outer.x1 - outer.x, h: outer.y1 - outer.y };
+  const handles = readOnly || frames.length !== 1 || !selWin || (!selEl && selWin.locked) || (selEl && typeof selEl.x !== 'number') || drag ? [] : !selEl && flowLists(layout.windows, selWin.page ?? 1).includes(selWin) ? WIDTH_ONLY : handlesFor(selEl);
+  // texts stand close together: the handle would lie on the line below. They are turned in the panel on the right.
+  const canTurn = handles.length > 0 && !!selEl && !['BACKGROUND', 'PAGE_BORDER', 'WATERMARK'].includes(selEl.type) && (!isTextual(selEl.type) || !!selEl.rotation);
+  const badge = marked && (busy === 'rotate' ? `${fmtNumber(selEl?.rotation ?? 0)}°` : busy === 'resize' ? fmtSize(marked.w, marked.h, unit) : move ? `X ${fmtNumber(toUnit(marked.x, unit))}   Y ${fmtNumber(toUnit(marked.y, unit))} ${unit}` : null);
 
   return (
-    <div
-      ref={deskRef}
-      className={`desk${paintMode ? ' painting' : ''}${repositionMode ? ' reposition' : ''}${drag ? ' dragging' : ''}`}
-      onPointerDown={(e) => { if (e.target === deskRef.current || (e.target as HTMLElement).classList?.contains('desk-inner')) startMarquee(e); else onClear(); }}
-      onContextMenu={(e) => { e.preventDefault(); onMenu({ x: e.clientX, y: e.clientY }); }}
-    >
-      <div className="desk-inner" style={{ paddingTop: RULER + 14, paddingLeft: RULER + 14, minWidth: ((layout.page.canvasWidth ?? 750) + 80 + sheetXpt) * zoom, minHeight: ((layout.page.canvasHeight ?? 900) + 80 + sheetYpt) * zoom }}>
-        <Ruler length={hRulerLen} zoom={zoom} axis="h" posLeft={hRulerLeft} posTop={originY - RULER} onAddGuide={readOnly ? undefined : (_ax, pt) => onGuidesChange({ v: [...(layout.page.guides?.v ?? []), pt - sheetXpt], h: layout.page.guides?.h })} />
-        <Ruler length={vRulerLen} zoom={zoom} axis="v" posLeft={V_RULER_LEFT} posTop={originY} onAddGuide={readOnly ? undefined : (_ax, pt) => onGuidesChange({ v: layout.page.guides?.v, h: [...(layout.page.guides?.h ?? []), pt - sheetYpt] })} />
-        <div
-          ref={sheetRef}
-          className={`sheet${readOnly ? ' readonly' : ''}${grid ? ' grid' : ''}${repositionMode ? ' movable' : ''}`}
-          style={{
-            marginLeft: sheetXpt * zoom,
-            marginTop: sheetYpt * zoom,
-            width: page.width * zoom,
-            height: page.height * zoom,
-            backgroundColor: resolveColor(layout.page.background, layout.theme) ?? '#ffffff',
-            ...(grid ? { backgroundSize: `${10 * zoom}px ${10 * zoom}px` } : {})
-          }}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            if (e.button !== 0) return;
-            if (repositionMode) {
-              e.preventDefault();
-              panning.current = { x: e.clientX, y: e.clientY, ox: sheetXpt, oy: sheetYpt };
-              deskRef.current?.classList.add('panning-active');
-            } else if (onSheetClick) onSheetClick();
-            else startMarquee(e);
-          }}
-        >
-          {(layout.page.guides?.v ?? []).map((gx, i) => (
-            <div
-              key={`gv${i}`}
-              className="page-guide v"
-              style={{ left: gx * zoom }}
-              title={`Guide x=${gx}pt · double-click to remove`}
-              onDoubleClick={(e) => { e.stopPropagation(); onGuidesChange({ v: (layout.page.guides?.v ?? []).filter((_, j) => j !== i), h: layout.page.guides?.h }); }}
-            />
-          ))}
-          {(layout.page.guides?.h ?? []).map((gy, i) => (
-            <div
-              key={`gh${i}`}
-              className="page-guide h"
-              style={{ top: gy * zoom }}
-              title={`Guide y=${gy}pt · double-click to remove`}
-              onDoubleClick={(e) => { e.stopPropagation(); onGuidesChange({ v: layout.page.guides?.v, h: (layout.page.guides?.h ?? []).filter((_, j) => j !== i) }); }}
-            />
-          ))}
-          {layout.windows.filter((w) => onPage(w, currentPage)).map((w) => (
-            <WindowView
-              key={w.id}
-              win={w}
-              zoom={zoom}
-              theme={layout.theme}
-              selected={selectedKeys.has(`w:${w.id}`)}
-              selectedKeys={selectedKeys}
-              drag={drag}
-              editKey={editKey}
-              readOnly={readOnly}
-              pointers={pointers}
-              onEdited={onEdited}
-              selectedCol={colTarget && colTarget.windowId === w.id ? colTarget.col : null}
-              onSelectColumn={onSelectColumn}
-              onColumns={onColumns}
-              onItemHeight={onItemHeight}
-            />
-          ))}
-          {watermark && <PageWatermarkOverlay watermark={watermark} width={page.width} height={page.height} zoom={zoom} />}
-          {drag?.ghost && (
-            <div className="drag-ghost" style={{ left: drag.ghost.x * zoom, top: drag.ghost.y * zoom, width: drag.ghost.w * zoom, height: Math.max(4, drag.ghost.h * zoom) }}>
-              <span>{drag.ghost.label}</span>
+    <div className={`canvas${readOnly ? ' readonly' : ''}`}>
+      <Rulers desk={deskRef} sheet={sheetRef} zoom={zoom} page={page} marked={marked} onGuide={readOnly ? undefined : (axis, e) => startGuide(axis, e)} />
+      <div
+        ref={deskRef}
+        className={`desk${painting ? ' painting' : ''}${drag ? ' dragging' : ''}${busy ? ` busy-${busy}` : ''}`}
+        onPointerDownCapture={maybePan}
+        onPointerDown={(e) => { if (e.button === 0) startMarquee(e); }}
+        onPointerOver={(e) => hover(e.target as Element)}
+        onPointerLeave={() => hover(null)}
+        onContextMenu={(e) => { e.preventDefault(); actions.menu({ x: e.clientX, y: e.clientY }); }}
+        onDragOver={(e) => { if (!readOnly && e.dataTransfer.types.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setFileOver(true); } }}
+        onDragLeave={(e) => { if (!deskRef.current?.contains(e.relatedTarget as Node)) setFileOver(false); }}
+        onDrop={(e) => { e.preventDefault(); setFileOver(false); if (!readOnly && e.dataTransfer.files.length) actions.files([...e.dataTransfer.files], toPage(e.clientX, e.clientY)); }}
+      >
+        <div className="desk-inner">
+          <div ref={sheetRef} className={`sheet${fileOver ? ' file-over' : ''}`} style={{ width: page.width * zoom, height: page.height * zoom, ...(following.length ? { marginBottom: (following[following.length - 1].top + following[following.length - 1].height - page.height) * zoom } : {}) }} onPointerDown={(e) => { if (painting && e.button === 0) { e.stopPropagation(); painting(); } }}>
+            <div className={`paper${outlines ? ' outlines' : ''}`} style={{ width: page.width, height: page.height, transform: `scale(${zoom})`, '--px': `${px}px`, '--px-n': px } as React.CSSProperties}>
+              {layout.page.background && <svg className="art" width={page.width} height={page.height}><Painted fill={layout.page.background} theme={theme} w={page.width} h={page.height} draw={(f) => <rect width={page.width} height={page.height} fill={f} />} /></svg>}
+              {scopePage.filter((e) => e.type === 'BACKGROUND').map((e) => <svg key={e.id} className="art" width={page.width} height={page.height} style={{ opacity: e.opacity }}><Painted fill={e.fill ?? '#ffffff'} theme={theme} w={page.width} h={page.height} draw={(f) => <rect width={page.width} height={page.height} fill={f} />} /></svg>)}
+              {layout.page.picture && (!layout.page.pictureFirstOnly || currentPage === 1) && <img className="page-picture" alt="" draggable={false} src={assetUrl(layout.page.picture)} style={{ width: page.width, height: page.height }} />}
+              {grid && <div className="grid-lines" style={{ backgroundSize: `${gridLine(unit)}px ${gridLine(unit)}px` }} />}
+              <div className="margins" style={{ left: margin.left, top: margin.top, width: page.width - margin.left - margin.right, height: page.height - margin.top - margin.bottom }} />
+              {following.map((n, i) => (
+                <div key={n.top} className="next-page" style={{ top: n.top, width: page.width, height: n.height }}>
+                  <span>{t('Next page of the PDF: there is no more room above')}</span>
+                  <SheetContext.Provider value={{ ...sheetData, page: sheetData.page + i + 1 }}>
+                    {visible.filter((w) => w.repeatOnEveryPage && w.y + w.height <= n.height).map((w) => <WindowView key={w.id} win={{ ...w, id: `${w.id}~${i + 1}` }} zoom={zoom} backdrop={false} selected={false} selectedEls="" moving={false} movingEls="" into={false} editing={null} readOnly pointers={pointers} selectedCol={null} />)}
+                  </SheetContext.Provider>
+                </div>
+              ))}
+              {visible.map((w) => {
+                const whole = !!move?.keys.has(`w:${w.id}`), parts = inWindow(w, move?.keys), moves = whole || parts !== '';
+                return (
+                  <WindowView
+                    key={w.id} win={w} zoom={zoom} backdrop={isBackdrop(layout, w)} selected={selectedKeys.has(`w:${w.id}`)} selectedEls={inWindow(w, selectedKeys)}
+                    moving={whole} movingEls={parts} dx={moves ? move!.dx : undefined} dy={moves ? move!.dy : undefined} into={drag?.into === w.id}
+                    editing={editKey?.startsWith(`e:${w.id}:`) ? editKey.slice(w.id.length + 3) : null} readOnly={readOnly} pointers={pointers} selectedCol={colTarget?.windowId === w.id ? colTarget.col : null}
+                  />
+                );
+              })}
+              {[...(layout.page.border ? [layout.page.border] : []), ...scopePage.filter((e) => e.type === 'PAGE_BORDER')].map((b, i) => {
+                const inset = b.inset ?? 12, width = b.borderWidth ?? 1, frame = (o: number) => <rect x={o} y={o} width={Math.max(0, page.width - 2 * o)} height={Math.max(0, page.height - 2 * o)} rx={b.cornerRadius} fill="none" stroke={resolveColor(b.borderColor, theme) ?? '#111827'} strokeWidth={width} strokeDasharray={b.borderStyle === 'dashed' ? `${Math.max(4, width * 3)} ${Math.max(3, width * 2)}` : b.borderStyle === 'dotted' ? `0.1 ${Math.max(3, width * 2)}` : undefined} strokeLinecap={b.borderStyle === 'dotted' ? 'round' : undefined} />;
+                return <svg key={i} className="art" width={page.width} height={page.height}>{frame(inset)}{b.borderStyle === 'double' && frame(inset + width + 2)}</svg>;
+              })}
+              {watermark && <PageWatermarkOverlay watermark={watermark} width={page.width} height={page.height} zoom={1} />}
+              {drag?.ghost && <div className="drag-ghost" style={{ left: drag.ghost.x, top: drag.ghost.y, width: drag.ghost.w, height: Math.max(3, drag.ghost.h) }}><span>{drag.ghost.label}</span></div>}
+              {alignment?.v !== undefined && <i className="snap-line v" style={{ left: alignment.v }} />}
+              {alignment?.h !== undefined && <i className="snap-line h" style={{ top: alignment.h }} />}
+              {(['v', 'h'] as const).flatMap((axis) => (guides[axis] ?? []).map((g, i) => (
+                <div key={`${axis}${i}`} className={`page-guide ${axis}${guide?.axis === axis && guide.index === i ? ' away' : ''}`} style={axis === 'v' ? { left: g } : { top: g }} data-tip={readOnly ? undefined : t('Guide at {value}. Drag it to the ruler to remove it.', { value: `${fmtNumber(toUnit(g, unit))} ${unit}` })} onPointerDown={(e) => startGuide(axis, e, i)} onDoubleClick={(e) => { e.stopPropagation(); if (!readOnly) actions.guides({ ...guides, [axis]: guides[axis]!.filter((_, j) => j !== i) }); }} />
+              )))}
+              {guide && guide.pos !== null && <div className={`page-guide ${guide.axis} live`} style={guide.axis === 'v' ? { left: guide.pos } : { top: guide.pos }}><span>{fmtNumber(toUnit(guide.pos, unit))}</span></div>}
             </div>
-          )}
-          {guides?.v !== undefined && <div className="guide v" style={{ left: guides.v * zoom }} />}
-          {guides?.h !== undefined && <div className="guide h" style={{ top: guides.h * zoom }} />}
-          {marquee && (
-            <div
-              className="marquee"
-              style={{
-                left: Math.min(marquee.x0, marquee.x1) * zoom,
-                top: Math.min(marquee.y0, marquee.y1) * zoom,
-                width: Math.abs(marquee.x1 - marquee.x0) * zoom,
-                height: Math.abs(marquee.y1 - marquee.y0) * zoom
-              }}
-            />
-          )}
-        </div>
-        {!editKey && (
-          <div className="sel-layer" style={{ left: RULER + 14 + sheetXpt * zoom, top: originY + sheetYpt * zoom }}>
-            <SelectionFrames
-              sheet={sheetRef}
-              keys={[...selectedKeys]}
-              handles={readOnly || (!selEl && selWin?.locked) || drag ? [] : handlesFor(selEl)}
-              deps={[layout, zoom, drag, currentPage]}
-              onResizeStart={startResize}
-            />
+            <div className="sheet-over">
+              {frames.map((f, i) => (
+                <div key={i} className={`sel-frame${f.section ? ' of-section' : ''}${frames.length > 1 ? ' one-of-many' : ''}${f.h * zoom < 26 || f.w * zoom < 26 ? ' tiny' : ''}`} style={{ left: f.x * zoom, top: f.y * zoom, width: f.w * zoom, height: f.h * zoom, transform: f.turn ? `rotate(${f.turn}deg)` : undefined }}>
+                  {handles.map((h) => <span key={h} className={`handle ${h}${f.h * zoom < 26 && (h === 'e' || h === 'w') ? ' slim' : ''}`} onPointerDown={(e) => startResize(e, h, f)} />)}
+                  {canTurn && <span className="turn" data-tip={t('Turn')} onPointerDown={(e) => startRotate(e, f)}><Icon name="rotate" size={11} /></span>}
+                </div>
+              ))}
+              {frames.length > 1 && marked && <div className="sel-frame group" style={{ left: marked.x * zoom, top: marked.y * zoom, width: marked.w * zoom, height: marked.h * zoom }} />}
+              {badge && marked && <span className="size-badge" style={{ left: (marked.x + marked.w / 2) * zoom, top: (marked.y + marked.h) * zoom + 8 }}>{badge}</span>}
+              {marquee && <div className="marquee" style={{ left: Math.min(marquee.x0, marquee.x1) * zoom, top: Math.min(marquee.y0, marquee.y1) * zoom, width: Math.abs(marquee.x1 - marquee.x0) * zoom, height: Math.abs(marquee.y1 - marquee.y0) * zoom }} />}
+              {children}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

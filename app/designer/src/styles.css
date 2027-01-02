@@ -1,36 +1,7 @@
-/*
- * PDF Form Designer — stylesheet manifest.
- * The styles are split into ./styles/*.css by area. They are imported here in
- * the SAME order as the original single file, so the cascade is unchanged.
- * Vite inlines these @imports into one bundle at build time.
- */
+/* All styles of the designer. The order matters: names first, then the parts that use them. */
 @import './styles/tokens.css';
-/* design tokens / CSS variables (must be first) */
-@import './styles/shell.css';
-/* shell, template list, designer frame */
-@import './styles/canvas.css';
-/* pasteboard, rulers, sheet, windows */
-@import './styles/panel.css';
-/* right properties panel, data & checks, status bar & toasts */
-@import './styles/legacy.css';
-/* v2–v6 incremental additions */
-@import './styles/features.css';
-/* color picker, theme, shapes, PDF import, data tree, dashboard, actions, wizard */
-@import './styles/rules-and-tables.css';
-/* business rules, data panel, resizers, column mapping, render rules editor */
-@import './styles/format-controls.css';
-/* nested sub-table editor, info tooltips, number-format controls, axis/pan */
-@import './styles/demo.css';
-/* pricing menu, demo-key modals, usage chip */
-@import './styles/postman.css';
-/* "Try in Postman" panel tab */
-@import './styles/einvoice.css';
-/* e-invoice (ZUGFeRD / Factur-X) panel tab */
-@import './styles/about.css';
-/* "About the product" dropdown and About page */
-@import './styles/checker.css';
-/* public e-invoice checker page */
-@import './styles/polish.css';
-/* final interaction fixes: toolbar menus and numeric steppers */
-@import './styles/dark.css';
-/* dark theme surface overrides (must be last) */
+@import './styles/ui.css';
+@import './styles/studio.css';
+@import './styles/inspector.css';
+@import './styles/dialogs.css';
+@import './styles/pages.css';

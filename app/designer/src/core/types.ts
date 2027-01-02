@@ -1,9 +1,24 @@
-/** Types mirroring the backend layout schema (srv/lib/layout-validator.js + samples). */
+import { DEFAULT_COLORS, knownColors } from './theme';
+import { round2 } from './units';
 
-export const PAGE_FORMATS: Record<string, { width: number; height: number }> = {
-  A4: { width: 595, height: 842 },
-  LETTER: { width: 612, height: 792 }
+/** The layout a template consists of. lib/layout-validator.js checks the same structure on the server. */
+
+/** Portrait sizes in points; the same list as in lib/layout-validator.js. */
+export const PAGE_FORMATS: Record<string, { width: number; height: number; label: string; size: string }> = {
+  A3: { width: 842, height: 1191, label: 'A3', size: '297 × 420 mm' },
+  A4: { width: 595, height: 842, label: 'A4', size: '210 × 297 mm' },
+  A5: { width: 420, height: 595, label: 'A5', size: '148 × 210 mm' },
+  A6: { width: 298, height: 420, label: 'A6', size: '105 × 148 mm' },
+  B5: { width: 499, height: 709, label: 'B5', size: '176 × 250 mm' },
+  LETTER: { width: 612, height: 792, label: 'US Letter', size: '8.5 × 11 in' },
+  LEGAL: { width: 612, height: 1008, label: 'US Legal', size: '8.5 × 14 in' },
+  TABLOID: { width: 792, height: 1224, label: 'US Tabloid', size: '11 × 17 in' },
+  DL: { width: 312, height: 624, label: 'Flyer (DL)', size: '110 × 220 mm' },
+  LABEL_100X150: { width: 283, height: 425, label: 'Label', size: '100 × 150 mm' },
+  LABEL_A7: { width: 210, height: 298, label: 'Label A7', size: '74 × 105 mm' },
+  CARD: { width: 241, height: 156, label: 'Business card', size: '85 × 55 mm' }
 };
+export const CUSTOM_PAGE = { min: 40, max: 5000 };
 
 export const WINDOW_TYPES = [
   'HEADER',
@@ -33,60 +48,10 @@ export const ELEMENT_TYPES = [
   'CURRENT_DATE',
   'QR_CODE',
   'BARCODE',
-  'PAGE_NUMBER'
+  'PAGE_NUMBER',
+  'ICON'
 ] as const;
 export type ElementType = (typeof ELEMENT_TYPES)[number];
-
-/** Text transforms. */
-export const TEXT_FORMATS = [
-  { key: 'text', label: 'Plain text' },
-  { key: 'uppercase', label: 'UPPERCASE' },
-  { key: 'lowercase', label: 'lowercase' },
-  { key: 'capitalize', label: 'Capitalize Words' }
-];
-
-/** Date & time presets (locale-aware via the field's Locale). */
-export const DATE_FORMATS = [
-  { key: 'date', label: 'Short (08.07.2026)' },
-  { key: 'date_medium', label: 'Medium (Jul 8, 2026)' },
-  { key: 'date_long', label: 'Long (8 July 2026)' },
-  { key: 'date_full', label: 'Full (Wed, 8 July 2026)' },
-  { key: 'date_iso', label: 'ISO (2026-07-08)' },
-  { key: 'month_year', label: 'Month & year (July 2026)' },
-  { key: 'weekday', label: 'Weekday (Wednesday)' },
-  { key: 'datetime', label: 'Date + time' },
-  { key: 'datetime_long', label: 'Long date + time' },
-  { key: 'time', label: 'Time (2:30 PM)' },
-  { key: 'time_long', label: 'Time with seconds' }
-];
-
-/** Numeric categories — each exposes explicit decimals/separators/symbol controls. */
-export const NUMBER_FORMATS = [
-  { key: 'number', label: 'Number' },
-  { key: 'currency', label: 'Currency' },
-  { key: 'percent', label: 'Percent' }
-];
-
-/** Keys that are numeric (show the decimals/separator/symbol controls). Includes legacy keys. */
-export const NUMERIC_FORMAT_KEYS = new Set([
-  'number', 'currency', 'percent', 'percentage',
-  'number_0', 'number_1', 'number_2', 'integer', 'currency_code', 'accounting', 'scientific'
-]);
-
-/**
- * What kind of formatting a given element/column type supports:
- *  'none'  → no Format control at all (barcodes, images, shapes, lines, checkboxes…)
- *  'date'  → only date/time formats (a dedicated date element)
- *  'value' → full catalog: text, date, number/currency/percent (generic bound text)
- */
-export function formatKind(type: string): 'none' | 'date' | 'value' {
-  if ([
-    'BARCODE', 'QR_CODE', 'IMAGE', 'LINE', 'RECTANGLE', 'ELLIPSE', 'TRIANGLE', 'POLYGON',
-    'ARROW', 'DIVIDER', 'CALLOUT', 'WATERMARK', 'SIGNATURE', 'BACKGROUND', 'PAGE_BORDER'
-  ].includes(type)) return 'none';
-  if (type === 'CURRENT_DATE') return 'date';
-  return 'value';
-}
 
 /** Separator choices for the number-format controls. */
 export const THOUSANDS_SEPS = [
@@ -96,31 +61,6 @@ export const THOUSANDS_SEPS = [
   { key: 'space', label: 'space (1 234.5)' },
   { key: "'", label: "apostrophe (1'234.5)" }
 ];
-export const DECIMAL_SEPS = [
-  { key: '.', label: 'dot (0.00)' },
-  { key: ',', label: 'comma (0,00)' }
-];
-
-/** Curated currency symbols for the dropdown — common European first, then a few others, then Other. */
-export const CURRENCY_SYMBOLS = [
-  { symbol: '€', label: '€ - Euro' },
-  { symbol: '$', label: '$ - Dollar' },
-  { symbol: '£', label: '£ - Pound' },
-  { symbol: 'CHF', label: 'CHF - Franc' },
-  { symbol: '¥', label: '¥ - Yen' },
-  { symbol: 'kr', label: 'kr - Krona/Krone' },
-  { symbol: 'zł', label: 'zł - Złoty' }
-];
-
-/** Flat list of every valid format key (validation / back-compat). */
-export const FORMATS = [
-  ...TEXT_FORMATS.map((f) => f.key),
-  ...DATE_FORMATS.map((f) => f.key),
-  ...NUMBER_FORMATS.map((f) => f.key),
-  // legacy keys still accepted by the renderer
-  'date_short', 'percentage', 'number_0', 'number_1', 'number_2', 'integer', 'currency_code', 'accounting', 'scientific'
-];
-
 export interface GradientStop { at: number; color: string }
 /** Linear gradient fill. angle in degrees: 0 = left→right, 90 = top→bottom. */
 export interface GradientFill { type: 'linear'; angle?: number; stops: GradientStop[] }
@@ -138,28 +78,21 @@ export interface RenderRule {
   set: Record<string, string | number | boolean>;
 }
 
-/** Properties a render rule may set (mirrors srv/lib/element-rules.js SETTABLE_PROPS). */
+/** Properties a render rule may set (the same list as SETTABLE_PROPS in lib/element-rules.js). */
 export const SETTABLE_PROPS = [
   'visible',
   'x', 'y', 'width', 'height', 'alignment', 'rotation',
-  'fontSize', 'bold', 'italic', 'color', 'fontFamily',
+  'fontSize', 'bold', 'italic', 'underline', 'strike', 'color', 'fontFamily',
   'fill', 'opacity', 'borderColor', 'borderWidth', 'cornerRadius', 'background',
   'text', 'label', 'format', 'binding',
-  'assetId', 'url', 'fit',
+  'assetId', 'url', 'fit', 'icon',
   'lineStyle', 'thickness'
 ] as const;
-export type SettableProp = (typeof SETTABLE_PROPS)[number];
-
-/** Expression helper functions available in conditions and computed values. */
-export const EXPR_FUNCTIONS = [
-  'round', 'len', 'abs', 'min', 'max',
-  'upper', 'lower', 'trim', 'contains', 'startsWith', 'endsWith',
-  'empty', 'coalesce', 'if', 'concat', 'substr'
-] as const;
-
 export interface LayoutElement {
   id: string;
   type: ElementType;
+  /** a name of its own in the list of layers */
+  name?: string;
   x?: number;
   y?: number;
   width?: number;
@@ -174,7 +107,17 @@ export interface LayoutElement {
   bold?: boolean;
   italic?: boolean;
   color?: string;
-  alignment?: 'left' | 'right' | 'center';
+  underline?: boolean;
+  strike?: boolean;
+  /** multiple of the font size; default 1.5 */
+  lineHeight?: number;
+  /** extra space between the letters in pt */
+  letterSpacing?: number;
+  /** TEXT with a height: where the text stands in it */
+  valign?: 'top' | 'middle' | 'bottom';
+  /** TEXT that is too long: smaller first, then a second line (default); only wrap; or cut with "…" */
+  overflow?: 'shrink' | 'wrap' | 'cut';
+  alignment?: 'left' | 'right' | 'center' | 'justify';
   fontFamily?: string;
   borderStyle?: 'solid' | 'dashed' | 'dotted' | 'double';
   // shapes (RECTANGLE, ELLIPSE, TRIANGLE, POLYGON, CALLOUT, BACKGROUND, ...)
@@ -188,7 +131,10 @@ export interface LayoutElement {
   direction?: 'up' | 'down' | 'left' | 'right';
   // POLYGON
   sides?: number;
+  /** degrees, clockwise, around the centre of the element */
   rotation?: number;
+  // ICON: a name from lib/icons.json
+  icon?: string;
   // ARROW
   headSize?: number;
   // DIVIDER
@@ -217,7 +163,9 @@ export interface LayoutElement {
   symbology?: string;
   showText?: boolean;
   // QR_CODE
-  qrVariant?: 'qr' | 'micro' | 'gs1' | 'swiss';
+  qrVariant?: 'qr' | 'giro' | 'micro' | 'gs1' | 'swiss';
+  /** GiroCode: texts with {{fields}} */
+  giro?: { name?: string; iban?: string; bic?: string; amount?: string; text?: string };
   ecLevel?: 'L' | 'M' | 'Q' | 'H';
   margin?: number;
   /** per-field locale override for date/number/currency formatting (e.g. "de-DE") */
@@ -238,12 +186,15 @@ export interface LayoutElement {
   dataSources?: { id: string; label?: string; kind?: 'odata' | 'api' | 'paste' }[];
 }
 
-export const FONT_FAMILIES = ['Helvetica', 'Georgia', 'Times New Roman', 'Courier New'] as const;
-
 export interface TableColumn {
   label: string;
   binding: string;
   width: number;
+  bold?: boolean;
+  italic?: boolean;
+  color?: string;
+  /** shown below the last row */
+  total?: 'sum' | 'avg' | 'count' | 'min' | 'max';
   format?: string;
   align?: 'left' | 'right' | 'center';
   /** per-column locale / currency override for formatting */
@@ -267,6 +218,32 @@ export interface TableColumn {
   };
 }
 
+/** How a table looks; everything is optional (see look() in lib/table-layout.js). */
+export interface TableStyle {
+  fontFamily?: string;
+  fontSize?: number;
+  color?: string;
+  padding?: number;
+  valign?: 'top' | 'middle';
+  stripe?: string;
+  headerFill?: string;
+  headerColor?: string;
+  headerBold?: boolean;
+  headerSize?: number;
+  headerHeight?: number;
+  headerCase?: 'uppercase';
+  headerLineWidth?: number;
+  headerLineColor?: string;
+  lines?: 'rows' | 'grid' | 'outer' | 'none';
+  lineColor?: string;
+  lineWidth?: number;
+  totalLabel?: string;
+  totalFill?: string;
+  totalColor?: string;
+}
+/** Rows that fulfil a condition look different. */
+export interface RowRule { when: string; fill?: string; color?: string; bold?: boolean }
+
 export interface LayoutWindow {
   id: string;
   name?: string;
@@ -278,6 +255,8 @@ export interface LayoutWindow {
   page?: number; // 1-based; windows with repeatOnEveryPage appear on all pages
   repeatOnEveryPage?: boolean;
   locked?: boolean; // protected from canvas dragging
+  /** made by the designer for an element that was dropped on the empty page; disappears with its last element */
+  auto?: boolean;
   background?: string;
   borderWidth?: number;
   borderColor?: string;
@@ -287,32 +266,49 @@ export interface LayoutWindow {
   /** conditional placement / decoration / presence rules (evaluated in order) */
   rules?: RenderRule[];
   binding?: string; // TABLE windows
-  grow?: boolean; // TABLE: flow rows onto continuation pages
+  grow?: boolean; // TABLE/SUBFORM: continues on further pages
+  fillPage?: boolean; // with grow: uses all the room of a page before it continues; what stands below keeps its place
+  flow?: boolean; // TABLE/SUBFORM: as high as its rows, and what stands below moves along with the last one
+  fixed?: boolean | 'auto'; // keeps its place, whatever happens above it; 'auto': only until it is moved again (see settle())
   continueY?: number; // TABLE/SUBFORM with grow: top position on continuation pages (default: same as the first page)
   lastPageOnly?: boolean; // other windows: print only on the last page of their page (totals below a growing table)
   wrap?: boolean; // TABLE: wrap long cell text and grow rows to fit (default true; false = single-line truncate)
   rowHeight?: number; // TABLE: pt per row for pagination (default 16)
-  repeatHeader?: boolean; // TABLE windows
+  repeatHeader?: boolean; // TABLE: false hides the header (older layouts); `header` says more
+  header?: 'every' | 'first' | 'none'; // TABLE: on which pages the titles are printed (default: every)
+  tableStyle?: TableStyle;
+  rowRules?: RowRule[];
   columns?: TableColumn[]; // TABLE windows
   /** SUBFORM: array binding items repeat over; each child in `template` binds relative to the item */
   template?: LayoutElement[];
   itemHeight?: number; // SUBFORM: pt per repeated instance
   itemGap?: number; // SUBFORM: extra gap added when itemHeight is auto-derived
   itemSeparator?: boolean | string; // SUBFORM: draw a divider under each instance (true = default grey, or a color)
+  itemsPerRow?: number; // SUBFORM: entries side by side, e.g. cards and labels (default 1)
+  columnGap?: number; // SUBFORM: pt between entries that stand side by side
   elements?: LayoutElement[];
+  /**
+   * Only while designing, never saved: `y` and `height` of the design. With the current data the section stands at `at` and is `high` high;
+   * if no text needed more lines than planned it would stand at `calm`, and a table would be `rows` high.
+   */
+  own?: { y: number; height: number; at: number; high: number; calm: number; rows: number };
 }
 
+/** A frame around every page. */
+export type PageBorder = Pick<LayoutElement, 'inset' | 'borderWidth' | 'borderColor' | 'borderStyle' | 'cornerRadius'>;
+
 export interface PageConfig {
-  format: keyof typeof PAGE_FORMATS;
+  /** a key of PAGE_FORMATS, or CUSTOM with width and height */
+  format: string;
+  width?: number;
+  height?: number;
   orientation?: 'portrait' | 'landscape';
   margin?: { top: number; right: number; bottom: number; left: number };
-  background?: string;
-  /** Designer workspace extent in pt (view-only; how far the rulers/canvas reach). */
-  canvasWidth?: number;
-  canvasHeight?: number;
-  /** Designer-only placement of the sheet's top-left corner on the pasteboard, in pt. */
-  sheetX?: number;
-  sheetY?: number;
+  background?: string | GradientFill;
+  /** asset ID of a picture behind everything, e.g. an existing letterhead */
+  picture?: string;
+  pictureFirstOnly?: boolean;
+  border?: PageBorder;
   /** Designer-only ruler guides (pt, page coords): vertical (x) and horizontal (y) lines. */
   guides?: { v?: number[]; h?: number[] };
 }
@@ -390,13 +386,20 @@ export function splitBinding(binding: string): { source: string; path: string } 
   return { source, path: binding.slice(i + 1) };
 }
 
-/** Builds a binding string: prefixes with the source id unless it's the default. */
-export function joinBinding(source: string, path: string): string {
-  return !source || source === DEFAULT_SOURCE ? path : `${source}:${path}`;
+export function pageSize(page?: Partial<PageConfig>): { width: number; height: number } {
+  const format = String(page?.format || 'A4').toUpperCase();
+  if (format === 'CUSTOM' && page?.width && page.height) return { width: page.width, height: page.height };
+  const { width, height } = PAGE_FORMATS[format] ?? PAGE_FORMATS.A4;
+  return page?.orientation === 'landscape' ? { width: height, height: width } : { width, height };
 }
-export function pageDims(layout: Layout): { width: number; height: number } {
-  const f = PAGE_FORMATS[String(layout.page?.format || 'A4').toUpperCase()] ?? PAGE_FORMATS.A4;
-  return layout.page?.orientation === 'landscape' ? { width: f.height, height: f.width } : f;
+export const pageDims = (layout: Layout): { width: number; height: number } => pageSize(layout.page);
+const DEFAULT_MARGIN = round2(15 * 72 / 25.4);
+/** Two margins that face each other leave at least a tenth of the page free. */
+export const MARGINS_MAX = 0.9;
+export function pageMargin(layout: Layout) {
+  const m = { top: DEFAULT_MARGIN, right: DEFAULT_MARGIN, bottom: DEFAULT_MARGIN, left: DEFAULT_MARGIN, ...layout.page?.margin }, d = pageDims(layout);
+  const x = Math.min(1, (d.width * MARGINS_MAX) / Math.max(1, m.left + m.right)), y = Math.min(1, (d.height * MARGINS_MAX) / Math.max(1, m.top + m.bottom));
+  return x === 1 && y === 1 ? m : { top: m.top * y, right: m.right * x, bottom: m.bottom * y, left: m.left * x };
 }
 
 export interface TemplateVersion {
@@ -555,47 +558,38 @@ export const BARCODE_GROUPS: { group: string; items: { key: string; label: strin
   }
 ];
 
-/** Flat list of every valid barcode bcid (for validation / back-compat). */
-export const BARCODE_SYMBOLOGIES = BARCODE_GROUPS.flatMap((g) => g.items.map((i) => i.key));
-
 /** Input requirements + a valid example per symbology (shown as a hint in the panel). */
 export const BARCODE_HINTS: Record<string, string> = {
-  ean13: 'Exactly 12 or 13 digits. e.g. 5901234123457',
-  ean8: 'Exactly 7 or 8 digits. e.g. 96385074',
-  ean5: 'Exactly 5 digits. e.g. 52495',
-  ean2: 'Exactly 2 digits. e.g. 05',
-  upca: 'Exactly 11 or 12 digits. e.g. 012345678905',
-  upce: '6–8 digits. e.g. 01234565',
-  isbn: '13 digits starting 978/979, or a valid ISBN. e.g. 9781234567897',
-  ismn: 'Valid ISMN. e.g. 9790260000438',
-  issn: 'Valid ISSN. e.g. 9771234567898',
-  interleaved2of5: 'Even number of digits. e.g. 12345670',
-  itf14: 'Exactly 13 or 14 digits. e.g. 15400141288763',
+  ean13: '12 or 13 digits, e.g. 5901234123457',
+  ean8: '7 or 8 digits, e.g. 96385074',
+  ean5: '5 digits, e.g. 52495',
+  ean2: '2 digits, e.g. 05',
+  upca: '11 or 12 digits, e.g. 012345678905',
+  upce: '6 to 8 digits, e.g. 01234565',
+  isbn: '13 digits that begin with 978 or 979, e.g. 9781234567897',
+  ismn: 'Valid ISMN, e.g. 9790260000438',
+  issn: 'Valid ISSN, e.g. 9771234567898',
+  interleaved2of5: 'Even number of digits, e.g. 12345670',
+  itf14: '13 or 14 digits, e.g. 15400141288763',
   code39: 'Uppercase letters, digits, and - . $ / + % space',
   code93: 'Uppercase letters, digits, and - . $ / + % space',
-  code32: 'Exactly 8 or 9 digits (Italian pharma). e.g. 000123456',
-  pzn: '6 or 7 digits. e.g. 1234562',
-  pharmacode: 'A number 3–131070. e.g. 12345',
-  pharmacode2: 'A number (two-track). e.g. 12345',
-  msi: 'Digits only. e.g. 1234567',
-  gs1datamatrix: 'GS1 element string. e.g. (01)09501101020917',
-  'gs1-128': 'GS1 element string. e.g. (01)09501101020917',
-  sscc18: '18 digits. e.g. 106141412345678908',
+  code32: '8 or 9 digits (Italian pharma), e.g. 000123456',
+  pzn: '6 or 7 digits, e.g. 1234562',
+  pharmacode: 'A number from 3 to 131070, e.g. 12345',
+  pharmacode2: 'A number (two-track), e.g. 12345',
+  msi: 'Digits only, e.g. 1234567',
+  gs1datamatrix: 'GS1 element string, e.g. (01)09501101020917',
+  'gs1-128': 'GS1 element string, e.g. (01)09501101020917',
+  sscc18: '18 digits, e.g. 106141412345678908',
   royalmail: 'Uppercase letters and digits',
-  auspost: 'Digits (DPID/format). e.g. 5956439111ABA 9',
+  auspost: 'Digits (DPID/format), e.g. 5956439111ABA 9',
   japanpost: 'Uppercase letters and digits',
-  onecode: '20, 25, 29 or 31 digits (USPS IMb)',
-  maxicode: 'Structured message; needs mode-specific data',
-  code128: 'Any text or digits, most flexible.'
+  onecode: '20, 25, 29 or 31 digits (US mail)',
+  maxicode: 'A structured message of the shipping company',
+  code128: 'Any text and digits. The right choice in most cases.'
 };
 
-/** QR code variants and error-correction levels. */
-export const QR_VARIANTS = [
-  { key: 'qr', label: 'Standard QR' },
-  { key: 'micro', label: 'Micro QR' },
-  { key: 'gs1', label: 'GS1 QR' },
-  { key: 'swiss', label: 'Swiss QR' }
-] as const;
+/** How much of a QR code may be missing. */
 export const QR_EC_LEVELS = [
   { key: 'L', label: 'L: 7%' },
   { key: 'M', label: 'M: 15%' },
@@ -616,18 +610,6 @@ export interface Template {
   versions?: TemplateVersion[];
 }
 
-export interface MissingField {
-  binding: string;
-  elementId?: string;
-  windowId?: string;
-}
-
-export interface ValidationResult {
-  valid: boolean;
-  missingFields: MissingField[];
-  warnings: string[];
-}
-
 export type Selection =
   | { kind: 'window'; windowId: string }
   | { kind: 'element'; windowId: string; elementId: string }
@@ -638,78 +620,122 @@ export const childrenOf = (w: LayoutWindow): LayoutElement[] => (w.type === 'SUB
 export const withChildren = (w: LayoutWindow, list: LayoutElement[]): LayoutWindow =>
   w.type === 'SUBFORM' ? { ...w, template: list, elements: undefined } : { ...w, elements: list };
 
+export const isList = (w: LayoutWindow): boolean => w.type === 'TABLE' || w.type === 'SUBFORM';
+/** Only things of the page in it, such as a watermark: no section for the eye. */
+export const noBody = (w: LayoutWindow): boolean => !isList(w) && childrenOf(w).length > 0 && childrenOf(w).every((e) => e.type === 'BACKGROUND' || e.type === 'PAGE_BORDER' || (e.type === 'WATERMARK' && !!e.fullPage));
+/** Repeated sections, headers and footers, and what the user keeps in its place. */
+export const staysPut = (w: LayoutWindow): boolean => !!w.repeatOnEveryPage || !!w.fixed || w.type === 'HEADER' || w.type === 'FOOTER' || noBody(w);
+/** Sections that get higher when a text in them needs more lines. */
+export const mayGrow = (w: LayoutWindow): boolean => !isList(w) && !w.repeatOnEveryPage && w.type !== 'HEADER' && w.type !== 'FOOTER' && !noBody(w);
+export const growsWithText = (w: LayoutWindow): boolean => mayGrow(w) && !!(w.auto || w.flow);
+
 /** Height of one repeated item (same rule as subformItemHeight in lib/pdfkit-renderer.js). */
 export function subformItemHeight(w: LayoutWindow): number {
   if (typeof w.itemHeight === 'number' && w.itemHeight > 4) return w.itemHeight;
   const bottom = Math.max(0, ...childrenOf(w).map((e) => (e.y ?? 0) + (e.height || (e.fontSize ? e.fontSize * 1.4 : 16))));
   return Math.max(16, Math.round(bottom) + (w.itemGap ?? 4));
 }
+/** Entries side by side, and how wide one of them is (same rules as in lib/pdfkit-renderer.js). */
+export const perRow = (w: LayoutWindow): number => (w.type === 'SUBFORM' ? Math.max(1, Math.min(12, Math.floor(w.itemsPerRow ?? 1) || 1)) : 1);
+export const contentWidth = (w: LayoutWindow): number => { const n = perRow(w); return n === 1 ? w.width : Math.max(1, round2((w.width - (n - 1) * (w.columnGap ?? 0)) / n)); };
+/** Where the entry with this number begins inside the section. */
+export const entryAt = (w: LayoutWindow, i: number): { x: number; y: number } => { const n = perRow(w); return { x: (i % n) * ((w.width - (n - 1) * (w.columnGap ?? 0)) / n + (w.columnGap ?? 0)), y: Math.floor(i / n) * subformItemHeight(w) }; };
 /** The area elements can use, in pt: the whole window, or one item of a subform. */
 export const contentHeight = (w: LayoutWindow): number => (w.type === 'SUBFORM' ? Math.min(w.height, subformItemHeight(w)) : w.height);
+
+/** A text that has a box of its own (background, border, fixed height ...). Same rule as boxed() in lib/pdfkit-renderer.js. */
+export const isBoxed = (e: LayoutElement): boolean => e.type === 'TEXT' && e.label === undefined
+  && (e.fill != null || (e.borderWidth ?? 0) > 0 || (e.padding ?? 0) > 0 || e.valign !== undefined || e.overflow !== undefined);
+/** Does the height of this element follow from its text? */
+export const autoHeight = (e: LayoutElement): boolean => isTextual(e.type) && !(isBoxed(e) && !!e.height);
 
 /** Size of an element, estimated where the layout leaves it open. */
 export function elementSize(e: LayoutElement): { w: number; h: number } {
   const fs = e.fontSize ?? 10;
+  const pad = isBoxed(e) ? (e.padding ?? 0) * 2 : 0;
+  const lines = e.binding ? 1 : String(e.text ?? '').split('\n').length;
   return {
     w: e.width ?? Math.max(20, String(e.label ?? '').length * fs * 0.55 + String(e.text ?? e.binding ?? '').length * fs * 0.55),
-    h: isTextual(e.type) ? Math.max(e.height ?? 0, fs * 1.35) : e.height ?? (e.type === 'LINE' || e.type === 'DIVIDER' ? 1 : e.width ?? 20)
+    h: autoHeight(e) ? fs * 1.35 + (lines - 1) * fs * (e.lineHeight ?? 1.506) + pad
+      : e.height ?? (e.type === 'LINE' || e.type === 'DIVIDER' ? 1 : e.type === 'SIGNATURE' || e.type === 'CALLOUT' ? 40 : e.width ?? 20)
   };
 }
 export const isTextual = (t: ElementType): boolean => t === 'TEXT' || t === 'CURRENT_DATE' || t === 'PAGE_NUMBER';
 
-/** VALUE is a palette entry, not a type: a TEXT that shows a number from the data. */
+/** VALUE is a palette entry, not a type: a TEXT that shows a field of the data. */
 export type PaletteType = ElementType | 'VALUE';
 
-/** Display name of a section or element type: "PAGE_NUMBER" -> "Page Number" */
+const ELEMENT_NAMES: Record<string, string> = {
+  TEXT: 'Text', VALUE: 'Data field', IMAGE: 'Picture', CURRENT_DATE: "Today's date", PAGE_NUMBER: 'Page number', SIGNATURE: 'Signature line',
+  QR_CODE: 'QR code', BARCODE: 'Barcode', CALLOUT: 'Note box', DIVIDER: 'Line with title', ELLIPSE: 'Circle', POLYGON: 'Polygon',
+  PAGE_BORDER: 'Page border', BACKGROUND: 'Page background', WATERMARK: 'Watermark', ICON: 'Icon', RECTANGLE: 'Rectangle', TRIANGLE: 'Triangle', ARROW: 'Arrow', LINE: 'Line'
+};
+/** Display name of a section or element type: "PAGE_NUMBER" -> "Page number" */
 export const typeName = (t: string): string =>
-  t === 'QR_CODE' ? 'QR Code' : t.toLowerCase().split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  t in SECTION_NAMES ? SECTION_NAMES[t as WindowType] : t in ELEMENT_NAMES ? ELEMENT_NAMES[t] : t.toLowerCase().split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
+const mm = (v: number) => round2(v * 72 / 25.4);
 /** What a new element looks like. Every entry has a size, so it can be resized and aligned at once. */
 const ELEMENT_DEFAULTS: Record<PaletteType, Partial<LayoutElement>> = {
-  TEXT: { width: 120, fontSize: 10, text: 'Text' },
-  VALUE: { width: 100, fontSize: 10, format: 'number', decimals: 2, alignment: 'right' },
-  IMAGE: { width: 100, height: 60, fit: 'contain' },
-  CURRENT_DATE: { width: 120, fontSize: 10, label: 'Date', format: 'date' },
-  PAGE_NUMBER: { width: 100, fontSize: 9, text: 'Page {{page}} of {{pages}}' },
-  LINE: { width: 120, height: 1 },
-  RECTANGLE: { width: 80, height: 40, borderWidth: 1, borderColor: '#333333' },
-  ELLIPSE: { width: 80, height: 50, fill: '#0a6ed1' },
-  TRIANGLE: { width: 60, height: 52, fill: '#0a6ed1' },
-  POLYGON: { width: 60, height: 60, sides: 6, fill: '#0a6ed1' },
-  ARROW: { width: 90, height: 26, color: '#0a6ed1' },
-  DIVIDER: { width: 200, height: 12 },
-  CALLOUT: { width: 200, height: 50, text: 'Note' },
-  WATERMARK: { width: 180, height: 60, text: 'DRAFT' },
-  SIGNATURE: { width: 170, height: 40 },
-  BACKGROUND: { width: 90, height: 20, fill: '#f8fafc' },
-  PAGE_BORDER: { width: 90, height: 20, inset: 14, borderWidth: 1, borderColor: '#333333' },
-  QR_CODE: { width: 70, height: 70 },
-  BARCODE: { width: 150, height: 45 }
+  TEXT: { width: mm(60), fontSize: 11, text: 'Text' },
+  VALUE: { width: mm(50), fontSize: 11 },
+  IMAGE: { width: mm(40), height: mm(25), fit: 'contain' },
+  CURRENT_DATE: { width: mm(40), fontSize: 11, format: 'date' },
+  PAGE_NUMBER: { width: mm(40), fontSize: 9, text: 'Page {{page}} of {{pages}}' },
+  LINE: { width: mm(60), height: 1, color: '@line' },
+  RECTANGLE: { width: mm(50), height: mm(25), fill: '@surface', borderWidth: 0 },
+  ELLIPSE: { width: mm(25), height: mm(25), fill: '@primary' },
+  TRIANGLE: { width: mm(25), height: mm(22), fill: '@primary' },
+  POLYGON: { width: mm(25), height: mm(25), sides: 6, fill: '@primary' },
+  ARROW: { width: mm(30), height: mm(8), color: '@primary' },
+  DIVIDER: { width: mm(100), height: mm(5), color: '@muted', label: 'Title' },
+  CALLOUT: { width: mm(90), height: mm(14), text: 'Note', fill: '@surface', accentColor: '@accent' },
+  WATERMARK: { width: mm(60), height: mm(20), text: 'DRAFT' },
+  SIGNATURE: { width: mm(60), height: mm(15) },
+  BACKGROUND: { width: mm(30), height: mm(7), fill: '@surface' },
+  PAGE_BORDER: { width: mm(30), height: mm(7), inset: mm(5), borderWidth: 1, borderColor: '@primary' },
+  QR_CODE: { width: mm(25), height: mm(25), margin: 0, text: 'https://www.example.com' },
+  BARCODE: { width: mm(55), height: mm(16), text: '1234567890' },
+  ICON: { width: mm(10), height: mm(10), icon: 'star', color: '@primary' }
 };
+
 /** These show data and get a sample entry when they are created. */
-export const DATA_BOUND: PaletteType[] = ['VALUE', 'QR_CODE', 'BARCODE'];
+export const DATA_BOUND: PaletteType[] = ['VALUE'];
 
 export const elementTypeOf = (t: PaletteType): ElementType => (t === 'VALUE' ? 'TEXT' : t);
 
 /** A new element that fits into the window. */
-export function newElement(win: LayoutWindow, t: PaletteType, over: Partial<LayoutElement> = {}): LayoutElement {
-  const d = ELEMENT_DEFAULTS[t];
+export function newElement(win: LayoutWindow, t: PaletteType, over: Partial<LayoutElement> = {}, colors?: Record<string, string>): LayoutElement {
+  const d = knownColors(ELEMENT_DEFAULTS[t], colors);
   const type = elementTypeOf(t);
-  const width = Math.min(d.width ?? 100, win.width);
+  const width = Math.min(d.width ?? 100, contentWidth(win));
   const height = d.height === undefined ? undefined : Math.min(d.height, Math.max(1, contentHeight(win)));
   return { id: nextElementId(win, type), type, x: 0, y: 0, ...d, width, ...(height === undefined ? {} : { height }), ...over };
 }
 export const paletteSize = (t: PaletteType): { w: number; h: number } => ({ w: ELEMENT_DEFAULTS[t].width ?? 100, h: ELEMENT_DEFAULTS[t].height ?? 14 });
 
-/** Default geometry when a window type is dropped onto the sheet. */
-export const WINDOW_DEFAULTS: Record<WindowType, { width: number; height: number }> = {
-  HEADER: { width: 535, height: 60 },
-  TABLE: { width: 535, height: 220 },
-  TOTALS: { width: 220, height: 80 },
-  FOOTER: { width: 535, height: 50 },
-  SUBFORM: { width: 535, height: 180 },
-  FREE_SECTION: { width: 250, height: 100 }
+/** Width between the margins. A4 is 595 points wide, a fraction less than 210 mm: 179.9 mm become the 180 that people expect. */
+export function roomBetweenMargins(layout: Layout): number {
+  const m = pageMargin(layout), w = pageDims(layout).width - m.left - m.right, even = mm(Math.round(w / mm(1)));
+  return Math.abs(even - w) < 0.4 ? even : round2(w);
+}
+/** Size of a new section: as wide as the margins allow. */
+export function windowSize(type: WindowType, layout: Layout): { width: number; height: number } {
+  const full = roomBetweenMargins(layout);
+  switch (type) {
+    case 'HEADER': return { width: full, height: mm(25) };
+    case 'TABLE': return { width: full, height: mm(80) };
+    case 'TOTALS': return { width: Math.min(full, mm(80)), height: mm(30) };
+    case 'FOOTER': return { width: full, height: mm(15) };
+    case 'SUBFORM': return { width: full, height: mm(70) };
+    default: return { width: full, height: mm(35) };
+  }
+}
+/** What people call the section types. */
+export const SECTION_NAMES: Record<WindowType, string> = {
+  HEADER: 'Header', TABLE: 'Table', TOTALS: 'Totals', FOOTER: 'Footer', SUBFORM: 'Repeating list', FREE_SECTION: 'Free section'
 };
+export const sectionName = (w: LayoutWindow): string => w.name || SECTION_NAMES[w.type] || w.id;
 
 /** Legacy window types folded into FREE_SECTION (they never had special rendering). */
 export const LEGACY_WINDOW_ALIASES: Record<string, WindowType> = {
@@ -717,14 +743,15 @@ export const LEGACY_WINDOW_ALIASES: Record<string, WindowType> = {
   METADATA: 'FREE_SECTION'
 };
 
-export function emptyLayout(): Layout {
+export function emptyLayout(page: Partial<PageConfig> = {}): Layout {
   return {
-    page: { format: 'A4', orientation: 'portrait', margin: { top: 30, right: 30, bottom: 30, left: 30 }, sheetX: 250 },
+    page: { format: 'A4', orientation: 'portrait', margin: { top: DEFAULT_MARGIN, right: DEFAULT_MARGIN, bottom: DEFAULT_MARGIN, left: DEFAULT_MARGIN }, ...page },
+    theme: { colors: { ...DEFAULT_COLORS } },
     windows: []
   };
 }
 
-/** Window ids in the SAP tradition: A, B, C … then W8, W9 … */
+/** IDs A, B, C … then W1, W2 … */
 export function nextWindowId(layout: Layout): string {
   const used = new Set(layout.windows.map((w) => w.id));
   for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!used.has(c)) return c;

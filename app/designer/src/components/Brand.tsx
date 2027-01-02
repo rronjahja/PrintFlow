@@ -1,50 +1,29 @@
-/** Shared branding: the theme-aware Invasoft logo and the product footer.
- *  Used on the start page and inside the designer so branding stays consistent. */
-
 import { useEffect, useState } from 'react';
 
+/** The name of the product and the logo, which changes with the theme. */
+
 export const PRODUCT_NAME = 'PrintFlow';
-export const PRODUCT_TAGLINE = 'Design layouts, connect data, generate PDFs.';
-export const PRODUCT_DESCRIPTION =
-    'A drag-and-drop form designer and PDF generation API for SAP BTP and business documents.';
 
-/** Tracks <html data-theme> so the logo can swap without prop-drilling. */
+/** Follows <html data-theme>. */
 function useThemeAttr(): string {
-    const read = () =>
-        (typeof document !== 'undefined' &&
-            document.documentElement.getAttribute('data-theme')) || 'light';
-    const [theme, setTheme] = useState<string>(read);
-    useEffect(() => {
-        const el = document.documentElement;
-        const obs = new MutationObserver(() => setTheme(read()));
-        obs.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
-        setTheme(read());
-        return () => obs.disconnect();
-    }, []);
-    return theme;
+  const read = () => document.documentElement.getAttribute('data-theme') || 'light';
+  const [theme, setTheme] = useState(read);
+  useEffect(() => {
+    const seen = new MutationObserver(() => setTheme(read()));
+    seen.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => seen.disconnect();
+  }, []);
+  return theme;
 }
 
-export function BrandLogo({ showName = true }: { showName?: boolean }) {
-    const theme = useThemeAttr();
-    const file = theme === 'dark' ? 'logo_light.svg' : 'logo.svg';
-    return (
-        <span className="brand">
-            <img
-                key={file}
-                className="brand-logo"
-                src={`${import.meta.env.BASE_URL}${file}`}
-                alt="Invasoft"
-                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-            />
-            {showName && <span className="brand-name">{PRODUCT_NAME}</span>}
-        </span>
-    );
+export function BrandLogo() {
+  const file = useThemeAttr() === 'dark' ? 'logo_light.svg' : 'logo.svg';
+  return <span className="brand"><img key={file} src={`${import.meta.env.BASE_URL}${file}`} alt="Invasoft" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><b>{PRODUCT_NAME}</b></span>;
 }
 
-export function AppFooter() {
-    return (
-        <footer className="app-footer">
-            <span>{PRODUCT_NAME} · a product of <strong><a href="https://invasoft.io" target="_blank" rel="noreferrer">Invasoft</a></strong></span>
-        </footer>
-    );
-}
+/** The four squares of the Invasoft logo. */
+export const LogoMark = () => (
+  <svg className="logo-mark" width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
+    <rect width="8" height="8" rx="1.2" /><rect x="10" width="8" height="8" rx="1.2" className="gold" /><rect y="10" width="8" height="8" rx="1.2" /><rect x="10" y="10" width="8" height="8" rx="1.2" />
+  </svg>
+);

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Served by the Node server at /designer — keep the base in sync.
+// Served by the Node server at /designer: keep the base in sync.
 export default defineConfig({
   plugins: [react()],
   base: '/designer/',
@@ -12,5 +12,5 @@ export default defineConfig({
       '/api': 'http://localhost:4004'
     }
   },
-  build: { outDir: 'dist', sourcemap: false }
+  build: { outDir: 'dist', sourcemap: false, chunkSizeWarningLimit: 1600 } // one file: loaded once, then the browser has it
 });

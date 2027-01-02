@@ -1,4 +1,4 @@
-/** theme.ts — theme tokens, fills, color math and presets (mirrors srv/lib/style.js). */
+/** Theme colours, fills and ready-made schemes; the same rules as in lib/style.js. */
 import type { GradientFill, Layout } from './types';
 
 export type Theme = NonNullable<Layout['theme']>;
@@ -9,6 +9,23 @@ export function resolveColor(value: string | undefined, theme?: Theme): string |
   if (value.startsWith('@')) return theme?.colors?.[value.slice(1)] ?? '#111111';
   return value;
 }
+
+/** Colours of a new template. Everything that uses them changes with the theme. */
+export const DEFAULT_COLORS: Record<string, string> = { primary: '#2456c4', accent: '#f59e0b', text: '#1b2430', muted: '#667085', line: '#d0d5dd', surface: '#f2f5fa' };
+
+const COLOR = /^(color|fill|stripe|background|itemSeparator)$|(Color|Fill|Background)$/;
+/** The same thing with other colors: `other` says what stands in for a theme color ("@name"), or nothing when it stays. */
+export function recolor<T>(v: T, other: (name: string) => string | undefined): T {
+  const go = (x: unknown, key: string): unknown => {
+    if (typeof x === 'string') return COLOR.test(key) && x.startsWith('@') ? other(x.slice(1)) ?? x : x;
+    if (Array.isArray(x)) return x.map((e) => go(e, key));
+    return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, e]) => [k, go(e, k)])) : x;
+  };
+  return go(v, '') as T;
+}
+
+/** Theme colors that a template does not have become real ones. */
+export const knownColors = <T>(v: T, colors: Record<string, string> = {}): T => recolor(v, (name) => (colors[name] === undefined ? DEFAULT_COLORS[name] ?? '#111111' : undefined));
 
 /** Fill (color | gradient) → CSS background value for the canvas preview. */
 export function fillToCss(fill: string | GradientFill | undefined, theme?: Theme): string | undefined {
@@ -33,40 +50,6 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } | nul
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-export function rgbToHex(r: number, g: number, b: number): string {
-  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
-  return `#${c(r)}${c(g)}${c(b)}`;
-}
-
-export function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return { h: 0, s: 0, l: Math.round(l * 100) };
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  let h = 0;
-  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-  else if (max === g) h = ((b - r) / d + 2) / 6;
-  else h = ((r - g) / d + 4) / 6;
-  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
-}
-
-export function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
-  h = ((h % 360) + 360) % 360 / 360; s = Math.max(0, Math.min(100, s)) / 100; l = Math.max(0, Math.min(100, l)) / 100;
-  if (s === 0) { const v = Math.round(l * 255); return { r: v, g: v, b: v }; }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const f = (t: number) => {
-    t = ((t % 1) + 1) % 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  return { r: Math.round(f(h + 1 / 3) * 255), g: Math.round(f(h) * 255), b: Math.round(f(h - 1 / 3) * 255) };
-}
-
 /** WCAG relative-luminance contrast ratio between two hex colors. */
 export function contrastRatio(hexA: string, hexB: string): number {
   const lum = (hex: string) => {
@@ -81,22 +64,32 @@ export function contrastRatio(hexA: string, hexB: string): number {
   const a = lum(hexA) + 0.05, b = lum(hexB) + 0.05;
   return Math.round((Math.max(a, b) / Math.min(a, b)) * 100) / 100;
 }
-
-export function wcagLevel(ratio: number): 'AAA' | 'AA' | 'fail' {
-  if (ratio >= 7) return 'AAA';
-  if (ratio >= 4.5) return 'AA';
-  return 'fail';
+/** Is a text of this color meant for a dark ground? */
+export const isLight = (color: string | undefined): boolean => !!color && !!hexToRgb(color) && contrastRatio(color, '#ffffff') < 2.4;
+/** Color of a field name on the page, or of a field the data does not have. On a dark ground the text is light, so these are, too. */
+export function nameColor(missing: boolean, own: string | undefined): string {
+  const light = isLight(own);
+  return missing ? (light ? '#ffb9ad' : '#b3372b') : light ? own! : '#2456c4';
 }
 
-/* ── curated presets (one-click re-theme) ────────────────────────────── */
+/** What the colours of a theme are for. Templates may have more of their own. */
+export const COLOR_NAMES: Record<string, string> = { primary: 'Main color', accent: 'Second color', text: 'Text', muted: 'Quiet text', line: 'Lines', surface: 'Light areas' };
+
+/* ── ready-made colour schemes ─────────────────────────────────────────── */
 
 export interface ThemePreset { name: string; colors: Record<string, string> }
-
+const scheme = (name: string, primary: string, accent: string, text: string, muted: string, line: string, surface: string): ThemePreset => ({ name, colors: { primary, accent, text, muted, line, surface } });
 export const THEME_PRESETS: ThemePreset[] = [
-  { name: 'SAP Fiori',  colors: { primary: '#0a6ed1', accent: '#0fa3c2', text: '#1b1d21', muted: '#5b6470', surface: '#eef3fa' } },
-  { name: 'Slate',      colors: { primary: '#334155', accent: '#0ea5e9', text: '#0f172a', muted: '#64748b', surface: '#f1f5f9' } },
-  { name: 'Forest',     colors: { primary: '#0a7a3d', accent: '#7fbf3f', text: '#14261b', muted: '#5c7266', surface: '#e8f5e9' } },
-  { name: 'Bordeaux',   colors: { primary: '#7f1d1d', accent: '#f2994a', text: '#231313', muted: '#7c6262', surface: '#fdecea' } },
-  { name: 'Aubergine',  colors: { primary: '#7a4fb3', accent: '#e0427a', text: '#221a2c', muted: '#6f6480', surface: '#f3e8fd' } },
-  { name: 'Monochrome', colors: { primary: '#1b1d21', accent: '#9aa3ae', text: '#1b1d21', muted: '#5b6470', surface: '#f4f5f7' } }
+  scheme('Royal blue', '#2456c4', '#f59e0b', '#1b2430', '#667085', '#d0d5dd', '#f2f5fa'),
+  scheme('Night blue', '#14284b', '#3f8efc', '#141c2b', '#5f6b80', '#cfd6e1', '#eef2f8'),
+  scheme('Petrol', '#0b5563', '#e8a33d', '#13262b', '#5c7278', '#cddadd', '#eaf3f4'),
+  scheme('Forest', '#1e6b45', '#d4a72c', '#16241c', '#5f7267', '#cfdcd4', '#ecf5ef'),
+  scheme('Olive', '#5b6b2f', '#c2703d', '#22261a', '#6c715f', '#d7dac9', '#f3f4ea'),
+  scheme('Bordeaux', '#7f1d1d', '#d99a4e', '#261414', '#7c6262', '#e3d3d3', '#faf1f0'),
+  scheme('Brick', '#b4472e', '#2f5d73', '#2a1c18', '#7a675f', '#e4d6d0', '#fbf3ef'),
+  scheme('Plum', '#6b3fa0', '#e0569b', '#231a2e', '#6f6480', '#dcd3e7', '#f5f0fb'),
+  scheme('Graphite', '#2a2927', '#daa33c', '#23211f', '#6f6c68', '#d9d7d3', '#f5f4f2'),
+  scheme('Slate', '#334155', '#0ea5e9', '#0f172a', '#64748b', '#cbd5e1', '#f1f5f9'),
+  scheme('Turquoise', '#0e8a8a', '#f2784b', '#12292b', '#5b7375', '#cbdfdf', '#e9f6f6'),
+  scheme('Black and white', '#111111', '#777777', '#111111', '#666666', '#cccccc', '#f4f4f4')
 ];

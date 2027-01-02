@@ -1,222 +1,138 @@
-/* ── PDF Form Designer — design tokens ─────────────────────────────────
-   The paper is the hero: a white A4 sheet on a graphite pasteboard with
-   pt rulers and crop marks, pre-press style. UI chrome stays quiet
-   (cool grays, IBM Plex), selection is process cyan, primary actions
-   plate blue. Bindings and coordinates are always monospace: mono
-   means "data" everywhere in this tool. */
+/* PrintFlow: colours, type and the plain HTML elements.
+   Charcoal and one gold square come from the Invasoft logo. Blue is for actions, cyan
+   only for what is selected on the sheet, gold for work in progress, green for what is live.
+   Every other style sheet uses these names, so light and dark are defined here only. */
 
 :root {
-  --graphite: #26292e;
-  /* pasteboard around the sheet */
-  --graphite-2: #1e2125;
-  --panel: #f4f5f7;
-  /* side panels */
-  --paper: #ffffff;
-  --ink: #181a1e;
-  --muted: #69707c;
-  --line: #d8dbe1;
+  --ink: #23262b;
+  --ink-2: #474d58;
+  --muted: #666d7a;
+  --line: #dfe2e7;
+  --line-2: #c6cbd4;
+  --panel: #ffffff;
+  --panel-2: #f5f6f8;
+  --panel-3: #eceef2;
+  --desk: #e4e7ec;
+  --desk-ink: #5b6270;
   --accent: #2456c4;
-  /* plate blue: primary actions */
+  --accent-2: #1b47a8;
+  --accent-soft: #e8eefb;
   --accent-ink: #ffffff;
-  --select: #0fa3c2;
-  /* process cyan: selection only */
+  --brand: #daa33c;
+  --charcoal: #2a2927;
+  --select: #0a8fbd;
+  --ok: #1d7a42;
+  --ok-2: #176337;
+  --ok-soft: #e3f3e9;
+  --warn: #8f5a06;
+  --warn-soft: #fcf1da;
+  --warn-line: #edd6a4;
   --danger: #b3372b;
-  --ok: #2e7d43;
-  --warn: #a8650a;
-  --chip-DRAFT: #a8650a;
-  --chip-PUBLISHED: #2e7d43;
-  --chip-ARCHIVED: #69707c;
-  --chip-ACTIVE: #2e7d43;
-  /* Soft, high-legibility status badges (tinted bg + dark text) */
-  --chip-draft-bg: #fef3c7;
-  --chip-draft-fg: #92600b;
-  --chip-draft-bd: #f3d78a;
-  --chip-pub-bg: #dcfce7;
-  --chip-pub-fg: #15803d;
-  --chip-pub-bd: #a7e3bf;
-  --chip-arch-bg: #eef1f5;
-  --chip-arch-fg: #556174;
-  --chip-arch-bd: #d6dce4;
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-
-/* ── Dark theme ─────────────────────────────────────────────────────────
-   Toggled via <html data-theme="dark">. The A4 sheet stays white — the
-   paper is the product; everything around it goes graphite. */
-html[data-theme='dark'] {
-  color-scheme: dark;
-  --graphite: #1a1c20;
-  --graphite-2: #131519;
-  --panel: #17191d;
+  --danger-soft: #fbe9e6;
+  --danger-line: #eabfb8;
+  --pop-shadow: 0 10px 32px rgba(24, 28, 36, 0.18), 0 1px 3px rgba(24, 28, 36, 0.12);
   --paper: #ffffff;
-  --ink: #e7e9ee;
-  --muted: #98a1ae;
-  --line: #32363e;
-  --accent: #5b8def;
-  --accent-ink: #ffffff;
-  --select: #26bcdb;
-  --danger: #e2685b;
-  --ok: #4cc07a;
-  --warn: #d99a3d;
-  --chip-draft-bg: #3a2f14; --chip-draft-fg: #ecc367; --chip-draft-bd: #57471f;
-  --chip-pub-bg:   #123020; --chip-pub-fg:   #62d492; --chip-pub-bd:   #1f4a31;
-  --chip-arch-bg:  #24272d; --chip-arch-fg:  #aab3c0; --chip-arch-bd:  #383d45;
+  --radius: 6px;
+  --radius-l: 10px;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
 }
 
-html[data-theme='dark'] button {
-  background: #24272d;
+html[data-theme='dark'] {
+  --ink: #eceef2;
+  --ink-2: #c5cad4;
+  --muted: #9aa2af;
+  --line: #363a42;
+  --line-2: #4c525d;
+  --panel: #212429;
+  --panel-2: #2a2e34;
+  --panel-3: #343941;
+  --desk: #16181b;
+  --desk-ink: #8d95a3;
+  --accent: #7ea4f8;
+  --accent-2: #9bbafb;
+  --accent-soft: #273452;
+  --accent-ink: #0d1628;
+  --charcoal: #ecebe8;
+  --select: #39bfe8;
+  --ok: #5fcb8c;
+  --ok-2: #7cdba3;
+  --ok-soft: #1b3627;
+  --warn: #e8bd68;
+  --warn-soft: #3a2f17;
+  --warn-line: #5d4b22;
+  --danger: #f0968b;
+  --danger-soft: #43241f;
+  --danger-line: #6d3a33;
+  --pop-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
 }
 
-html[data-theme='dark'] button:hover:not(:disabled) {
-  border-color: #4b515b;
-}
-
-html[data-theme='dark'] button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-html[data-theme='dark'] button.primary:hover:not(:disabled) {
-  background: #4a7de0;
-}
-
-/* Publish stays green in dark too (must beat the .primary rule above) */
-html[data-theme='dark'] button.primary.publish {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #fff;
-}
-
-html[data-theme='dark'] button.primary.publish:hover:not(:disabled) {
-  background: #3aa564;
-}
-
-html[data-theme='dark'] button.danger {
-  border-color: #5b3b37;
-}
-
-html[data-theme='dark'] input,
-html[data-theme='dark'] select,
-html[data-theme='dark'] textarea {
-  background: #1e2127;
-  border-color: var(--line);
-  color: var(--ink);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
 
 body {
   font-family: var(--sans);
   font-size: 13px;
+  line-height: 1.45;
   color: var(--ink);
+  background: var(--panel-2);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: var(--accent); }
+.mono { font-family: var(--mono); font-size: 0.94em; }
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+.icon-svg { flex: none; display: block; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
   background: var(--panel);
-}
-
-.mono {
-  font-family: var(--mono);
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.spacer {
-  flex: 1;
-}
-
-button {
-  font: inherit;
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #fff;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-button:hover:not(:disabled) {
-  border-color: #b9bec8;
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-button.primary:hover:not(:disabled) {
-  background: #1d49a8;
-}
-
-button.primary.publish {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #fff;
-}
-
-button.primary.publish:hover:not(:disabled) {
-  background: #256b39;
-}
-
-/* Compact icon-only toolbar buttons (undo/redo) */
-.toolbar .icon-btn.tb {
-  width: 32px;
-  height: 30px;
-  border-radius: 7px;
-}
-
-button.danger {
-  color: var(--danger);
-  border-color: #e3c4bf;
-}
-
-button.icon {
-  padding: 2px 8px;
-}
-
-button.linkish {
-  border: 0;
-  background: none;
-  color: var(--accent);
-  padding: 0 4px;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--select);
-  outline-offset: 1px;
-}
-
-input,
-select,
-textarea {
-  font: inherit;
-  padding: 4px 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #fff;
   color: var(--ink);
 }
+select {
+  appearance: none;
+  padding-right: 24px;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808896' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 7px center;
+  text-overflow: ellipsis;
+}
+textarea { line-height: 1.5; resize: vertical; }
+::placeholder { color: var(--muted); opacity: 0.75; }
+input:disabled, select:disabled, textarea:disabled { background-color: var(--panel-2); color: var(--muted); opacity: 1; }
+:is(input, select, textarea):hover:not(:disabled, :focus) { border-color: var(--muted); }
 
-input.mono,
-textarea.mono {
-  font-family: var(--mono);
-  font-size: 12px;
+:is(button, a, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:is(input:not([type='checkbox'], [type='range']), select, textarea):focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+:is(input[type='checkbox'], input[type='range']):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--accent); }
+input[type='range'] { width: 100%; margin: 0; }
+
+kbd {
+  font-family: var(--sans);
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* thin scroll bars that do not shout */
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
