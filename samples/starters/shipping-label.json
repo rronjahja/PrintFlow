@@ -1,0 +1,717 @@
+{
+ "group": "Logistics",
+ "order": 32,
+ "documentType": "LABEL",
+ "en": {
+  "name": "Shipping label 100 x 150 mm",
+  "description": "Barcode and QR code for label printers",
+  "layout": {
+   "page": {
+    "format": "LABEL_100X150",
+    "orientation": "portrait",
+    "margin": {
+     "top": 11.34,
+     "right": 11.34,
+     "bottom": 11.34,
+     "left": 11.34
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#111827",
+     "accent": "#e11d48",
+     "text": "#111827",
+     "muted": "#4b5563",
+     "line": "#111827",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Shipping label"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Sender",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 11.34,
+     "width": 260.22,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 170.08,
+       "binding": "sender.name",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "bold": true
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 14.17,
+       "width": 170.08,
+       "text": "{{sender.street}}\n{{sender.zip}} {{sender.city}}, {{sender.country}}",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "lineHeight": 1.35
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 192.19,
+       "y": 0,
+       "width": 68.03,
+       "height": 34.02,
+       "binding": "shipment.service",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@primary",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 4.25
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Recipient",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 68.03,
+     "width": 260.22,
+     "height": 130.39,
+     "elements": [
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "SHIP TO",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "bold": true,
+       "color": "@muted",
+       "letterSpacing": 1
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 24.09,
+       "width": 257.95,
+       "binding": "recipient.name",
+       "fontFamily": "Inter",
+       "fontSize": 15,
+       "bold": true
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 48.19,
+       "width": 257.95,
+       "text": "{{recipient.contactName}}\n{{recipient.street}}",
+       "fontFamily": "Inter",
+       "fontSize": 11.5,
+       "lineHeight": 1.4
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 0,
+       "y": 86.46,
+       "width": 257.95,
+       "text": "{{recipient.zip}} {{recipient.city}}",
+       "fontFamily": "Inter",
+       "fontSize": 20,
+       "bold": true
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 113.39,
+       "width": 141.73,
+       "binding": "recipient.country",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "format": "uppercase"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Shipment",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 204.09,
+     "width": 260.22,
+     "height": 62.36,
+     "elements": [
+      {
+       "id": "line10",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "line11",
+       "type": "LINE",
+       "x": 0,
+       "y": 53.86,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Parcel",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.parcel}} / {{shipment.parcels}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Weight",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.weight}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 141.73,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Order",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 141.73,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.order}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "icon18",
+       "type": "ICON",
+       "x": 232.44,
+       "y": 12.76,
+       "width": 26.93,
+       "height": 26.93,
+       "icon": "umbrella",
+       "color": "@primary"
+      }
+     ]
+    },
+    {
+     "id": "D",
+     "name": "Codes",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 269.29,
+     "width": 260.22,
+     "height": 144.57,
+     "elements": [
+      {
+       "id": "barcode19",
+       "type": "BARCODE",
+       "x": 0,
+       "y": 2.83,
+       "width": 260.22,
+       "height": 76.54,
+       "binding": "shipment.trackingNo",
+       "symbology": "code128"
+      },
+      {
+       "id": "qrCode20",
+       "type": "QR_CODE",
+       "x": 0,
+       "y": 87.87,
+       "width": 56.69,
+       "height": 56.69,
+       "text": "https://track.example/{{shipment.trackingNo}}",
+       "margin": 0
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 90.71,
+       "width": 187.09,
+       "text": "Scan the code to follow the shipment.",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 121.89,
+       "width": 187.09,
+       "text": "Shipped on {{shipment.date | date}}",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "color": "@muted"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "sender": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "recipient": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "shipment": {
+    "service": "EXPRESS",
+    "parcel": 1,
+    "parcels": 3,
+    "weight": "12.4 kg",
+    "order": "BE-77120",
+    "trackingNo": "00340434161094015902",
+    "date": "2027-01-14"
+   }
+  }
+ },
+ "de": {
+  "name": "Versandetikett 100 x 150 mm",
+  "description": "Barcode und QR-Code für Etikettendrucker",
+  "layout": {
+   "page": {
+    "format": "LABEL_100X150",
+    "orientation": "portrait",
+    "margin": {
+     "top": 11.34,
+     "right": 11.34,
+     "bottom": 11.34,
+     "left": 11.34
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#111827",
+     "accent": "#e11d48",
+     "text": "#111827",
+     "muted": "#4b5563",
+     "line": "#111827",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Versandetikett"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Absender",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 11.34,
+     "width": 260.22,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 170.08,
+       "binding": "sender.name",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "bold": true
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 14.17,
+       "width": 170.08,
+       "text": "{{sender.street}}\n{{sender.zip}} {{sender.city}}, {{sender.country}}",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "lineHeight": 1.35
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 192.19,
+       "y": 0,
+       "width": 68.03,
+       "height": 34.02,
+       "binding": "shipment.service",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@primary",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 4.25
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Empfänger",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 68.03,
+     "width": 260.22,
+     "height": 130.39,
+     "elements": [
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "AN",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "bold": true,
+       "color": "@muted",
+       "letterSpacing": 1
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 24.09,
+       "width": 257.95,
+       "binding": "recipient.name",
+       "fontFamily": "Inter",
+       "fontSize": 15,
+       "bold": true
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 48.19,
+       "width": 257.95,
+       "text": "{{recipient.contactName}}\n{{recipient.street}}",
+       "fontFamily": "Inter",
+       "fontSize": 11.5,
+       "lineHeight": 1.4
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 0,
+       "y": 86.46,
+       "width": 257.95,
+       "text": "{{recipient.zip}} {{recipient.city}}",
+       "fontFamily": "Inter",
+       "fontSize": 20,
+       "bold": true
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 113.39,
+       "width": 141.73,
+       "binding": "recipient.country",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "format": "uppercase"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Sendung",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 204.09,
+     "width": 260.22,
+     "height": 62.36,
+     "elements": [
+      {
+       "id": "line10",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "line11",
+       "type": "LINE",
+       "x": 0,
+       "y": 53.86,
+       "width": 260.22,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Paket",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.parcel}} / {{shipment.parcels}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Gewicht",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.weight}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 141.73,
+       "y": 8.5,
+       "width": 85.04,
+       "text": "Auftrag",
+       "fontFamily": "Inter",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 141.73,
+       "y": 22.68,
+       "width": 113.39,
+       "text": "{{shipment.order}}",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "icon18",
+       "type": "ICON",
+       "x": 232.44,
+       "y": 12.76,
+       "width": 26.93,
+       "height": 26.93,
+       "icon": "umbrella",
+       "color": "@primary"
+      }
+     ]
+    },
+    {
+     "id": "D",
+     "name": "Codes",
+     "type": "FREE_SECTION",
+     "x": 11.34,
+     "y": 269.29,
+     "width": 260.22,
+     "height": 144.57,
+     "elements": [
+      {
+       "id": "barcode19",
+       "type": "BARCODE",
+       "x": 0,
+       "y": 2.83,
+       "width": 260.22,
+       "height": 76.54,
+       "binding": "shipment.trackingNo",
+       "symbology": "code128"
+      },
+      {
+       "id": "qrCode20",
+       "type": "QR_CODE",
+       "x": 0,
+       "y": 87.87,
+       "width": 56.69,
+       "height": 56.69,
+       "text": "https://track.example/{{shipment.trackingNo}}",
+       "margin": 0
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 90.71,
+       "width": 187.09,
+       "text": "Code scannen und Sendung verfolgen.",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 68.03,
+       "y": 121.89,
+       "width": 187.09,
+       "text": "Versendet am {{shipment.date | date}}",
+       "fontFamily": "Inter",
+       "fontSize": 8,
+       "color": "@muted"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "sender": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "recipient": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "shipment": {
+    "service": "EXPRESS",
+    "parcel": 1,
+    "parcels": 3,
+    "weight": "12.4 kg",
+    "order": "BE-77120",
+    "trackingNo": "00340434161094015902",
+    "date": "2027-01-14"
+   }
+  }
+ }
+}

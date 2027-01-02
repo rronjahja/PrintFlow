@@ -1,0 +1,1289 @@
+{
+ "group": "Sales",
+ "order": 21,
+ "documentType": "ORDER_CONFIRMATION",
+ "fileNamePattern": "order-{order.number}.pdf",
+ "en": {
+  "name": "Order confirmation",
+  "description": "Progress bar, two addresses, delivery data",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#0f766e",
+     "accent": "#f59e0b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Order confirmation"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Header",
+     "type": "HEADER",
+     "x": 0,
+     "y": 0,
+     "width": 595.28,
+     "height": 90.71,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 595.28,
+       "height": 90.71,
+       "fill": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 28.35,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontFamily": "Roboto",
+       "fontSize": 16,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 51.02,
+       "width": 311.81,
+       "text": "{{seller.web}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "color": "#d7f0e6"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 26.93,
+       "width": 240.94,
+       "text": "Order confirmation",
+       "fontFamily": "Roboto",
+       "fontSize": 17,
+       "color": "#ffffff",
+       "alignment": "right"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 51.02,
+       "width": 240.94,
+       "text": "{{order.number}}",
+       "fontFamily": "Roboto",
+       "fontSize": 10,
+       "color": "#d7f0e6",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Progress",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 116.22,
+     "width": 510.24,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "line6",
+       "type": "LINE",
+       "x": 51.02,
+       "y": 15.59,
+       "width": 408.19,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "ellipse7",
+       "type": "ELLIPSE",
+       "x": 36.85,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 44.65,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "shopping-cart",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Ordered",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": true,
+       "color": "@text"
+      },
+      {
+       "id": "ellipse10",
+       "type": "ELLIPSE",
+       "x": 171.78,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon11",
+       "type": "ICON",
+       "x": 179.57,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "clipboard-check",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 134.93,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Confirmed",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": true,
+       "color": "@text"
+      },
+      {
+       "id": "ellipse13",
+       "type": "ELLIPSE",
+       "x": 306.99,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@surface",
+       "borderWidth": 1,
+       "borderColor": "@line"
+      },
+      {
+       "id": "icon14",
+       "type": "ICON",
+       "x": 314.79,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "truck",
+       "color": "@muted"
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 270.14,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Shipped",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": false,
+       "color": "@muted"
+      },
+      {
+       "id": "ellipse16",
+       "type": "ELLIPSE",
+       "x": 442.2,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@surface",
+       "borderWidth": 1,
+       "borderColor": "@line"
+      },
+      {
+       "id": "icon17",
+       "type": "ICON",
+       "x": 450,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "house",
+       "color": "@muted"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 405.35,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Delivered",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": false,
+       "color": "@muted"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Addresses",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 192.76,
+     "width": 510.24,
+     "height": 107.72,
+     "elements": [
+      {
+       "id": "rectangle19",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "icon20",
+       "type": "ICON",
+       "x": 11.34,
+       "y": 11.34,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "file-text",
+       "color": "@primary"
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 31.18,
+       "y": 12.19,
+       "width": 124.72,
+       "text": "Invoice address",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 11.34,
+       "y": 34.02,
+       "width": 136.06,
+       "text": "{{buyer.name}}\n{{buyer.street}}\n{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9.5,
+       "lineHeight": 1.45
+      },
+      {
+       "id": "rectangle23",
+       "type": "RECTANGLE",
+       "x": 175.75,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "icon24",
+       "type": "ICON",
+       "x": 187.09,
+       "y": 11.34,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "map-pin",
+       "color": "@primary"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 206.93,
+       "y": 12.19,
+       "width": 124.72,
+       "text": "Delivery address",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 187.09,
+       "y": 34.02,
+       "width": 136.06,
+       "text": "{{shipTo.name}}\n{{shipTo.street}}\n{{shipTo.zip}} {{shipTo.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9.5,
+       "lineHeight": 1.45
+      },
+      {
+       "id": "rectangle27",
+       "type": "RECTANGLE",
+       "x": 351.5,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "@surface",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "text28",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 14.17,
+       "width": 136.06,
+       "label": "Order date",
+       "binding": "order.date",
+       "format": "date",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      },
+      {
+       "id": "text29",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 34.02,
+       "width": 136.06,
+       "label": "Your reference",
+       "binding": "order.reference",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      },
+      {
+       "id": "text30",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 53.86,
+       "width": 136.06,
+       "label": "Delivery",
+       "binding": "order.deliveryDate",
+       "format": "date",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": true
+      },
+      {
+       "id": "text31",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 73.7,
+       "width": 136.06,
+       "label": "Shipping",
+       "binding": "order.shipping",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Items",
+     "type": "TABLE",
+     "x": 42.52,
+     "y": 320.31,
+     "width": 510.24,
+     "height": 153.06,
+     "binding": "items",
+     "grow": true,
+     "continueY": 116.22,
+     "rowHeight": 25.51,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Roboto",
+      "fontSize": 9,
+      "headerFill": "@surface",
+      "headerColor": "@primary",
+      "lines": "grid",
+      "lineColor": "@line",
+      "valign": "middle",
+      "padding": 6,
+      "totalFill": "@surface",
+      "totalLabel": "Total (net)"
+     },
+     "columns": [
+      {
+       "label": "Item",
+       "binding": "number",
+       "width": 62.36
+      },
+      {
+       "label": "Description",
+       "binding": "description",
+       "width": 238.11
+      },
+      {
+       "label": "Qty",
+       "binding": "quantity",
+       "width": 51.02,
+       "format": "number",
+       "decimals": 0,
+       "align": "right",
+       "total": "sum"
+      },
+      {
+       "label": "Price",
+       "binding": "unitPrice",
+       "width": 79.37,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Amount",
+       "binding": "amount",
+       "width": 79.37,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Note",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 498.88,
+     "width": 510.24,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "text32",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "text": "We confirm your order with the items above. If anything is not as agreed, please let us know within two working days.\n\nYour contact: {{seller.contactName}}, {{seller.phone}}, {{seller.email}}",
+       "fontFamily": "Roboto",
+       "fontSize": 10,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 788.03,
+     "width": 510.24,
+     "height": 28.35,
+     "elements": [
+      {
+       "id": "line33",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line"
+      },
+      {
+       "id": "text34",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.37,
+       "width": 396.85,
+       "text": "{{seller.name}} · {{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text35",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 7.37,
+       "width": 113.39,
+       "text": "Page {{page}} of {{pages}}",
+       "fontFamily": "Roboto",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "buyer": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "shipTo": {
+    "name": "Riverside Components, Gate 2",
+    "street": "50 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds"
+   },
+   "order": {
+    "number": "OC-2027-0311",
+    "date": "2027-01-11",
+    "reference": "BE-77120",
+    "deliveryDate": "2027-01-29",
+    "shipping": "Parcel service"
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Precision shaft, hardened, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Ball bearing 6205, sealed",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Drive unit, 1.5 kW, including mounting kit",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Commissioning on site",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "hrs",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ },
+ "de": {
+  "fileNamePattern": "Auftrag-{order.number}.pdf",
+  "name": "Auftragsbestätigung",
+  "description": "Fortschrittsanzeige, zwei Adressen, Lieferdaten",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#0f766e",
+     "accent": "#f59e0b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Auftragsbestätigung"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Kopf",
+     "type": "HEADER",
+     "x": 0,
+     "y": 0,
+     "width": 595.28,
+     "height": 90.71,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 595.28,
+       "height": 90.71,
+       "fill": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 28.35,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontFamily": "Roboto",
+       "fontSize": 16,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 51.02,
+       "width": 311.81,
+       "text": "{{seller.web}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "color": "#d7f0e6"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 26.93,
+       "width": 240.94,
+       "text": "Auftragsbestätigung",
+       "fontFamily": "Roboto",
+       "fontSize": 17,
+       "color": "#ffffff",
+       "alignment": "right"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 51.02,
+       "width": 240.94,
+       "text": "{{order.number}}",
+       "fontFamily": "Roboto",
+       "fontSize": 10,
+       "color": "#d7f0e6",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Fortschritt",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 116.22,
+     "width": 510.24,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "line6",
+       "type": "LINE",
+       "x": 51.02,
+       "y": 15.59,
+       "width": 408.19,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@line"
+      },
+      {
+       "id": "ellipse7",
+       "type": "ELLIPSE",
+       "x": 36.85,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 44.65,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "shopping-cart",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Bestellt",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": true,
+       "color": "@text"
+      },
+      {
+       "id": "ellipse10",
+       "type": "ELLIPSE",
+       "x": 171.78,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon11",
+       "type": "ICON",
+       "x": 179.57,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "clipboard-check",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 134.93,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Bestätigt",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": true,
+       "color": "@text"
+      },
+      {
+       "id": "ellipse13",
+       "type": "ELLIPSE",
+       "x": 306.99,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@surface",
+       "borderWidth": 1,
+       "borderColor": "@line"
+      },
+      {
+       "id": "icon14",
+       "type": "ICON",
+       "x": 314.79,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "truck",
+       "color": "@muted"
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 270.14,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Versandt",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": false,
+       "color": "@muted"
+      },
+      {
+       "id": "ellipse16",
+       "type": "ELLIPSE",
+       "x": 442.2,
+       "y": 0,
+       "width": 31.18,
+       "height": 31.18,
+       "fill": "@surface",
+       "borderWidth": 1,
+       "borderColor": "@line"
+      },
+      {
+       "id": "icon17",
+       "type": "ICON",
+       "x": 450,
+       "y": 7.8,
+       "width": 15.59,
+       "height": 15.59,
+       "icon": "house",
+       "color": "@muted"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 405.35,
+       "y": 36.85,
+       "width": 104.88,
+       "text": "Zugestellt",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "alignment": "center",
+       "bold": false,
+       "color": "@muted"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Adressen",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 192.76,
+     "width": 510.24,
+     "height": 107.72,
+     "elements": [
+      {
+       "id": "rectangle19",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "icon20",
+       "type": "ICON",
+       "x": 11.34,
+       "y": 11.34,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "file-text",
+       "color": "@primary"
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 31.18,
+       "y": 12.19,
+       "width": 124.72,
+       "text": "Rechnungsadresse",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 11.34,
+       "y": 34.02,
+       "width": 136.06,
+       "text": "{{buyer.name}}\n{{buyer.street}}\n{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9.5,
+       "lineHeight": 1.45
+      },
+      {
+       "id": "rectangle23",
+       "type": "RECTANGLE",
+       "x": 175.75,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "icon24",
+       "type": "ICON",
+       "x": 187.09,
+       "y": 11.34,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "map-pin",
+       "color": "@primary"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 206.93,
+       "y": 12.19,
+       "width": 124.72,
+       "text": "Lieferadresse",
+       "fontFamily": "Roboto",
+       "fontSize": 8.5,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 187.09,
+       "y": 34.02,
+       "width": 136.06,
+       "text": "{{shipTo.name}}\n{{shipTo.street}}\n{{shipTo.zip}} {{shipTo.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 9.5,
+       "lineHeight": 1.45
+      },
+      {
+       "id": "rectangle27",
+       "type": "RECTANGLE",
+       "x": 351.5,
+       "y": 0,
+       "width": 158.74,
+       "height": 102.05,
+       "fill": "@surface",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "text28",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 14.17,
+       "width": 136.06,
+       "label": "Bestelldatum",
+       "binding": "order.date",
+       "format": "date",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      },
+      {
+       "id": "text29",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 34.02,
+       "width": 136.06,
+       "label": "Ihre Referenz",
+       "binding": "order.reference",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      },
+      {
+       "id": "text30",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 53.86,
+       "width": 136.06,
+       "label": "Liefertermin",
+       "binding": "order.deliveryDate",
+       "format": "date",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": true
+      },
+      {
+       "id": "text31",
+       "type": "TEXT",
+       "x": 362.83,
+       "y": 73.7,
+       "width": 136.06,
+       "label": "Versand",
+       "binding": "order.shipping",
+       "fontFamily": "Roboto",
+       "fontSize": 9,
+       "bold": false
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Positionen",
+     "type": "TABLE",
+     "x": 42.52,
+     "y": 320.31,
+     "width": 510.24,
+     "height": 153.06,
+     "binding": "items",
+     "grow": true,
+     "continueY": 116.22,
+     "rowHeight": 25.51,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Roboto",
+      "fontSize": 9,
+      "headerFill": "@surface",
+      "headerColor": "@primary",
+      "lines": "grid",
+      "lineColor": "@line",
+      "valign": "middle",
+      "padding": 6,
+      "totalFill": "@surface",
+      "totalLabel": "Summe (netto)"
+     },
+     "columns": [
+      {
+       "label": "Artikel",
+       "binding": "number",
+       "width": 62.36
+      },
+      {
+       "label": "Bezeichnung",
+       "binding": "description",
+       "width": 238.11
+      },
+      {
+       "label": "Menge",
+       "binding": "quantity",
+       "width": 51.02,
+       "format": "number",
+       "decimals": 0,
+       "align": "right",
+       "total": "sum"
+      },
+      {
+       "label": "Preis",
+       "binding": "unitPrice",
+       "width": 79.37,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Betrag",
+       "binding": "amount",
+       "width": 79.37,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Hinweis",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 498.88,
+     "width": 510.24,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "text32",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "text": "Wir bestätigen Ihren Auftrag mit den oben genannten Positionen. Sollte etwas nicht wie vereinbart sein, melden Sie sich bitte innerhalb von zwei Werktagen.\n\nIhr Ansprechpartner: {{seller.contactName}}, {{seller.phone}}, {{seller.email}}",
+       "fontFamily": "Roboto",
+       "fontSize": 10,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 788.03,
+     "width": 510.24,
+     "height": 28.35,
+     "elements": [
+      {
+       "id": "line33",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line"
+      },
+      {
+       "id": "text34",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.37,
+       "width": 396.85,
+       "text": "{{seller.name}} · {{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontFamily": "Roboto",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text35",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 7.37,
+       "width": 113.39,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontFamily": "Roboto",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "buyer": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "shipTo": {
+    "name": "Rheinblick Komponenten, Tor 2",
+    "street": "Uferweg 50",
+    "zip": "50668",
+    "city": "Köln"
+   },
+   "order": {
+    "number": "AB-2027-0311",
+    "date": "2027-01-11",
+    "reference": "BE-77120",
+    "deliveryDate": "2027-01-29",
+    "shipping": "Paketdienst"
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Präzisionswelle, gehärtet, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Kugellager 6205, abgedichtet",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Antriebseinheit 1,5 kW inkl. Montagesatz",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Inbetriebnahme vor Ort",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "Std.",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ }
+}

@@ -1,71 +1,87 @@
-# PrintFlow E-Invoice — ZUGFeRD 2.3 / Factur-X on PDF/A-3b
+# E-invoices: ZUGFeRD 2.3 / Factur-X on PDF/A-3b
 
-Validation evidence and deployment notes for the e-invoice feature.
-Sample artifacts produced by the actual generation pipeline are in `docs/samples/`.
+What PrintFlow creates and checks, the results of the official validators, and how to repeat them.
+Two files made by the real pipeline are in `docs/samples/`.
 
-## What it produces
+## Issuing
 
-`POST /api/v1/templates/{id}/generate` on a template with `layout.einvoice.enabled = true` returns:
+`POST /api/v1/templates/{id or name}/generate` on a template whose e-invoice is switched on returns
 
-- a **PDF/A-3b** document (embedded fonts, sRGB OutputIntent, PDF/A XMP identification)
-- **`factur-x.xml`** (UN/CEFACT CII, EN 16931) embedded with `AFRelationship /Alternative`,
-  the document-level `/AF` array and the Factur-X XMP extension schema
-- the XML separately in `einvoice.xmlBase64` + the preflight report in `einvoice.preflight`
+- a **PDF/A-3b** document (embedded fonts, sRGB output intent, PDF/A identification in XMP),
+- inside it the **XML** of the invoice (UN/CEFACT CII, EN 16931) with the relationship `Alternative`
+  (`Data` in the profile `MINIMUM`), the `/AF` entry of the document and the Factur-X extension in XMP,
+- the same XML separately in `einvoice.xmlBase64` and the result of the check in `einvoice.preflight`.
 
-Profiles: `MINIMUM`, `BASIC`, `EN16931` (default), `XRECHNUNG` (adds BT-23 business process,
-seller contact BT-41/42/43, electronic addresses BT-34/BT-49, Leitweg-ID checks).
+`POST /api/v1/templates/{id or name}/einvoice.xml` returns the XML alone, as `application/xml` or with
+`?format=json` in a JSON answer. It needs the same key and counts like `generate`.
 
-**Compliance guarantee:** a non-preview generate that violates EN 16931 fails with
-`EINVOICE_PREFLIGHT_FAILED` and the exact rule list — a non-compliant invoice cannot leave the pipeline.
-Totals and per-rate VAT breakdowns in the XML are always computed from the line items, so the
-calculation rules BR-CO-10…16 hold by construction.
+| Profile | For |
+|---|---|
+| `EN16931` | the usual one: ZUGFeRD / Factur-X between companies |
+| `XRECHNUNG` | public authorities; also needs business process, contact of the seller, electronic addresses and, where asked for, the Leitweg-ID |
+| `BASIC` | fewer details, still a full invoice |
+| `MINIMUM` | only the totals; does not replace the invoice |
 
-## Validation results (sample in docs/samples/, generated through the API + MySQL)
+The file in the PDF is called `xrechnung.xml` in the profile `XRECHNUNG` and `factur-x.xml` in all others.
+ZUGFeRD is not XRechnung: an authority that asks for XRechnung usually wants the XML alone, from the
+second address above.
 
-### veraPDF (PDF/A-3b conformance) — via Mustang 2.20.0
+**Nothing wrong leaves the server.** An invoice that violates EN 16931 is refused with
+`EINVOICE_PREFLIGHT_FAILED` and the list of the rules. Totals and VAT amounts in the XML are always
+computed from the lines, so BR-CO-10 to BR-CO-17 and BR-45 hold by construction.
+
+The PDF looks the same as without the e-invoice: PDF/A demands embedded fonts, so Helvetica, Times and
+Courier are replaced by Liberation Sans, Tinos and Cousine, and every word keeps its place. Signs that
+these do not have come from DejaVu.
+
+## Results of the official validators
+
+Each case was checked with the KoSIT validation tool 1.5.0 and the XRechnung 3.0.2 configuration
+(2025-07-10):
+
+| Case | Covers | KoSIT |
+|---|---|---|
+| Standard, 19 % and 7 % | several VAT rates | ACCEPTABLE |
+| Credit note | type code 381 | ACCEPTABLE |
+| Reverse charge | category AE, VATEX-EU-AE, VAT ID of the buyer | ACCEPTABLE |
+| Delivery within the EU | category K, country of delivery BT-80, date of delivery (BR-IC-11) | ACCEPTABLE |
+| Export | category G, VATEX-EU-G | ACCEPTABLE |
+| Exempt | category E with an own reason | ACCEPTABLE |
+| Discount and shipping | BG-20, BG-21, VAT basis per rate (BR-45), BR-CO-11, 12, 13 | ACCEPTABLE |
+| Prepaid and rounding | BT-113, BT-114, BR-CO-16 | ACCEPTABLE |
+
+PDF/A-3b with veraPDF, through Mustang 2.20.0:
+
 ```
-ValidationResult [flavour=3b, totalAssertions=2736, assertions=[], isCompliant=true]
-<summary status="valid"/>
+ValidationResult [flavour=3b, assertions=[], isCompliant=true]
 ```
 
-### EN 16931 schematron (KoSIT rule set) — via Mustang 2.20.0
-```
-<profile>urn:cen.eu:en16931:2017</profile>
-<rules><fired>115</fired><failed>0</failed></rules>
-<summary status="valid"/>
-```
+Rules of EN 16931 through Mustang 2.20.0: 162 rules applied, none failed.
 
-### KoSIT validation tool 1.5.0 + XRechnung 3.0.2 configuration (2025-07-10)
-```
-|File                  |Schema |Schematron|Acceptance|
-|e2e-factur-x.xml      |   Y   |    Y     |ACCEPTABLE|
-Validation successful!
-```
-The XRECHNUNG profile was additionally validated against the XRechnung CIUS scenario
-(BR-DE rules): `Schema Y · Schematron Y · ACCEPTABLE`.
+To repeat it, save the PDF and the XML of an answer and run:
 
-Re-run anytime:
-```
+```powershell
 java -jar Mustang-CLI-2.20.0.jar --action validate --source einvoice.pdf --no-notices
-java -jar validationtool-1.5.0-standalone.jar -s scenarios.xml -r <xrechnung-config-dir> factur-x.xml
+java -jar validationtool-1.5.0-standalone.jar -s scenarios.xml -r <folder of the XRechnung configuration> factur-x.xml
 ```
 
-## Deployment notes
+## Receiving
 
-- New dependency: `dejavu-fonts-ttf` (pure npm package, no binaries — works on shared cPanel).
-  Run `npm install` after deploying `package.json`.
-- PDF/A forbids non-embedded fonts: in e-invoice / PDF/A mode Helvetica is replaced by Liberation
-  Sans (same widths, so the e-invoice looks exactly like the preview), Times and Courier by DejaVu.
-- The embedded file is called `xrechnung.xml` in the XRECHNUNG profile and `factur-x.xml` in all others.
-- Side effect worth knowing: the existing `layout.output.pdfA` toggle now also produces genuinely
-  conformant PDF/A-3b (it previously emitted unembedded standard fonts and an invalid CIDSet,
-  which veraPDF rejected).
-- The e-invoice path always renders with the pdfkit engine, regardless of `PDF_ENGINE`.
-- `POST /api/v1/einvoice/check` is stateless (writes nothing) and allowlisted for the anonymous
-  showcase, so the Designer's E-Invoice tab works for every visitor.
+`POST /api/v1/einvoice/parse` reads a ZUGFeRD or Factur-X **PDF** or an **XML** (CII or UBL, so both kinds
+of XRechnung). Send the file as it is (`Content-Type: application/pdf` or `application/xml`) or as JSON:
+`{ "contentBase64": "...", "fileName": "..." }`.
 
-## Tests
+The answer contains the name of the embedded file, syntax and profile, the whole invoice (parties, dates,
+lines, discounts and charges, VAT, totals) and a check of the stated amounts against the rules of EN 16931.
 
-- `node test-einvoice.js` — renders a sample e-invoice without a database (`/tmp/einvoice.pdf` + XML)
-- `node test-e2e-einvoice.js` — full path against MySQL: generate → einvoice block,
-  compliance-guard failure (`EINVOICE_PREFLIGHT_FAILED`), stateless check
+| Error | Meaning |
+|---|---|
+| `NO_EMBEDDED_XML` | an ordinary PDF, not an e-invoice |
+| `INVALID_PDF`, `INVALID_XML` | the file is damaged |
+| `UNSUPPORTED_XML` | XML, but no invoice in CII or UBL |
+
+Nothing is stored. One visitor can check 60 files an hour (`EINVOICE_PARSE_RATE_MAX`).
+
+The public page for it is `/e-rechnung-pruefen` (also `/pruefen`): a file is dropped there and the page
+shows whether it is an e-invoice and what is in it. It works without a key.
+`POST /api/v1/einvoice/check` does the same for the data of a template in the designer.

@@ -1,0 +1,547 @@
+{
+ "group": "Cards",
+ "order": 51,
+ "documentType": "OTHER",
+ "en": {
+  "name": "Gift voucher",
+  "description": "Long format with amount and code",
+  "layout": {
+   "page": {
+    "format": "DL",
+    "orientation": "landscape",
+    "margin": {
+     "top": 22.68,
+     "right": 22.68,
+     "bottom": 22.68,
+     "left": 22.68
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#7c2d5e",
+     "accent": "#f0b95b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Gift voucher"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Background",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 623.62,
+     "height": 311.81,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 623.62,
+       "height": 311.81,
+       "fill": {
+        "type": "linear",
+        "angle": 20,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "#c2527a"
+         }
+        ]
+       }
+      },
+      {
+       "id": "ellipse2",
+       "type": "ELLIPSE",
+       "x": 425.2,
+       "y": -85.04,
+       "width": 269.29,
+       "height": 269.29,
+       "fill": "#ffffff",
+       "opacity": 0.08
+      },
+      {
+       "id": "ellipse3",
+       "type": "ELLIPSE",
+       "x": 362.83,
+       "y": 164.41,
+       "width": 212.6,
+       "height": 212.6,
+       "fill": "#ffffff",
+       "opacity": 0.08
+      },
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 430.87,
+       "y": 22.68,
+       "width": 1.42,
+       "height": 266.46,
+       "orientation": "vertical",
+       "thickness": 1,
+       "color": "#ffffff",
+       "lineStyle": "dashed"
+      }
+     ],
+     "locked": true
+    },
+    {
+     "id": "B",
+     "name": "Voucher",
+     "type": "FREE_SECTION",
+     "x": 39.69,
+     "y": 34.02,
+     "width": 374.17,
+     "height": 249.45,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 340.16,
+       "binding": "seller.name",
+       "fontFamily": "Montserrat",
+       "fontSize": 10,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 42.52,
+       "width": 374.17,
+       "text": "Gift Voucher",
+       "fontFamily": "Playfair Display",
+       "fontSize": 38,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 93.54,
+       "width": 374.17,
+       "text": "for",
+       "fontFamily": "Montserrat",
+       "fontSize": 10,
+       "color": "#f6dce8"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 86.46,
+       "width": 340.16,
+       "binding": "voucher.recipient",
+       "fontFamily": "Dancing Script",
+       "fontSize": 20,
+       "color": "@accent"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 133.23,
+       "width": 255.12,
+       "binding": "voucher.amount",
+       "fontFamily": "Montserrat",
+       "fontSize": 34,
+       "bold": true,
+       "color": "@accent",
+       "format": "currency",
+       "decimals": 0,
+       "currencySymbol": "€",
+       "symbolPos": "before"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 198.43,
+       "width": 362.83,
+       "text": "Redeemable until {{voucher.validUntil | date_long}} in our shop or at {{seller.web}}.",
+       "fontFamily": "Montserrat",
+       "fontSize": 8,
+       "color": "#f6dce8",
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Coupon",
+     "type": "FREE_SECTION",
+     "x": 447.87,
+     "y": 39.69,
+     "width": 153.07,
+     "height": 238.11,
+     "elements": [
+      {
+       "id": "rectangle11",
+       "type": "RECTANGLE",
+       "x": 17.01,
+       "y": 0,
+       "width": 119.06,
+       "height": 119.06,
+       "fill": "#ffffff",
+       "cornerRadius": 7.09
+      },
+      {
+       "id": "qrCode12",
+       "type": "QR_CODE",
+       "x": 25.51,
+       "y": 8.5,
+       "width": 102.05,
+       "height": 102.05,
+       "binding": "voucher.code",
+       "margin": 0
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 136.06,
+       "width": 153.07,
+       "text": "Voucher code",
+       "fontFamily": "Montserrat",
+       "fontSize": 7.5,
+       "color": "#f6dce8",
+       "alignment": "center"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 0,
+       "y": 150.24,
+       "width": 153.07,
+       "binding": "voucher.code",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 12,
+       "bold": true,
+       "color": "#ffffff",
+       "alignment": "center"
+      },
+      {
+       "id": "icon15",
+       "type": "ICON",
+       "x": 59.53,
+       "y": 187.09,
+       "width": 34.02,
+       "height": 34.02,
+       "icon": "gift",
+       "color": "@accent"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "voucher": {
+    "recipient": "Sophie and Daniel",
+    "amount": 50,
+    "validUntil": "2029-12-31",
+    "code": "GIFT-7F3K-92QD"
+   }
+  }
+ },
+ "de": {
+  "name": "Gutschein",
+  "description": "Langformat mit Betrag und Code",
+  "layout": {
+   "page": {
+    "format": "DL",
+    "orientation": "landscape",
+    "margin": {
+     "top": 22.68,
+     "right": 22.68,
+     "bottom": 22.68,
+     "left": 22.68
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#7c2d5e",
+     "accent": "#f0b95b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Gutschein"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Hintergrund",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 623.62,
+     "height": 311.81,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 623.62,
+       "height": 311.81,
+       "fill": {
+        "type": "linear",
+        "angle": 20,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "#c2527a"
+         }
+        ]
+       }
+      },
+      {
+       "id": "ellipse2",
+       "type": "ELLIPSE",
+       "x": 425.2,
+       "y": -85.04,
+       "width": 269.29,
+       "height": 269.29,
+       "fill": "#ffffff",
+       "opacity": 0.08
+      },
+      {
+       "id": "ellipse3",
+       "type": "ELLIPSE",
+       "x": 362.83,
+       "y": 164.41,
+       "width": 212.6,
+       "height": 212.6,
+       "fill": "#ffffff",
+       "opacity": 0.08
+      },
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 430.87,
+       "y": 22.68,
+       "width": 1.42,
+       "height": 266.46,
+       "orientation": "vertical",
+       "thickness": 1,
+       "color": "#ffffff",
+       "lineStyle": "dashed"
+      }
+     ],
+     "locked": true
+    },
+    {
+     "id": "B",
+     "name": "Gutschein",
+     "type": "FREE_SECTION",
+     "x": 39.69,
+     "y": 34.02,
+     "width": 374.17,
+     "height": 249.45,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 340.16,
+       "binding": "seller.name",
+       "fontFamily": "Montserrat",
+       "fontSize": 10,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 42.52,
+       "width": 374.17,
+       "text": "Gutschein",
+       "fontFamily": "Playfair Display",
+       "fontSize": 38,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 93.54,
+       "width": 374.17,
+       "text": "für",
+       "fontFamily": "Montserrat",
+       "fontSize": 10,
+       "color": "#f6dce8"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 86.46,
+       "width": 340.16,
+       "binding": "voucher.recipient",
+       "fontFamily": "Dancing Script",
+       "fontSize": 20,
+       "color": "@accent"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 133.23,
+       "width": 255.12,
+       "binding": "voucher.amount",
+       "fontFamily": "Montserrat",
+       "fontSize": 34,
+       "bold": true,
+       "color": "@accent",
+       "format": "currency",
+       "decimals": 0,
+       "currencySymbol": "€",
+       "symbolPos": "after"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 198.43,
+       "width": 362.83,
+       "text": "Einlösbar bis {{voucher.validUntil | date_long}} in unserem Geschäft oder unter {{seller.web}}.",
+       "fontFamily": "Montserrat",
+       "fontSize": 8,
+       "color": "#f6dce8",
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Abschnitt",
+     "type": "FREE_SECTION",
+     "x": 447.87,
+     "y": 39.69,
+     "width": 153.07,
+     "height": 238.11,
+     "elements": [
+      {
+       "id": "rectangle11",
+       "type": "RECTANGLE",
+       "x": 17.01,
+       "y": 0,
+       "width": 119.06,
+       "height": 119.06,
+       "fill": "#ffffff",
+       "cornerRadius": 7.09
+      },
+      {
+       "id": "qrCode12",
+       "type": "QR_CODE",
+       "x": 25.51,
+       "y": 8.5,
+       "width": 102.05,
+       "height": 102.05,
+       "binding": "voucher.code",
+       "margin": 0
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 136.06,
+       "width": 153.07,
+       "text": "Gutscheincode",
+       "fontFamily": "Montserrat",
+       "fontSize": 7.5,
+       "color": "#f6dce8",
+       "alignment": "center"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 0,
+       "y": 150.24,
+       "width": 153.07,
+       "binding": "voucher.code",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 12,
+       "bold": true,
+       "color": "#ffffff",
+       "alignment": "center"
+      },
+      {
+       "id": "icon15",
+       "type": "ICON",
+       "x": 59.53,
+       "y": 187.09,
+       "width": 34.02,
+       "height": 34.02,
+       "icon": "gift",
+       "color": "@accent"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "voucher": {
+    "recipient": "Sophie und Daniel",
+    "amount": 50,
+    "validUntil": "2029-12-31",
+    "code": "GIFT-7F3K-92QD"
+   }
+  }
+ }
+}

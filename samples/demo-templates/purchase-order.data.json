@@ -4,7 +4,7 @@
     "name": "ExampleCompany",
     "tagline": "Precision components since 1984",
     "legal": "Nordwind Manufacturing GmbH · HRB 44821 · VAT DE811234567 · Geschäftsführer: Dr. K. Alvers",
-    "logoUrl": "https://dummyimage.com/300x100/1f3a8a/ffffff.png&text=NORDWIND",
+    "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABkCAMAAAAL3/3yAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAbUExURR86ivv7/f39/rrD256qzDJKlHaGt1tuqYKRvcS3MTUAAAAHdElNRQfrAQEWGjclsI8iAAAEDklEQVR42u2Z27aDIAxEGwLi/3/xWVUuSQhoT+3b7KcuUDIMBIG+XgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXEEhhMCyJL5LQlRPpY2ZiIh5S+PrBSKOeVI3qdxECR8l2S2RdReKl1GfMCvsS7MySwE8NeSQt8/rAu3N6rNJHpoSJekooZdn1lzxu5pmUR8xSw6oNStF22fuwXkwpNdScOyqgbbQnCgjEvyS2FXmO4rpPZ9mUZ8xi3r/jVlp7LF42jGr1b4Td6yNqtnei9qSLckTs2aKnZDDqvJfONjY2qzkBm9PH6/bR7iP8Vy3zUMautWz0DNrptg36xm32uA32dqsZibvOW/RKj07tKWDrGdHWcNL3dYm4bncmDzMbRx0SZyaNVG8jvrlzCI7pCp0Xa9iHcadwiitpU6W3bCJllganXTW9XzWJXloqk8dV/E66pdmBatShi49kgtkVguslRbF7LB1zXoWkWuHRwtEFqqmuGe3o/gq6leIj0fxXoaOYQi9nj2lMp29Ivsui2qVh+d7NJTwbJbNFDvbNRX1W7NMbBmavDFZzh7hLk2NPvaiKg/PD0UUJfL3zCxH8YtpGfUBs0jMFhE6OxNL9/JDs1TusR2VOKzppF7L14qvo35v1iaWbRF62DnKd/bXRRp6sqOYqntvPZdHyZTUOT2aNVF8HfV7s3L9cm8q9O4HEQP12QKv7U/dWC6lsZWoLFS5tVR8HfUBs4ov7++eCB0/NWu5+PcHSLaztyys1bvNQncb4Sq+EfUBs15tO/LRzOLjW3pKS7nuymqvaD3Grfnc3iJVwoPKK8Xu1/DxmdVi80drlnv+a9/7bmRFzdWWhxz09UIqz22jyvHiRin2zXpqzept11MgffI1XB2kz7Ph6rtUXScTsZT0TbdvlqP4x1/DvnRmOUc+2GeZuSWuaMLFjqeMeBYPkiixp2xrlqe43Gf9Zp91ng3Ptrch9M0dvJxWXZJjltlL16aGRd9kob9muYrLkeQ3O3iV4tGGvnk2pANr7I1TGg19ld1PblO0VPzzs6F39v/HrUNUK9Z4NnTO/6Kv5Tlxf8ZK5eTszldmPXnroM3qUv37LHbvs/QJznzvlzdL7RbLbqnMc3OzBsW/vM+yu0p7u3VxU6pez/q/hDt3luNNXs/D5KvkteKf3pSaWZtt4+s7eP36rjLqzm14y8OmIDlZqAziteJf3sEP62G0rS//3TGvs/TSk23/Z6k9FRvfmjj7ROWFYr4R9TGznB3c5f+GfVrIjdnyf0PdgJxG+5iFa7O0YqYbUR8zK1EY5u3xj/R7lbf/SNsjjdzz3/pvmIMVkMYsvDBLKf7lP9IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDGH74WJLXa/RJaAAAAAElFTkSuQmCC",
     "street": "Hafenstraße 12",
     "city": "20457 Hamburg",
     "country": "Germany",
@@ -17,7 +17,7 @@
     "country": "United Kingdom"
   },
   "shipTo": {
-    "name": "Nordwind Plant II — Goods In",
+    "name": "Nordwind Plant II, Goods In",
     "street": "Industriering 40, Gate 3",
     "city": "21129 Hamburg",
     "country": "Germany"
@@ -34,7 +34,7 @@
     {
       "pos": 1,
       "sku": "STL-4130-08",
-      "description": "Alloy steel plate 4130, 8 mm — cold rolled",
+      "description": "Alloy steel plate 4130, 8 mm, cold rolled",
       "qty": 40,
       "unit": "pcs",
       "unitPrice": 128.5,

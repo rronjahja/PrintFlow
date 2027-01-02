@@ -34,13 +34,6 @@
     "subject": "Purchase Order",
     "keywords": "purchase order, procurement, PrintFlow"
   },
-  "dataSources": [
-    {
-      "id": "default",
-      "label": "Order",
-      "kind": "paste"
-    }
-  ],
   "windows": [
     {
       "id": "Z",
@@ -76,7 +69,8 @@
           "borderWidth": 1,
           "cornerRadius": 10
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "A",
@@ -186,7 +180,8 @@
           "symbology": "code128",
           "showText": false
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "B",
@@ -423,7 +418,8 @@
           "thickness": 2,
           "color": "@muted"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "C",
@@ -580,7 +576,8 @@
           "labelBackground": "#f6f8fc",
           "thickness": 1
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "D",
@@ -589,7 +586,7 @@
       "x": 30,
       "y": 338,
       "width": 535,
-      "height": 188,
+      "height": 154.22,
       "binding": "items",
       "grow": true,
       "rowHeight": 20,
@@ -659,16 +656,17 @@
           "symbolPos": "after",
           "decimals": 2
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "F",
       "name": "Notes",
       "type": "FREE_SECTION",
       "x": 30,
-      "y": 536,
+      "y": 502.22,
       "width": 300,
-      "height": 160,
+      "height": 164,
       "elements": [
         {
           "id": "callout",
@@ -741,14 +739,15 @@
           "color": "@ink",
           "labelColor": "@muted"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "E",
       "name": "Totals",
       "type": "TOTALS",
       "x": 345,
-      "y": 536,
+      "y": 502.22,
       "width": 220,
       "height": 160,
       "background": "@paper",
@@ -918,14 +917,15 @@
           "decimals": 2,
           "height": 16
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "S",
       "name": "Approvals divider",
       "type": "FREE_SECTION",
       "x": 30,
-      "y": 710,
+      "y": 676.22,
       "width": 535,
       "height": 16,
       "elements": [
@@ -940,14 +940,15 @@
           "labelBackground": "#f6f8fc",
           "thickness": 1
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "H",
       "name": "Approvals",
       "type": "SUBFORM",
       "x": 30,
-      "y": 730,
+      "y": 696.22,
       "width": 535,
       "height": 54,
       "binding": "approvals",
@@ -999,7 +1000,9 @@
           "alignment": "right",
           "format": "uppercase"
         }
-      ]
+      ],
+      "grow": true,
+      "flow": true
     },
     {
       "id": "G",
@@ -1050,7 +1053,9 @@
           "color": "@muted",
           "alignment": "right"
         }
-      ]
+      ],
+      "repeatOnEveryPage": true,
+      "flow": true
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+ "group": "Logistics",
+ "order": 31,
+ "documentType": "DELIVERY_NOTE",
+ "en": {
+  "name": "Delivery note",
+  "description": "Shipment data, packages and proof of delivery",
+  "layoutFile": "delivery.layout.json",
+  "dataFile": "delivery.data.json"
+ },
+ "de": {
+  "name": "Lieferschein, englisch",
+  "description": "Sendungsdaten, Packstücke und Empfangsbestätigung",
+  "layoutFile": "delivery.layout.json",
+  "dataFile": "delivery.data.json"
+ }
+}

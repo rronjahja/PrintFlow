@@ -1,0 +1,1379 @@
+{
+ "group": "Invoices",
+ "order": 12,
+ "documentType": "INVOICE",
+ "fileNamePattern": "invoice-{invoice.number}.pdf",
+ "en": {
+  "name": "Invoice with color band",
+  "description": "Customer and payment data on a colored side band",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#16306b",
+     "accent": "#2f6fde",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Invoice"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Color band",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 175.75,
+     "height": 841.89,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 175.75,
+       "height": 841.89,
+       "fill": {
+        "type": "linear",
+        "angle": 90,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "@accent"
+         }
+        ]
+       }
+      },
+      {
+       "id": "icon2",
+       "type": "ICON",
+       "x": 28.35,
+       "y": 45.35,
+       "width": 39.69,
+       "height": 39.69,
+       "icon": "cog",
+       "color": "#ffffff",
+       "thickness": 1.5
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 96.38,
+       "width": 130.39,
+       "binding": "seller.name",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 13,
+       "bold": true,
+       "overflow": "wrap",
+       "lineHeight": 1.25
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 192.76,
+       "width": 130.39,
+       "text": "BILLED TO",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 206.93,
+       "width": 130.39,
+       "text": "{{buyer.name}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9,
+       "bold": true,
+       "overflow": "shrink"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 221.1,
+       "width": 130.39,
+       "text": "{{buyer.contactName}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 235.28,
+       "width": 130.39,
+       "text": "{{buyer.street}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 249.45,
+       "width": 130.39,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 294.8,
+       "width": 130.39,
+       "text": "PAYMENT",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 308.98,
+       "width": 130.39,
+       "text": "{{payment.bank}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 323.15,
+       "width": 130.39,
+       "text": "{{payment.iban}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 337.32,
+       "width": 130.39,
+       "text": "{{payment.bic}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "rectangle13",
+       "type": "RECTANGLE",
+       "x": 28.35,
+       "y": 362.83,
+       "width": 90.71,
+       "height": 90.71,
+       "fill": "#ffffff",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "qrCode14",
+       "type": "QR_CODE",
+       "x": 34.02,
+       "y": 368.5,
+       "width": 79.37,
+       "height": 79.37,
+       "qrVariant": "giro",
+       "giro": {
+        "name": "{{seller.name}}",
+        "iban": "{{payment.iban}}",
+        "bic": "{{payment.bic}}",
+        "amount": "{{totals.gross}}",
+        "text": "{{invoice.number}}"
+       },
+       "margin": 0
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 460.63,
+       "width": 130.39,
+       "text": "Scan to pay",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 697.32,
+       "width": 130.39,
+       "text": "CONTACT",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 711.5,
+       "width": 130.39,
+       "text": "{{seller.phone}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 725.67,
+       "width": 130.39,
+       "text": "{{seller.email}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 739.84,
+       "width": 130.39,
+       "text": "{{seller.web}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text20",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 754.02,
+       "width": 130.39,
+       "text": "VAT ID {{seller.vatId}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Title",
+     "type": "FREE_SECTION",
+     "x": 209.76,
+     "y": 45.35,
+     "width": 342.99,
+     "height": 124.72,
+     "elements": [
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Invoice",
+       "fontFamily": "Poppins",
+       "fontSize": 32,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 0,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Number",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.number",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true
+      },
+      {
+       "id": "text24",
+       "type": "TEXT",
+       "x": 124.72,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Date",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 124.72,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.date",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true,
+       "format": "date"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 238.11,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Due",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 238.11,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.dueDate",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true,
+       "format": "date"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Items",
+     "type": "TABLE",
+     "x": 209.76,
+     "y": 181.42,
+     "width": 342.99,
+     "height": 157.36,
+     "binding": "items",
+     "grow": true,
+     "continueY": 56.69,
+     "rowHeight": 31.18,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Poppins",
+      "fontSize": 8.5,
+      "headerSize": 7.5,
+      "headerColor": "@muted",
+      "headerCase": "uppercase",
+      "headerHeight": 19.84,
+      "headerLineWidth": 1.5,
+      "headerLineColor": "@primary",
+      "valign": "middle",
+      "padding": 2,
+      "lineColor": "@line"
+     },
+     "columns": [
+      {
+       "label": "Description",
+       "binding": "description",
+       "width": 164.41
+      },
+      {
+       "label": "Qty",
+       "binding": "quantity",
+       "width": 42.52,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "Price",
+       "binding": "unitPrice",
+       "width": 65.2,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Amount",
+       "binding": "amount",
+       "width": 70.87,
+       "format": "currency",
+       "align": "right",
+       "bold": true
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Totals",
+     "type": "TOTALS",
+     "x": 351.5,
+     "y": 355.79,
+     "width": 201.26,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "text28",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 96.38,
+       "text": "Net",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text29",
+       "type": "TEXT",
+       "x": 93.54,
+       "y": 0,
+       "width": 107.72,
+       "binding": "totals.net",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text30",
+       "type": "TEXT",
+       "x": 0,
+       "y": 19.84,
+       "width": 96.38,
+       "text": "VAT 19 %",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text31",
+       "type": "TEXT",
+       "x": 93.54,
+       "y": 19.84,
+       "width": 107.72,
+       "binding": "totals.vat",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "line32",
+       "type": "LINE",
+       "x": 0,
+       "y": 43.94,
+       "width": 201.26,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@primary"
+      },
+      {
+       "id": "text33",
+       "type": "TEXT",
+       "x": 0,
+       "y": 53.86,
+       "width": 85.04,
+       "text": "Total",
+       "fontFamily": "Poppins",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text34",
+       "type": "TEXT",
+       "x": 73.7,
+       "y": 51.02,
+       "width": 127.56,
+       "binding": "totals.gross",
+       "fontFamily": "Poppins",
+       "fontSize": 17,
+       "bold": true,
+       "format": "currency",
+       "alignment": "right",
+       "color": "@primary"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Thanks",
+     "type": "FREE_SECTION",
+     "x": 209.76,
+     "y": 486.18,
+     "width": 342.99,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "text35",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Thank you for your business!",
+       "fontFamily": "Poppins",
+       "fontSize": 12,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text36",
+       "type": "TEXT",
+       "x": 0,
+       "y": 19.84,
+       "width": 342.99,
+       "text": "{{payment.terms}}",
+       "fontFamily": "Poppins",
+       "fontSize": 8.5,
+       "color": "@muted"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 209.76,
+     "y": 793.7,
+     "width": 342.99,
+     "height": 22.68,
+     "elements": [
+      {
+       "id": "text37",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Page {{page}} of {{pages}}",
+       "fontFamily": "Poppins",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "buyer": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "invoice": {
+    "kind": "INVOICE",
+    "number": "INV-2027-0042",
+    "date": "2027-01-14",
+    "deliveryDate": "2027-01-12",
+    "dueDate": "2027-01-28",
+    "currency": "EUR",
+    "poNumber": "PO-77120",
+    "buyerReference": "PO-77120"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Sample Bank",
+    "terms": "Payable within 14 days without deduction."
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Precision shaft, hardened, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Ball bearing 6205, sealed",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Drive unit, 1.5 kW, including mounting kit",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Commissioning on site",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "hrs",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ },
+ "de": {
+  "fileNamePattern": "Rechnung-{invoice.number}.pdf",
+  "name": "Rechnung mit Farbband",
+  "description": "Kunde und Zahlung auf farbigem Seitenstreifen",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#16306b",
+     "accent": "#2f6fde",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Rechnung"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Farbband",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 175.75,
+     "height": 841.89,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 175.75,
+       "height": 841.89,
+       "fill": {
+        "type": "linear",
+        "angle": 90,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "@accent"
+         }
+        ]
+       }
+      },
+      {
+       "id": "icon2",
+       "type": "ICON",
+       "x": 28.35,
+       "y": 45.35,
+       "width": 39.69,
+       "height": 39.69,
+       "icon": "cog",
+       "color": "#ffffff",
+       "thickness": 1.5
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 96.38,
+       "width": 130.39,
+       "binding": "seller.name",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 13,
+       "bold": true,
+       "overflow": "wrap",
+       "lineHeight": 1.25
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 192.76,
+       "width": 130.39,
+       "text": "RECHNUNG AN",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 206.93,
+       "width": 130.39,
+       "text": "{{buyer.name}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9,
+       "bold": true,
+       "overflow": "shrink"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 221.1,
+       "width": 130.39,
+       "text": "{{buyer.contactName}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 235.28,
+       "width": 130.39,
+       "text": "{{buyer.street}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 249.45,
+       "width": 130.39,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 294.8,
+       "width": 130.39,
+       "text": "ZAHLUNG",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 308.98,
+       "width": 130.39,
+       "text": "{{payment.bank}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 9
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 323.15,
+       "width": 130.39,
+       "text": "{{payment.iban}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 337.32,
+       "width": 130.39,
+       "text": "{{payment.bic}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "rectangle13",
+       "type": "RECTANGLE",
+       "x": 28.35,
+       "y": 362.83,
+       "width": 90.71,
+       "height": 90.71,
+       "fill": "#ffffff",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "qrCode14",
+       "type": "QR_CODE",
+       "x": 34.02,
+       "y": 368.5,
+       "width": 79.37,
+       "height": 79.37,
+       "qrVariant": "giro",
+       "giro": {
+        "name": "{{seller.name}}",
+        "iban": "{{payment.iban}}",
+        "bic": "{{payment.bic}}",
+        "amount": "{{totals.gross}}",
+        "text": "{{invoice.number}}"
+       },
+       "margin": 0
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 460.63,
+       "width": 130.39,
+       "text": "Scannen und bezahlen",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 697.32,
+       "width": 130.39,
+       "text": "KONTAKT",
+       "fontFamily": "Poppins",
+       "color": "#b9c6e4",
+       "fontSize": 7,
+       "letterSpacing": 0.8
+      },
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 711.5,
+       "width": 130.39,
+       "text": "{{seller.phone}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 8
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 725.67,
+       "width": 130.39,
+       "text": "{{seller.email}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 739.84,
+       "width": 130.39,
+       "text": "{{seller.web}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      },
+      {
+       "id": "text20",
+       "type": "TEXT",
+       "x": 28.35,
+       "y": 754.02,
+       "width": 130.39,
+       "text": "USt-IdNr. {{seller.vatId}}",
+       "fontFamily": "Poppins",
+       "color": "#ffffff",
+       "fontSize": 7.5
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Titel",
+     "type": "FREE_SECTION",
+     "x": 209.76,
+     "y": 45.35,
+     "width": 342.99,
+     "height": 124.72,
+     "elements": [
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Rechnung",
+       "fontFamily": "Poppins",
+       "fontSize": 32,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 0,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Nummer",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.number",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true
+      },
+      {
+       "id": "text24",
+       "type": "TEXT",
+       "x": 124.72,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Datum",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 124.72,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.date",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true,
+       "format": "date"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 238.11,
+       "y": 65.2,
+       "width": 113.39,
+       "text": "Fällig",
+       "fontFamily": "Poppins",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 238.11,
+       "y": 79.37,
+       "width": 113.39,
+       "binding": "invoice.dueDate",
+       "fontFamily": "Poppins",
+       "fontSize": 10.5,
+       "bold": true,
+       "format": "date"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Positionen",
+     "type": "TABLE",
+     "x": 209.76,
+     "y": 181.42,
+     "width": 342.99,
+     "height": 157.36,
+     "binding": "items",
+     "grow": true,
+     "continueY": 56.69,
+     "rowHeight": 31.18,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Poppins",
+      "fontSize": 8.5,
+      "headerSize": 7.5,
+      "headerColor": "@muted",
+      "headerCase": "uppercase",
+      "headerHeight": 19.84,
+      "headerLineWidth": 1.5,
+      "headerLineColor": "@primary",
+      "valign": "middle",
+      "padding": 2,
+      "lineColor": "@line"
+     },
+     "columns": [
+      {
+       "label": "Beschreibung",
+       "binding": "description",
+       "width": 164.41
+      },
+      {
+       "label": "Menge",
+       "binding": "quantity",
+       "width": 42.52,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "Preis",
+       "binding": "unitPrice",
+       "width": 65.2,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Betrag",
+       "binding": "amount",
+       "width": 70.87,
+       "format": "currency",
+       "align": "right",
+       "bold": true
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Summen",
+     "type": "TOTALS",
+     "x": 351.5,
+     "y": 355.79,
+     "width": 201.26,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "text28",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 96.38,
+       "text": "Netto",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text29",
+       "type": "TEXT",
+       "x": 93.54,
+       "y": 0,
+       "width": 107.72,
+       "binding": "totals.net",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text30",
+       "type": "TEXT",
+       "x": 0,
+       "y": 19.84,
+       "width": 96.38,
+       "text": "MwSt. 19 %",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text31",
+       "type": "TEXT",
+       "x": 93.54,
+       "y": 19.84,
+       "width": 107.72,
+       "binding": "totals.vat",
+       "fontFamily": "Poppins",
+       "fontSize": 9.5,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "line32",
+       "type": "LINE",
+       "x": 0,
+       "y": 43.94,
+       "width": 201.26,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@primary"
+      },
+      {
+       "id": "text33",
+       "type": "TEXT",
+       "x": 0,
+       "y": 53.86,
+       "width": 85.04,
+       "text": "Gesamt",
+       "fontFamily": "Poppins",
+       "fontSize": 12,
+       "bold": true
+      },
+      {
+       "id": "text34",
+       "type": "TEXT",
+       "x": 73.7,
+       "y": 51.02,
+       "width": 127.56,
+       "binding": "totals.gross",
+       "fontFamily": "Poppins",
+       "fontSize": 17,
+       "bold": true,
+       "format": "currency",
+       "alignment": "right",
+       "color": "@primary"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Dank",
+     "type": "FREE_SECTION",
+     "x": 209.76,
+     "y": 486.18,
+     "width": 342.99,
+     "height": 56.69,
+     "elements": [
+      {
+       "id": "text35",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Vielen Dank für Ihren Auftrag!",
+       "fontFamily": "Poppins",
+       "fontSize": 12,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text36",
+       "type": "TEXT",
+       "x": 0,
+       "y": 19.84,
+       "width": 342.99,
+       "text": "{{payment.terms}}",
+       "fontFamily": "Poppins",
+       "fontSize": 8.5,
+       "color": "@muted"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 209.76,
+     "y": 793.7,
+     "width": 342.99,
+     "height": 22.68,
+     "elements": [
+      {
+       "id": "text37",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 342.99,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontFamily": "Poppins",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "buyer": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "invoice": {
+    "kind": "INVOICE",
+    "number": "RE-2027-0042",
+    "date": "2027-01-14",
+    "deliveryDate": "2027-01-12",
+    "dueDate": "2027-01-28",
+    "currency": "EUR",
+    "poNumber": "BE-77120",
+    "buyerReference": "BE-77120"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Musterbank",
+    "terms": "Zahlbar innerhalb von 14 Tagen ohne Abzug."
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Präzisionswelle, gehärtet, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Kugellager 6205, abgedichtet",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Antriebseinheit 1,5 kW inkl. Montagesatz",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Inbetriebnahme vor Ort",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "Std.",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ }
+}

@@ -109,7 +109,8 @@
           "fill": "#FB8500",
           "borderWidth": 0
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "CARDS",
@@ -289,7 +290,8 @@
           "bold": true,
           "color": "#0B2545"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "SF",
@@ -325,7 +327,8 @@
           "type": "TEXT",
           "binding": "shipFrom.line2"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "ST",
@@ -365,8 +368,6 @@
           "id": "stVip",
           "type": "TEXT",
           "text": "PRIORITY ACCOUNT",
-          "x": 0,
-          "y": 60,
           "fontSize": 8,
           "bold": true,
           "color": "#FB8500",
@@ -379,7 +380,8 @@
             }
           ]
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "SECT1",
@@ -395,12 +397,13 @@
           "type": "TEXT",
           "x": 0,
           "y": 0,
-          "text": "SHIPMENTS — each consignment expands into its packing lines",
+          "text": "SHIPMENTS: each consignment expands into its packing lines",
           "fontSize": 8,
           "bold": true,
           "color": "#0B2545"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "D",
@@ -409,7 +412,7 @@
       "x": 40,
       "y": 286,
       "width": 515,
-      "height": 250,
+      "height": 158,
       "binding": "shipments",
       "grow": true,
       "rowHeight": 20,
@@ -462,14 +465,15 @@
           "format": "currency",
           "align": "right"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "SECT2",
       "name": "Approvals label",
       "type": "FREE_SECTION",
       "x": 40,
-      "y": 552,
+      "y": 460,
       "width": 515,
       "height": 16,
       "elements": [
@@ -478,21 +482,22 @@
           "type": "TEXT",
           "x": 0,
           "y": 0,
-          "text": "CUSTOMS CLEARANCE TRAIL — subform, one card per checkpoint",
+          "text": "CUSTOMS CLEARANCE TRAIL: one card per checkpoint",
           "fontSize": 8,
           "bold": true,
           "color": "#0B2545"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "TRAIL",
       "name": "Clearance trail (subform)",
       "type": "SUBFORM",
       "x": 40,
-      "y": 570,
+      "y": 478,
       "width": 515,
-      "height": 92,
+      "height": 168,
       "binding": "clearance",
       "grow": true,
       "itemHeight": 42,
@@ -581,14 +586,14 @@
         }
       ],
       "elements": [],
-      "continueY": 112
+      "flow": true
     },
     {
       "id": "F",
       "name": "Totals",
       "type": "TOTALS",
       "x": 330,
-      "y": 676,
+      "y": 660,
       "width": 225,
       "height": 70,
       "elements": [
@@ -614,7 +619,8 @@
           "format": "currency",
           "bold": true
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "Z",
@@ -642,14 +648,15 @@
           "text": "Page {{page}} of {{pages}}",
           "color": "#9FB3C8"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "B",
       "name": "Free section",
       "type": "FREE_SECTION",
       "x": 48,
-      "y": 670,
+      "y": 654,
       "width": 250,
       "height": 100,
       "elements": [
@@ -664,7 +671,8 @@
           "symbology": "ean13",
           "showText": false
         }
-      ]
+      ],
+      "flow": true
     }
   ]
 }

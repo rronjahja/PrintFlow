@@ -1,0 +1,19 @@
+{
+ "group": "Invoices",
+ "order": 13,
+ "documentType": "INVOICE",
+ "fileNamePattern": "invoice-{invoice.number}.pdf",
+ "en": {
+  "name": "E-invoice (ZUGFeRD)",
+  "description": "German invoice, as PDF/A-3 with the EN 16931 data inside",
+  "layoutFile": "einvoice.layout.json",
+  "dataFile": "einvoice.data.json"
+ },
+ "de": {
+  "fileNamePattern": "Rechnung-{invoice.number}.pdf",
+  "name": "E-Rechnung (ZUGFeRD)",
+  "description": "PDF/A-3, die Rechnung nach EN 16931 ist als XML darin",
+  "layoutFile": "einvoice.layout.json",
+  "dataFile": "einvoice.data.json"
+ }
+}

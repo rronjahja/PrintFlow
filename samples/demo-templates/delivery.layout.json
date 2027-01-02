@@ -80,7 +80,8 @@
           "borderWidth": 1,
           "cornerRadius": 8
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "A",
@@ -190,7 +191,8 @@
           "color": "#bfe0dd",
           "alignment": "right"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "B",
@@ -378,7 +380,8 @@
           "height": 10,
           "fill": "@accent"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "C",
@@ -539,7 +542,8 @@
           "labelBackground": "#f4f8f7",
           "thickness": 1
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "D",
@@ -548,7 +552,7 @@
       "x": 30,
       "y": 312,
       "width": 535,
-      "height": 150,
+      "height": 133.55,
       "binding": "items",
       "grow": true,
       "rowHeight": 20,
@@ -610,14 +614,15 @@
           "width": 44,
           "align": "center"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "F",
       "name": "Notes",
       "type": "FREE_SECTION",
       "x": 30,
-      "y": 480,
+      "y": 463.55,
       "width": 300,
       "height": 130,
       "elements": [
@@ -669,14 +674,15 @@
           "ecLevel": "M",
           "margin": 1
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "E",
       "name": "Summary",
       "type": "TOTALS",
       "x": 345,
-      "y": 475,
+      "y": 458.55,
       "width": 220,
       "height": 135,
       "background": "@paper",
@@ -825,14 +831,15 @@
           "decimals": 0,
           "height": 16
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "S",
       "name": "Pkg divider",
       "type": "FREE_SECTION",
       "x": 30,
-      "y": 620,
+      "y": 603.55,
       "width": 535,
       "height": 16,
       "elements": [
@@ -847,16 +854,17 @@
           "labelBackground": "#f4f8f7",
           "thickness": 1
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "H",
       "name": "Packages",
       "type": "SUBFORM",
       "x": 30,
-      "y": 640,
+      "y": 623.55,
       "width": 535,
-      "height": 56,
+      "height": 54,
       "binding": "packages",
       "itemHeight": 18,
       "itemSeparator": true,
@@ -914,14 +922,16 @@
           "color": "@muted",
           "alignment": "right"
         }
-      ]
+      ],
+      "grow": true,
+      "flow": true
     },
     {
       "id": "P",
       "name": "Proof of delivery",
       "type": "FREE_SECTION",
       "x": 30,
-      "y": 715,
+      "y": 696.55,
       "width": 535,
       "height": 84,
       "background": "@soft",
@@ -998,7 +1008,8 @@
           "color": "@ink",
           "labelColor": "@muted"
         }
-      ]
+      ],
+      "flow": true
     },
     {
       "id": "G",
@@ -1050,7 +1061,9 @@
           "color": "@muted",
           "alignment": "right"
         }
-      ]
+      ],
+      "repeatOnEveryPage": true,
+      "flow": true
     }
   ]
 }

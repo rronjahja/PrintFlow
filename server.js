@@ -90,13 +90,14 @@ app.use(require('./lib/odata-shim').router());
 
 /* ── Runtime REST API ─────────────────────────────────────────────────── */
 
-// Private install with PDF_API_KEY set: the runtime API needs that key. In public mode
-// visitors and demo keys have their own limits, enforced per route.
+// Private installation with PDF_API_KEY: other systems need that key to get documents. The designer
+// has none there; who may open it is decided in front of this server (network, login of the proxy).
+// In public mode visitors and free keys have their own limits, enforced per route.
 const requireApiKey = (req, res, next) => {
   if (!process.env.PDF_API_KEY || req.owner || req.demo || demoKeys.publicMode()) return next();
   return sendError(res, new AppError('UNAUTHORIZED', 'Missing or invalid x-api-key header.'));
 };
-app.use(['/api/v1/templates', '/api/v1/render-html', '/api/v1/documents'], requireApiKey);
+app.use(/^\/api\/v1\/templates\/[^/]+\/(generate|validate|einvoice\.xml)\/?$/i, requireApiKey);
 
 const handle = (fn) => async (req, res) => { try { await fn(req, res); } catch (err) { sendError(res, err); } };
 
@@ -165,7 +166,9 @@ app.post('/api/v1/templates/:templateId/einvoice.xml', async (req, res) => {
       if (req.demo) out.demo = await demoKeys.currentUsage(req.demo);
       return res.json(out);
     }
-    res.set('Content-Disposition', `inline; filename="${result.fileName}"`);
+    // plain letters for old programs, the real name for all others
+    const plain = result.fileName.replace(/[^\x20-\x7e]|["\\]/g, '_'), exact = encodeURIComponent(result.fileName).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+    res.set('Content-Disposition', `inline; filename="${plain}"; filename*=UTF-8''${exact}`);
     res.set('X-EInvoice-Profile', result.profile);
     res.type('application/xml').send(result.xml);
   } catch (err) {
@@ -366,7 +369,7 @@ app.post('/api/v1/datasource', onlyLimited(fetchLimit), async (req, res) => {
   const bad = (message) => res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message } });
   try {
     const { mode, url, entity, username, password } = req.body || {};
-    if (!url) return bad("Provide a 'url'.");
+    if (!url) return bad('Please enter an address.');
     const ds = require('./lib/datasource');
     if (mode === 'entities') return res.json({ entities: await ds.entities({ url, username, password }) });
     if (mode === 'sample') {
@@ -400,27 +403,69 @@ app.post('/api/v1/templates/import', onlyLimited(previewLimit),
     const early = await demoKeys.templateLimitError(req); // do not parse a PDF that cannot be stored
     if (early) return res.status(early.status).json(early.body);
 
+    const base = String(name || '').replace(/\.pdf$/i, '').replace(/\s+/g, ' ').trim().slice(0, 90) || 'PDF', pictures = [];
     let imported;
-    try { imported = await require('./lib/pdf-import').importPdf(buf); }
-    catch (e) {
+    try {
+      imported = await require('./lib/pdf-import').importPdf(buf, (_kind, png) => {
+        const ID = db.utils.uuid();
+        pictures.push({ ID, tenantId: T(req), fileName: `${base} ${pictures.length + 1}.png`, mimeType: 'image/png', content: png, size: png.length, createdAt: new Date().toISOString(), createdBy: 'designer' });
+        return ID;
+      });
+    } catch (e) {
       console.error('[printflow] PDF import failed:', e.message);
-      throw new AppError('INVALID_INPUT_DATA', 'This PDF could not be read. It may be damaged or password protected.');
+      throw new AppError('INVALID_INPUT_DATA', e.name === 'PasswordException' ? 'This PDF is protected with a password. Save it without one and try again.' : e.name === 'EmptyPdf' ? 'Nothing was found on the pages of this PDF.' : 'This PDF could not be read. It may be damaged.');
     }
-    const { layout, stats } = imported;
-    const base = String(name || '').toLowerCase().replace(/\.pdf$/i, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'imported';
+    const { layout, data, locale, documentType, fileNamePattern, stats } = imported;
+    if (pictures.length) await roomForFiles(req, pictures.length);
     const { limit, value } = await demoKeys.withTemplateSlot(req, async () => {
       const templateId = db.utils.uuid(), versionId = db.utils.uuid(), at = new Date().toISOString();
       const tName = await require('./lib/odata-shim').freeName(T(req), base);
-      await INSERT.into(E.Templates).entries({ ID: templateId, tenantId: T(req), name: tName, description: 'Imported from PDF: elements detected automatically, review before publishing.', status: 'DRAFT', createdAt: at, createdBy: 'designer', modifiedAt: at });
+      for (const p of pictures) await INSERT.into(E.Assets).entries(p);
+      await INSERT.into(E.Templates).entries({ ID: templateId, tenantId: T(req), name: tName, documentType, fileNamePattern, defaultLocale: locale, status: 'DRAFT', createdAt: at, createdBy: 'designer', modifiedAt: at });
       await INSERT.into(E.TemplateVersions).entries({
         ID: versionId, template_ID: templateId, version: 1, status: 'DRAFT',
-        layoutJson: JSON.stringify(layout), sampleDataJson: '{}', createdAt: at, createdBy: 'designer', modifiedAt: at
+        layoutJson: JSON.stringify(layout), sampleDataJson: JSON.stringify(data, null, 2), createdAt: at, createdBy: 'designer', modifiedAt: at
       });
       return { templateId, versionId, name: tName };
     });
     if (limit) return res.status(limit.status).json(limit.body);
     return res.status(201).json({ ...value, stats });
   }));
+
+/* ── design kit: fonts, icons, ready-made designs, thumbnails ─────────── */
+const fonts = require('./lib/fonts');
+const starters = require('./lib/starters');
+
+app.get('/api/v1/design-kit', handle(async (req, res) => {
+  res.set('Cache-Control', 'private, max-age=300');
+  res.json({ fonts: fonts.list(), icons: require('./lib/icons.json').groups, starters: starters.list(req.query.lang) });
+}));
+
+app.get('/api/v1/fonts.css', (_req, res) => { res.set('Cache-Control', 'public, max-age=3600'); res.type('css').send(fonts.css()); });
+app.get('/api/v1/fonts/metrics.json', (_req, res) => { res.set('Cache-Control', 'public, max-age=86400'); res.json(fonts.metrics()); });
+app.get('/api/v1/fonts/:family/:style.ttf', (req, res) => {
+  const file = fonts.file(req.params.family, req.params.style);
+  if (!file) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  return res.type('font/ttf').send(file);
+});
+
+const starterOr404 = (req) => {
+  const s = starters.get(req.params.key, req.query.lang);
+  if (!s) throw Object.assign(new AppError('INVALID_INPUT_DATA', 'This design does not exist.'), { status: 404 });
+  return s;
+};
+app.get('/api/v1/starters/:key', handle(async (req, res) => { res.json(starterOr404(req)); }));
+/** SVG as text: the page places it itself, so it can use the fonts that are already loaded. */
+const sendThumbnail = (res, svg) => { res.set('Cache-Control', 'private, max-age=60'); res.json({ svg }); };
+app.get('/api/v1/starters/:key/thumbnail', onlyLimited(renderLimit), handle(async (req, res) => {
+  const s = starterOr404(req);
+  const lang = req.query.lang === 'de' ? 'de' : 'en';
+  sendThumbnail(res, await generation.thumbnail(`starter:${lang}:${s.key}`, s.layout, s.data, { locale: lang === 'de' ? 'de-DE' : 'en-GB' }));
+}));
+app.get('/api/v1/template-versions/:versionId/thumbnail', onlyLimited(renderLimit), handle(async (req, res) => {
+  sendThumbnail(res, await generation.versionThumbnail({ templateVersionId: req.params.versionId, tenantId: T(req) }));
+}));
 
 /* ── live HTML preview ────────────────────────────────────────────────── */
 app.post('/api/v1/render-html', onlyLimited(renderLimit), handle(async (req, res) => {
@@ -434,6 +479,13 @@ app.post('/api/v1/render-html', onlyLimited(renderLimit), handle(async (req, res
 const INLINE_TYPES = /^(image\/(png|jpe?g|gif|webp|svg\+xml)|font\/(ttf|otf|woff2?)|application\/(x-)?font-[a-z0-9-]+)$/;
 const MAX_ASSETS = Number(process.env.MAX_ASSETS || 50); // per trial workspace
 
+/** With a free key the number of files is limited. */
+async function roomForFiles(req, more) {
+  if (!limited(req)) return;
+  const mine = await SELECT.from(E.Assets).columns('ID').where({ tenantId: T(req) });
+  if (mine.length + more > MAX_ASSETS) throw new AppError('FORBIDDEN', `With a free key you can keep up to ${MAX_ASSETS} files. Delete one you no longer need.`);
+}
+
 app.post('/api/v1/assets', onlyLimited(previewLimit), handle(async (req, res) => {
   const { fileName, mimeType, contentBase64 } = req.body || {};
   if (!fileName || typeof contentBase64 !== 'string' || !contentBase64) {
@@ -444,11 +496,8 @@ app.post('/api/v1/assets', onlyLimited(previewLimit), handle(async (req, res) =>
     throw new AppError('INVALID_INPUT_DATA', 'Only images (PNG, JPEG, GIF, WebP, SVG) and fonts can be uploaded.');
   }
   const buf = Buffer.from(contentBase64, 'base64');
-  if (buf.length > 5 * 1024 * 1024) throw new AppError('INVALID_INPUT_DATA', 'Assets are limited to 5 MB.');
-  if (limited(req)) {
-    const mine = await SELECT.from(E.Assets).columns('ID').where({ tenantId: T(req) });
-    if (mine.length >= MAX_ASSETS) throw new AppError('FORBIDDEN', `A trial workspace can store up to ${MAX_ASSETS} files.`);
-  }
+  if (buf.length > 5 * 1024 * 1024) throw new AppError('INVALID_INPUT_DATA', 'A file can have up to 5 MB.');
+  await roomForFiles(req, 1);
   const ID = db.utils.uuid();
   await INSERT.into(E.Assets).entries({
     ID, tenantId: T(req), fileName: String(fileName).slice(0, 255), mimeType: type,
@@ -474,6 +523,8 @@ app.use(['/api', '/odata'], (_req, res) => res.status(404).json({ error: { code:
 app.use((err, _req, res, next) => {
   if (res.headersSent) return next(err);
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: 'The request body is not valid JSON.' } });
+  if (err instanceof URIError) return res.status(400).json({ error: { code: 'INVALID_INPUT_DATA', message: 'The address of the request cannot be read.' } });
+  if (err.type && err.status >= 400 && err.status < 500 && err.type !== 'entity.too.large') return res.status(err.status).json({ error: { code: 'INVALID_INPUT_DATA', message: 'The request cannot be read.' } });
   if (err.type === 'entity.too.large') return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request is too large.' } });
   return sendError(res, err);
 });

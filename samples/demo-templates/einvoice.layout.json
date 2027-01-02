@@ -2,7 +2,12 @@
   "page": {
     "format": "A4",
     "orientation": "portrait",
-    "margin": { "top": 30, "right": 30, "bottom": 30, "left": 30 },
+    "margin": {
+      "top": 30,
+      "right": 30,
+      "bottom": 30,
+      "left": 30
+    },
     "background": "#FFFFFF"
   },
   "metadata": {
@@ -33,7 +38,6 @@
       "buyerReference": "invoice.buyerReference",
       "orderReference": "invoice.poNumber",
       "note": "invoice.note",
-
       "seller.name": "seller.name",
       "seller.street": "seller.street",
       "seller.zip": "seller.zip",
@@ -44,7 +48,6 @@
       "seller.email": "seller.email",
       "seller.contactName": "seller.contactName",
       "seller.phone": "seller.phone",
-
       "buyer.name": "buyer.name",
       "buyer.street": "buyer.street",
       "buyer.zip": "buyer.zip",
@@ -52,11 +55,9 @@
       "buyer.country": "buyer.country",
       "buyer.vatId": "buyer.vatId",
       "buyer.email": "buyer.email",
-
       "payment.iban": "payment.iban",
       "payment.bic": "payment.bic",
       "payment.terms": "payment.terms",
-
       "lines": "items",
       "line.name": "description",
       "line.quantity": "quantity",
@@ -136,7 +137,10 @@
           "rules": [
             {
               "when": "invoice.kind == 'CREDIT'",
-              "set": { "text": "GUTSCHRIFT", "color": "#FCA5A5" }
+              "set": {
+                "text": "GUTSCHRIFT",
+                "color": "#FCA5A5"
+              }
             }
           ]
         },
@@ -161,9 +165,9 @@
           "fill": "@accent",
           "borderWidth": 0
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "BADGE",
       "name": "E-Rechnung Hinweis",
@@ -189,16 +193,16 @@
         {
           "id": "badgeText",
           "type": "TEXT",
-          "text": "Elektronische Rechnung  ·  ZUGFeRD 2.3 / Factur-X  ·  EN 16931  ·  PDF/A-3b  —  die maschinenlesbare XML-Rechnung ist in dieser PDF eingebettet.",
+          "text": "Elektronische Rechnung  ·  ZUGFeRD 2.3 / Factur-X  ·  EN 16931  ·  PDF/A-3b  ·  Die maschinenlesbare XML-Rechnung ist in dieser PDF eingebettet.",
           "x": 22,
           "y": 5,
           "width": 480,
           "fontSize": 7.5,
           "color": "#0B6B48"
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "PARTIES",
       "name": "Adressen & Eckdaten",
@@ -287,7 +291,6 @@
           "fontSize": 8,
           "color": "@primary"
         },
-
         {
           "id": "metaCard",
           "type": "RECTANGLE",
@@ -404,9 +407,9 @@
           "fontSize": 7.5,
           "color": "@primary"
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "ITEMSLBL",
       "name": "Positionen Label",
@@ -426,9 +429,9 @@
           "bold": true,
           "color": "@accent"
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "ITEMS",
       "name": "Positionen",
@@ -436,7 +439,7 @@
       "x": 40,
       "y": 330,
       "width": 515,
-      "height": 220,
+      "height": 172.66,
       "binding": "items",
       "grow": true,
       "rowHeight": 22,
@@ -446,21 +449,53 @@
       "zebra": "#F8FAFC",
       "borderColor": "@line",
       "columns": [
-        { "label": "Beschreibung", "binding": "description", "width": 215 },
-        { "label": "Menge", "binding": "quantity", "width": 55, "format": "number", "align": "right" },
-        { "label": "Einheit", "binding": "unitLabel", "width": 55, "align": "center" },
-        { "label": "Einzelpreis", "binding": "unitPrice", "width": 80, "format": "currency", "align": "right" },
-        { "label": "MwSt", "binding": "taxLabel", "width": 45, "align": "right" },
-        { "label": "Betrag", "binding": "amount", "width": 65, "format": "currency", "align": "right" }
-      ]
+        {
+          "label": "Beschreibung",
+          "binding": "description",
+          "width": 215
+        },
+        {
+          "label": "Menge",
+          "binding": "quantity",
+          "width": 55,
+          "format": "number",
+          "align": "right"
+        },
+        {
+          "label": "Einheit",
+          "binding": "unitLabel",
+          "width": 55,
+          "align": "center"
+        },
+        {
+          "label": "Einzelpreis",
+          "binding": "unitPrice",
+          "width": 80,
+          "format": "currency",
+          "align": "right"
+        },
+        {
+          "label": "MwSt",
+          "binding": "taxLabel",
+          "width": 45,
+          "align": "right"
+        },
+        {
+          "label": "Betrag",
+          "binding": "amount",
+          "width": 65,
+          "format": "currency",
+          "align": "right"
+        }
+      ],
+      "flow": true
     },
-
     {
       "id": "PAY",
       "name": "Zahlung",
       "type": "FREE_SECTION",
       "x": 40,
-      "y": 560,
+      "y": 512.66,
       "width": 260,
       "height": 150,
       "elements": [
@@ -543,31 +578,61 @@
           "fontSize": 6.5,
           "color": "@muted"
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "SUM",
       "name": "Summen",
       "type": "TOTALS",
       "x": 330,
-      "y": 560,
+      "y": 512.66,
       "width": 225,
       "height": 96,
       "elements": [
-        { "id": "net", "type": "TEXT", "label": "Nettobetrag", "binding": "totals.net", "format": "currency", "fontSize": 9 },
-        { "id": "vat19", "type": "TEXT", "label": "zzgl. 19 % MwSt", "binding": "totals.vat19", "format": "currency", "fontSize": 9 },
-        { "id": "vat7", "type": "TEXT", "label": "zzgl. 7 % MwSt", "binding": "totals.vat7", "format": "currency", "fontSize": 9 },
-        { "id": "gross", "type": "TEXT", "label": "Gesamtbetrag", "binding": "totals.gross", "format": "currency", "fontSize": 11, "bold": true, "color": "#0F172A" }
-      ]
+        {
+          "id": "net",
+          "type": "TEXT",
+          "label": "Nettobetrag",
+          "binding": "totals.net",
+          "format": "currency",
+          "fontSize": 9
+        },
+        {
+          "id": "vat19",
+          "type": "TEXT",
+          "label": "zzgl. 19 % MwSt",
+          "binding": "totals.vat19",
+          "format": "currency",
+          "fontSize": 9
+        },
+        {
+          "id": "vat7",
+          "type": "TEXT",
+          "label": "zzgl. 7 % MwSt",
+          "binding": "totals.vat7",
+          "format": "currency",
+          "fontSize": 9
+        },
+        {
+          "id": "gross",
+          "type": "TEXT",
+          "label": "Gesamtbetrag",
+          "binding": "totals.gross",
+          "format": "currency",
+          "fontSize": 11,
+          "bold": true,
+          "color": "#0F172A"
+        }
+      ],
+      "flow": true
     },
-
     {
       "id": "NOTE",
       "name": "Hinweis",
       "type": "FREE_SECTION",
       "x": 40,
-      "y": 690,
+      "y": 642.66,
       "width": 515,
       "height": 46,
       "background": "@soft",
@@ -594,9 +659,9 @@
           "fontSize": 7,
           "color": "@muted"
         }
-      ]
+      ],
+      "flow": true
     },
-
     {
       "id": "FOOT",
       "name": "Footer",
@@ -624,7 +689,8 @@
           "fontSize": 6.8,
           "color": "#94A3B8"
         }
-      ]
+      ],
+      "flow": true
     }
   ]
 }

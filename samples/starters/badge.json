@@ -1,0 +1,425 @@
+{
+ "group": "Cards",
+ "order": 52,
+ "documentType": "OTHER",
+ "en": {
+  "name": "Event badge A6",
+  "description": "Name, company, role and ticket code",
+  "layout": {
+   "page": {
+    "format": "A6",
+    "orientation": "portrait",
+    "margin": {
+     "top": 17.01,
+     "right": 17.01,
+     "bottom": 17.01,
+     "left": 17.01
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#4338ca",
+     "accent": "#22d3ee",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Event badge"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Top",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 297.64,
+     "height": 141.73,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 297.64,
+       "height": 141.73,
+       "fill": {
+        "type": "linear",
+        "angle": 35,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "@accent"
+         }
+        ]
+       }
+      },
+      {
+       "id": "rectangle2",
+       "type": "RECTANGLE",
+       "x": 126.14,
+       "y": 17.01,
+       "width": 45.35,
+       "height": 11.34,
+       "fill": "#ffffff",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 22.68,
+       "y": 51.02,
+       "width": 252.28,
+       "binding": "event.name",
+       "fontFamily": "Montserrat",
+       "fontSize": 15,
+       "bold": true,
+       "color": "#ffffff",
+       "alignment": "center"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 22.68,
+       "y": 76.54,
+       "width": 252.28,
+       "text": "{{event.place}} · {{event.date | date_long}}",
+       "fontFamily": "Inter",
+       "fontSize": 8.5,
+       "color": "#e0f2fe",
+       "alignment": "center"
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Person",
+     "type": "FREE_SECTION",
+     "x": 17.01,
+     "y": 153.07,
+     "width": 263.62,
+     "height": 147.4,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 11.34,
+       "width": 263.62,
+       "binding": "person.firstName",
+       "fontFamily": "Montserrat",
+       "fontSize": 34,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 56.69,
+       "width": 263.62,
+       "binding": "person.lastName",
+       "fontFamily": "Montserrat",
+       "fontSize": 18,
+       "alignment": "center"
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 90.71,
+       "width": 263.62,
+       "binding": "person.company",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "color": "@muted",
+       "alignment": "center"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 75.12,
+       "y": 116.22,
+       "width": 113.39,
+       "height": 22.68,
+       "binding": "person.role",
+       "format": "uppercase",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@primary",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 11.34
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Code",
+     "type": "FREE_SECTION",
+     "x": 17.01,
+     "y": 311.81,
+     "width": 263.62,
+     "height": 93.54,
+     "elements": [
+      {
+       "id": "qrCode9",
+       "type": "QR_CODE",
+       "x": 92.13,
+       "y": 0,
+       "width": 79.37,
+       "height": 79.37,
+       "binding": "person.ticket",
+       "margin": 0
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 83.62,
+       "width": 263.62,
+       "binding": "person.ticket",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "center"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "event": {
+    "name": "Tech Forum 2027",
+    "place": "Bristol",
+    "date": "2027-05-20"
+   },
+   "person": {
+    "firstName": "Mira",
+    "lastName": "Lindberg",
+    "company": "Riverside Components",
+    "role": "Speaker",
+    "ticket": "TF27-004812"
+   }
+  }
+ },
+ "de": {
+  "name": "Namensschild A6",
+  "description": "Name, Firma, Rolle und Ticketcode",
+  "layout": {
+   "page": {
+    "format": "A6",
+    "orientation": "portrait",
+    "margin": {
+     "top": 17.01,
+     "right": 17.01,
+     "bottom": 17.01,
+     "left": 17.01
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#4338ca",
+     "accent": "#22d3ee",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Namensschild"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Oben",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 297.64,
+     "height": 141.73,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 297.64,
+       "height": 141.73,
+       "fill": {
+        "type": "linear",
+        "angle": 35,
+        "stops": [
+         {
+          "at": 0,
+          "color": "@primary"
+         },
+         {
+          "at": 1,
+          "color": "@accent"
+         }
+        ]
+       }
+      },
+      {
+       "id": "rectangle2",
+       "type": "RECTANGLE",
+       "x": 126.14,
+       "y": 17.01,
+       "width": 45.35,
+       "height": 11.34,
+       "fill": "#ffffff",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 22.68,
+       "y": 51.02,
+       "width": 252.28,
+       "binding": "event.name",
+       "fontFamily": "Montserrat",
+       "fontSize": 15,
+       "bold": true,
+       "color": "#ffffff",
+       "alignment": "center"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 22.68,
+       "y": 76.54,
+       "width": 252.28,
+       "text": "{{event.place}} · {{event.date | date_long}}",
+       "fontFamily": "Inter",
+       "fontSize": 8.5,
+       "color": "#e0f2fe",
+       "alignment": "center"
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Person",
+     "type": "FREE_SECTION",
+     "x": 17.01,
+     "y": 153.07,
+     "width": 263.62,
+     "height": 147.4,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 11.34,
+       "width": 263.62,
+       "binding": "person.firstName",
+       "fontFamily": "Montserrat",
+       "fontSize": 34,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 56.69,
+       "width": 263.62,
+       "binding": "person.lastName",
+       "fontFamily": "Montserrat",
+       "fontSize": 18,
+       "alignment": "center"
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 0,
+       "y": 90.71,
+       "width": 263.62,
+       "binding": "person.company",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "color": "@muted",
+       "alignment": "center"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 75.12,
+       "y": 116.22,
+       "width": 113.39,
+       "height": 22.68,
+       "binding": "person.role",
+       "format": "uppercase",
+       "fontFamily": "Inter",
+       "fontSize": 9,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@primary",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 11.34
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Code",
+     "type": "FREE_SECTION",
+     "x": 17.01,
+     "y": 311.81,
+     "width": 263.62,
+     "height": 93.54,
+     "elements": [
+      {
+       "id": "qrCode9",
+       "type": "QR_CODE",
+       "x": 92.13,
+       "y": 0,
+       "width": 79.37,
+       "height": 79.37,
+       "binding": "person.ticket",
+       "margin": 0
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 83.62,
+       "width": 263.62,
+       "binding": "person.ticket",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "center"
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "event": {
+    "name": "Technikforum 2027",
+    "place": "Stuttgart",
+    "date": "2027-05-20"
+   },
+   "person": {
+    "firstName": "Mira",
+    "lastName": "Lindberg",
+    "company": "Rheinblick Komponenten",
+    "role": "Referentin",
+    "ticket": "TF27-004812"
+   }
+  }
+ }
+}

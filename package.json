@@ -1,7 +1,7 @@
 {
   "name": "printflow-mysql",
   "version": "1.0.0",
-  "description": "PrintFlow PDF form designer & generation service — standalone Node.js + MySQL runtime",
+  "description": "PrintFlow: PDF form designer and generation service, standalone with Node.js and MySQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -12,6 +12,20 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@expo-google-fonts/cousine": "^0.4.3",
+    "@expo-google-fonts/dancing-script": "^0.4.2",
+    "@expo-google-fonts/eb-garamond": "^0.4.3",
+    "@expo-google-fonts/great-vibes": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/lato": "^0.4.1",
+    "@expo-google-fonts/lora": "^0.4.2",
+    "@expo-google-fonts/montserrat": "^0.4.2",
+    "@expo-google-fonts/open-sans": "^0.4.2",
+    "@expo-google-fonts/playfair-display": "^0.4.2",
+    "@expo-google-fonts/poppins": "^0.4.1",
+    "@expo-google-fonts/roboto": "^0.4.3",
+    "@expo-google-fonts/roboto-mono": "^0.4.2",
+    "@expo-google-fonts/tinos": "^0.4.2",
     "@xmldom/xmldom": "^0.9.12",
     "bwip-js": "^4.11.2",
     "dejavu-fonts-ttf": "^2.37.3",

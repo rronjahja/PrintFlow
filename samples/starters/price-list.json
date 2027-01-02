@@ -1,0 +1,613 @@
+{
+ "group": "Sales",
+ "order": 22,
+ "documentType": "REPORT",
+ "en": {
+  "name": "Price list",
+  "description": "A card for every product, as many pages as needed",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#26348b",
+     "accent": "#ff7a45",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Price list"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Header",
+     "type": "HEADER",
+     "x": 0,
+     "y": 0,
+     "width": 595.28,
+     "height": 124.72,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 595.28,
+       "height": 124.72,
+       "fill": "@primary"
+      },
+      {
+       "id": "triangle2",
+       "type": "TRIANGLE",
+       "x": 453.54,
+       "y": 0,
+       "width": 141.73,
+       "height": 124.72,
+       "direction": "left",
+       "fill": "@accent",
+       "opacity": 0.9
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 31.18,
+       "width": 396.85,
+       "text": "Price list {{year}}",
+       "fontFamily": "Montserrat",
+       "fontSize": 26,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 70.87,
+       "width": 396.85,
+       "text": "{{seller.name}} · valid from {{validFrom | date}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "color": "#dbe4ff"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Products",
+     "type": "SUBFORM",
+     "x": 42.52,
+     "y": 147.4,
+     "width": 510.24,
+     "height": 476.22,
+     "template": [
+      {
+       "id": "rectangle5",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 70.87,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "rectangle6",
+       "type": "RECTANGLE",
+       "x": 11.34,
+       "y": 11.34,
+       "width": 48.19,
+       "height": 48.19,
+       "fill": "@surface",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "icon7",
+       "type": "ICON",
+       "x": 22.68,
+       "y": 22.68,
+       "width": 25.51,
+       "height": 25.51,
+       "icon": "package",
+       "color": "@primary"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 11.91,
+       "width": 297.64,
+       "binding": "name",
+       "fontFamily": "Montserrat",
+       "fontSize": 11,
+       "bold": true
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 30.05,
+       "width": 297.64,
+       "binding": "description",
+       "fontFamily": "Open Sans",
+       "fontSize": 8.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 47.06,
+       "width": 297.64,
+       "text": "Item {{number}} · {{unit}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 385.51,
+       "y": 4.25,
+       "width": 56.69,
+       "height": 14.17,
+       "text": "NEW",
+       "fontFamily": "Montserrat",
+       "fontSize": 7,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@accent",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 2.83,
+       "visibleIf": "isNew"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 374.17,
+       "y": 24.09,
+       "width": 121.89,
+       "binding": "price",
+       "fontFamily": "Montserrat",
+       "fontSize": 14,
+       "bold": true,
+       "color": "@primary",
+       "format": "currency",
+       "alignment": "right"
+      }
+     ],
+     "binding": "products",
+     "grow": true,
+     "itemHeight": 79.37,
+     "continueY": 147.4,
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 793.7,
+     "width": 510.24,
+     "height": 25.51,
+     "elements": [
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 396.85,
+       "text": "All prices net plus VAT. {{seller.web}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 0,
+       "width": 113.39,
+       "text": "Page {{page}} of {{pages}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "year": "2027",
+   "validFrom": "2027-01-01",
+   "products": [
+    {
+     "number": "A-2041",
+     "name": "Precision shaft 40 mm",
+     "description": "Hardened and ground, length 1000 mm",
+     "unit": "per piece",
+     "price": 86.5,
+     "isNew": true
+    },
+    {
+     "number": "A-3310",
+     "name": "Ball bearing 6205",
+     "description": "Sealed on both sides, maintenance-free",
+     "unit": "per piece",
+     "price": 7.9,
+     "isNew": false
+    },
+    {
+     "number": "B-0098",
+     "name": "Drive unit 1.5 kW",
+     "description": "Three-phase motor with mounting kit",
+     "unit": "per set",
+     "price": 645,
+     "isNew": false
+    },
+    {
+     "number": "B-0112",
+     "name": "Frequency converter",
+     "description": "1.5 kW, IP66, with keypad",
+     "unit": "per piece",
+     "price": 312,
+     "isNew": true
+    },
+    {
+     "number": "C-1000",
+     "name": "Linear guide",
+     "description": "Size 20, rail 800 mm, two carriages",
+     "unit": "per set",
+     "price": 148.4,
+     "isNew": false
+    },
+    {
+     "number": "S-0001",
+     "name": "Commissioning",
+     "description": "On site, including instruction",
+     "unit": "per hour",
+     "price": 98,
+     "isNew": false
+    }
+   ]
+  }
+ },
+ "de": {
+  "name": "Preisliste",
+  "description": "Eine Karte je Produkt, beliebig viele Seiten",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#26348b",
+     "accent": "#ff7a45",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Preisliste"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Kopf",
+     "type": "HEADER",
+     "x": 0,
+     "y": 0,
+     "width": 595.28,
+     "height": 124.72,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 595.28,
+       "height": 124.72,
+       "fill": "@primary"
+      },
+      {
+       "id": "triangle2",
+       "type": "TRIANGLE",
+       "x": 453.54,
+       "y": 0,
+       "width": 141.73,
+       "height": 124.72,
+       "direction": "left",
+       "fill": "@accent",
+       "opacity": 0.9
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 31.18,
+       "width": 396.85,
+       "text": "Preisliste {{year}}",
+       "fontFamily": "Montserrat",
+       "fontSize": 26,
+       "bold": true,
+       "color": "#ffffff"
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 42.52,
+       "y": 70.87,
+       "width": 396.85,
+       "text": "{{seller.name}} · gültig ab {{validFrom | date}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "color": "#dbe4ff"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Produkte",
+     "type": "SUBFORM",
+     "x": 42.52,
+     "y": 147.4,
+     "width": 510.24,
+     "height": 476.22,
+     "template": [
+      {
+       "id": "rectangle5",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 70.87,
+       "fill": "#ffffff",
+       "borderWidth": 1,
+       "borderColor": "@line",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "rectangle6",
+       "type": "RECTANGLE",
+       "x": 11.34,
+       "y": 11.34,
+       "width": 48.19,
+       "height": 48.19,
+       "fill": "@surface",
+       "cornerRadius": 5.67
+      },
+      {
+       "id": "icon7",
+       "type": "ICON",
+       "x": 22.68,
+       "y": 22.68,
+       "width": 25.51,
+       "height": 25.51,
+       "icon": "package",
+       "color": "@primary"
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 11.91,
+       "width": 297.64,
+       "binding": "name",
+       "fontFamily": "Montserrat",
+       "fontSize": 11,
+       "bold": true
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 30.05,
+       "width": 297.64,
+       "binding": "description",
+       "fontFamily": "Open Sans",
+       "fontSize": 8.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 76.54,
+       "y": 47.06,
+       "width": 297.64,
+       "text": "Art.-Nr. {{number}} · {{unit}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 385.51,
+       "y": 4.25,
+       "width": 56.69,
+       "height": 14.17,
+       "text": "NEU",
+       "fontFamily": "Montserrat",
+       "fontSize": 7,
+       "bold": true,
+       "color": "#ffffff",
+       "fill": "@accent",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 2.83,
+       "visibleIf": "isNew"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 374.17,
+       "y": 24.09,
+       "width": 121.89,
+       "binding": "price",
+       "fontFamily": "Montserrat",
+       "fontSize": 14,
+       "bold": true,
+       "color": "@primary",
+       "format": "currency",
+       "alignment": "right"
+      }
+     ],
+     "binding": "products",
+     "grow": true,
+     "itemHeight": 79.37,
+     "continueY": 147.4,
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 793.7,
+     "width": 510.24,
+     "height": 25.51,
+     "elements": [
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 396.85,
+       "text": "Alle Preise netto zzgl. MwSt. {{seller.web}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 0,
+       "width": 113.39,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "year": "2027",
+   "validFrom": "2027-01-01",
+   "products": [
+    {
+     "number": "A-2041",
+     "name": "Präzisionswelle 40 mm",
+     "description": "Gehärtet und geschliffen, Länge 1000 mm",
+     "unit": "pro Stück",
+     "price": 86.5,
+     "isNew": true
+    },
+    {
+     "number": "A-3310",
+     "name": "Kugellager 6205",
+     "description": "Beidseitig abgedichtet, wartungsfrei",
+     "unit": "pro Stück",
+     "price": 7.9,
+     "isNew": false
+    },
+    {
+     "number": "B-0098",
+     "name": "Antriebseinheit 1,5 kW",
+     "description": "Drehstrommotor mit Montagesatz",
+     "unit": "pro Satz",
+     "price": 645,
+     "isNew": false
+    },
+    {
+     "number": "B-0112",
+     "name": "Frequenzumrichter",
+     "description": "1,5 kW, IP66, mit Bedienfeld",
+     "unit": "pro Stück",
+     "price": 312,
+     "isNew": true
+    },
+    {
+     "number": "C-1000",
+     "name": "Linearführung",
+     "description": "Baugröße 20, Schiene 800 mm, zwei Wagen",
+     "unit": "pro Satz",
+     "price": 148.4,
+     "isNew": false
+    },
+    {
+     "number": "S-0001",
+     "name": "Inbetriebnahme",
+     "description": "Vor Ort, inklusive Einweisung",
+     "unit": "pro Stunde",
+     "price": 98,
+     "isNew": false
+    }
+   ]
+  }
+ }
+}

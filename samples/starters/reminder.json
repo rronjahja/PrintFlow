@@ -1,0 +1,1065 @@
+{
+ "group": "Invoices",
+ "order": 15,
+ "documentType": "REMINDER",
+ "en": {
+  "name": "Payment reminder",
+  "description": "Letter with a list of open invoices, overdue ones highlighted",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 28.35,
+     "right": 56.69,
+     "bottom": 22.68,
+     "left": 70.87
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#334155",
+     "accent": "#b42318",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Payment reminder"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Letterhead",
+     "type": "HEADER",
+     "x": 70.87,
+     "y": 28.35,
+     "width": 467.72,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 11.34,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontSize": 17,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 35.43,
+       "width": 311.81,
+       "text": "{{seller.web}}",
+       "fontSize": 9,
+       "color": "@muted"
+      },
+      {
+       "id": "rectangle3",
+       "type": "RECTANGLE",
+       "x": 416.69,
+       "y": 5.67,
+       "width": 51.02,
+       "height": 51.02,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon4",
+       "type": "ICON",
+       "x": 426.61,
+       "y": 15.59,
+       "width": 31.18,
+       "height": 31.18,
+       "icon": "cog",
+       "color": "#ffffff"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Address window",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 127.56,
+     "width": 240.94,
+     "height": 127.56,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 11.91,
+       "width": 226.77,
+       "text": "{{seller.name}} · {{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "underline": true
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 50.17,
+       "width": 226.77,
+       "binding": "buyer.name",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 64.35,
+       "width": 226.77,
+       "binding": "buyer.contactName",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 78.52,
+       "width": 226.77,
+       "binding": "buyer.street",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 92.69,
+       "width": 226.77,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontSize": 10.5
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Information block",
+     "type": "FREE_SECTION",
+     "x": 354.33,
+     "y": 141.73,
+     "width": 184.25,
+     "height": 113.39,
+     "elements": [
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 184.25,
+       "label": "Date",
+       "binding": "reminder.date",
+       "fontSize": 9,
+       "format": "date"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 14.74,
+       "width": 184.25,
+       "label": "Customer no.",
+       "binding": "buyer.number",
+       "fontSize": 9
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 29.48,
+       "width": 184.25,
+       "label": "Your contact",
+       "binding": "seller.contactName",
+       "fontSize": 9
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 44.22,
+       "width": 184.25,
+       "label": "Phone",
+       "binding": "seller.phone",
+       "fontSize": 9
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Fold marks",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 294.8,
+     "width": 22.68,
+     "height": 306.14,
+     "elements": [
+      {
+       "id": "line14",
+       "type": "LINE",
+       "x": 8.5,
+       "y": 2.83,
+       "width": 11.34,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      },
+      {
+       "id": "line15",
+       "type": "LINE",
+       "x": 5.67,
+       "y": 126.14,
+       "width": 17.01,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      },
+      {
+       "id": "line16",
+       "type": "LINE",
+       "x": 8.5,
+       "y": 300.47,
+       "width": 11.34,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "locked": true,
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Letter text",
+     "type": "FREE_SECTION",
+     "x": 70.87,
+     "y": 280.63,
+     "width": 467.72,
+     "height": 121.89,
+     "elements": [
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 467.72,
+       "text": "Payment reminder",
+       "fontSize": 14,
+       "bold": true,
+       "color": "@accent"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 0,
+       "y": 28.35,
+       "width": 467.72,
+       "text": "{{buyer.salutation}},\n\nit must have slipped your mind: according to our records the following invoices are still open. Please transfer the total amount by {{reminder.payUntil | date_long}}. If you have already paid, please disregard this letter.",
+       "fontSize": 10.5,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Open invoices",
+     "type": "TABLE",
+     "x": 70.87,
+     "y": 413.86,
+     "width": 467.72,
+     "height": 90.72,
+     "binding": "openItems",
+     "grow": true,
+     "continueY": 127.56,
+     "rowHeight": 22.68,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontSize": 9.5,
+      "headerFill": "@surface",
+      "valign": "middle",
+      "lineColor": "@line",
+      "headerLineWidth": 0,
+      "padding": 6,
+      "totalFill": "@accent",
+      "totalColor": "#ffffff",
+      "totalLabel": "Amount due"
+     },
+     "rowRules": [
+      {
+       "when": "daysOverdue > 30",
+       "color": "@accent",
+       "bold": true
+      }
+     ],
+     "columns": [
+      {
+       "label": "Invoice",
+       "binding": "number",
+       "width": 113.39
+      },
+      {
+       "label": "Date",
+       "binding": "date",
+       "width": 85.04,
+       "format": "date"
+      },
+      {
+       "label": "Due on",
+       "binding": "dueDate",
+       "width": 85.04,
+       "format": "date"
+      },
+      {
+       "label": "Days overdue",
+       "binding": "daysOverdue",
+       "width": 90.71,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "Open",
+       "binding": "amount",
+       "width": 93.54,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Closing",
+     "type": "FREE_SECTION",
+     "x": 70.87,
+     "y": 521.59,
+     "width": 467.72,
+     "height": 136.06,
+     "elements": [
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 340.16,
+       "text": "Thank you for taking care of this. If you have any questions, please call us.\n\nKind regards\n\n\n{{seller.contactName}}\n{{seller.name}}",
+       "fontSize": 10.5,
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "qrCode20",
+       "type": "QR_CODE",
+       "x": 388.35,
+       "y": 0,
+       "width": 79.37,
+       "height": 79.37,
+       "qrVariant": "giro",
+       "giro": {
+        "name": "{{seller.name}}",
+        "iban": "{{payment.iban}}",
+        "bic": "{{payment.bic}}",
+        "amount": "{{reminder.total}}",
+        "text": "Customer {{buyer.number}}"
+       },
+       "margin": 0
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 354.33,
+       "y": 83.62,
+       "width": 113.39,
+       "text": "Scan to pay",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "H",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 70.87,
+     "y": 754.02,
+     "width": 467.72,
+     "height": 65.2,
+     "elements": [
+      {
+       "id": "line22",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 467.72,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@primary"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 90.71,
+       "text": "{{seller.name}}\n{{seller.street}}\n{{seller.zip}} {{seller.city}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text24",
+       "type": "TEXT",
+       "x": 102.05,
+       "y": 8.5,
+       "width": 119.06,
+       "text": "Phone {{seller.phone}}\n{{seller.email}}\n{{seller.web}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 229.61,
+       "y": 8.5,
+       "width": 113.39,
+       "text": "{{payment.bank}}\nIBAN {{payment.iban}}\nBIC {{payment.bic}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 351.5,
+       "y": 8.5,
+       "width": 110.55,
+       "text": "{{seller.register}}\nDirector: {{seller.ceo}}\nVAT ID {{seller.vatId}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 0,
+       "y": 49.61,
+       "width": 467.72,
+       "text": "Page {{page}} of {{pages}}",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "buyer": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Sample Bank",
+    "terms": "Payable within 14 days without deduction."
+   },
+   "reminder": {
+    "date": "2027-03-04",
+    "payUntil": "2027-03-18",
+    "total": 5108.84
+   },
+   "openItems": [
+    {
+     "number": "INV-2027-0007",
+     "date": "2027-01-04",
+     "dueDate": "2027-01-18",
+     "daysOverdue": 45,
+     "amount": 1187.55
+    },
+    {
+     "number": "INV-2027-0042",
+     "date": "2027-02-06",
+     "dueDate": "2027-02-20",
+     "daysOverdue": 12,
+     "amount": 3921.29
+    }
+   ]
+  }
+ },
+ "de": {
+  "name": "Zahlungserinnerung",
+  "description": "Brief mit offenen Rechnungen, überfällige hervorgehoben",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 28.35,
+     "right": 56.69,
+     "bottom": 22.68,
+     "left": 70.87
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#334155",
+     "accent": "#b42318",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Zahlungserinnerung"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Briefkopf",
+     "type": "HEADER",
+     "x": 70.87,
+     "y": 28.35,
+     "width": 467.72,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 11.34,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontSize": 17,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 35.43,
+       "width": 311.81,
+       "text": "{{seller.web}}",
+       "fontSize": 9,
+       "color": "@muted"
+      },
+      {
+       "id": "rectangle3",
+       "type": "RECTANGLE",
+       "x": 416.69,
+       "y": 5.67,
+       "width": 51.02,
+       "height": 51.02,
+       "fill": "@primary"
+      },
+      {
+       "id": "icon4",
+       "type": "ICON",
+       "x": 426.61,
+       "y": 15.59,
+       "width": 31.18,
+       "height": 31.18,
+       "icon": "cog",
+       "color": "#ffffff"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Anschriftfeld",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 127.56,
+     "width": 240.94,
+     "height": 127.56,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 11.91,
+       "width": 226.77,
+       "text": "{{seller.name}} · {{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "underline": true
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 50.17,
+       "width": 226.77,
+       "binding": "buyer.name",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text7",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 64.35,
+       "width": 226.77,
+       "binding": "buyer.contactName",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 78.52,
+       "width": 226.77,
+       "binding": "buyer.street",
+       "fontSize": 10.5
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 14.17,
+       "y": 92.69,
+       "width": 226.77,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontSize": 10.5
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Informationsblock",
+     "type": "FREE_SECTION",
+     "x": 354.33,
+     "y": 141.73,
+     "width": 184.25,
+     "height": 113.39,
+     "elements": [
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 184.25,
+       "label": "Datum",
+       "binding": "reminder.date",
+       "fontSize": 9,
+       "format": "date"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 14.74,
+       "width": 184.25,
+       "label": "Kundennummer",
+       "binding": "buyer.number",
+       "fontSize": 9
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 29.48,
+       "width": 184.25,
+       "label": "Ansprechpartner",
+       "binding": "seller.contactName",
+       "fontSize": 9
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 44.22,
+       "width": 184.25,
+       "label": "Telefon",
+       "binding": "seller.phone",
+       "fontSize": 9
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Falzmarken",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 294.8,
+     "width": 22.68,
+     "height": 306.14,
+     "elements": [
+      {
+       "id": "line14",
+       "type": "LINE",
+       "x": 8.5,
+       "y": 2.83,
+       "width": 11.34,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      },
+      {
+       "id": "line15",
+       "type": "LINE",
+       "x": 5.67,
+       "y": 126.14,
+       "width": 17.01,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      },
+      {
+       "id": "line16",
+       "type": "LINE",
+       "x": 8.5,
+       "y": 300.47,
+       "width": 11.34,
+       "height": 1,
+       "thickness": 0.5,
+       "color": "#9aa4b2"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "locked": true,
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Brieftext",
+     "type": "FREE_SECTION",
+     "x": 70.87,
+     "y": 280.63,
+     "width": 467.72,
+     "height": 121.89,
+     "elements": [
+      {
+       "id": "text17",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 467.72,
+       "text": "Zahlungserinnerung",
+       "fontSize": 14,
+       "bold": true,
+       "color": "@accent"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 0,
+       "y": 28.35,
+       "width": 467.72,
+       "text": "{{buyer.salutation}},\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Nach unseren Unterlagen sind die folgenden Rechnungen noch offen. Bitte überweisen Sie den Gesamtbetrag bis zum {{reminder.payUntil | date_long}}. Sollten Sie bereits gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.",
+       "fontSize": 10.5,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Offene Rechnungen",
+     "type": "TABLE",
+     "x": 70.87,
+     "y": 413.86,
+     "width": 467.72,
+     "height": 90.72,
+     "binding": "openItems",
+     "grow": true,
+     "continueY": 127.56,
+     "rowHeight": 22.68,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontSize": 9.5,
+      "headerFill": "@surface",
+      "valign": "middle",
+      "lineColor": "@line",
+      "headerLineWidth": 0,
+      "padding": 6,
+      "totalFill": "@accent",
+      "totalColor": "#ffffff",
+      "totalLabel": "Offener Betrag"
+     },
+     "rowRules": [
+      {
+       "when": "daysOverdue > 30",
+       "color": "@accent",
+       "bold": true
+      }
+     ],
+     "columns": [
+      {
+       "label": "Rechnung",
+       "binding": "number",
+       "width": 113.39
+      },
+      {
+       "label": "Datum",
+       "binding": "date",
+       "width": 85.04,
+       "format": "date"
+      },
+      {
+       "label": "Fällig am",
+       "binding": "dueDate",
+       "width": 85.04,
+       "format": "date"
+      },
+      {
+       "label": "Tage überfällig",
+       "binding": "daysOverdue",
+       "width": 90.71,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "Offen",
+       "binding": "amount",
+       "width": 93.54,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Schluss",
+     "type": "FREE_SECTION",
+     "x": 70.87,
+     "y": 521.59,
+     "width": 467.72,
+     "height": 136.06,
+     "elements": [
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 340.16,
+       "text": "Vielen Dank für die Erledigung. Bei Fragen rufen Sie uns gerne an.\n\nMit freundlichen Grüßen\n\n\n{{seller.contactName}}\n{{seller.name}}",
+       "fontSize": 10.5,
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "qrCode20",
+       "type": "QR_CODE",
+       "x": 388.35,
+       "y": 0,
+       "width": 79.37,
+       "height": 79.37,
+       "qrVariant": "giro",
+       "giro": {
+        "name": "{{seller.name}}",
+        "iban": "{{payment.iban}}",
+        "bic": "{{payment.bic}}",
+        "amount": "{{reminder.total}}",
+        "text": "Kunde {{buyer.number}}"
+       },
+       "margin": 0
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 354.33,
+       "y": 83.62,
+       "width": 113.39,
+       "text": "GiroCode scannen",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "H",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 70.87,
+     "y": 754.02,
+     "width": 467.72,
+     "height": 65.2,
+     "elements": [
+      {
+       "id": "line22",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 467.72,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@primary"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 90.71,
+       "text": "{{seller.name}}\n{{seller.street}}\n{{seller.zip}} {{seller.city}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text24",
+       "type": "TEXT",
+       "x": 102.05,
+       "y": 8.5,
+       "width": 119.06,
+       "text": "Tel. {{seller.phone}}\n{{seller.email}}\n{{seller.web}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text25",
+       "type": "TEXT",
+       "x": 229.61,
+       "y": 8.5,
+       "width": 113.39,
+       "text": "{{payment.bank}}\nIBAN {{payment.iban}}\nBIC {{payment.bic}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 351.5,
+       "y": 8.5,
+       "width": 110.55,
+       "text": "{{seller.register}}\nGeschäftsführung: {{seller.ceo}}\nUSt-IdNr. {{seller.vatId}}",
+       "fontSize": 6.5,
+       "color": "@muted",
+       "lineHeight": 1.4,
+       "overflow": "wrap"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 0,
+       "y": 49.61,
+       "width": 467.72,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontSize": 7,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "buyer": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Musterbank",
+    "terms": "Zahlbar innerhalb von 14 Tagen ohne Abzug."
+   },
+   "reminder": {
+    "date": "2027-03-04",
+    "payUntil": "2027-03-18",
+    "total": 5108.84
+   },
+   "openItems": [
+    {
+     "number": "RE-2027-0007",
+     "date": "2027-01-04",
+     "dueDate": "2027-01-18",
+     "daysOverdue": 45,
+     "amount": 1187.55
+    },
+    {
+     "number": "RE-2027-0042",
+     "date": "2027-02-06",
+     "dueDate": "2027-02-20",
+     "daysOverdue": 12,
+     "amount": 3921.29
+    }
+   ]
+  }
+ }
+}

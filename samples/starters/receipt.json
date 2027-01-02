@@ -1,0 +1,685 @@
+{
+ "group": "Cards",
+ "order": 53,
+ "documentType": "RECEIPT",
+ "en": {
+  "name": "Receipt 80 mm",
+  "description": "For receipt printers, with QR code",
+  "layout": {
+   "page": {
+    "format": "CUSTOM",
+    "width": 226.77,
+    "height": 481.89,
+    "margin": {
+     "top": 14.17,
+     "right": 14.17,
+     "bottom": 14.17,
+     "left": 14.17
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#111827",
+     "accent": "#0f766e",
+     "text": "#111827",
+     "muted": "#667085",
+     "line": "#111827",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Receipt"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Shop",
+     "type": "HEADER",
+     "x": 14.17,
+     "y": 17.01,
+     "width": 198.43,
+     "height": 96.38,
+     "elements": [
+      {
+       "id": "icon1",
+       "type": "ICON",
+       "x": 86.46,
+       "y": 0,
+       "width": 25.51,
+       "height": 25.51,
+       "icon": "coffee",
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 31.18,
+       "width": 198.43,
+       "binding": "shop.name",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 12,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 0,
+       "y": 49.61,
+       "width": 198.43,
+       "text": "{{shop.street}}\n{{shop.zip}} {{shop.city}}\nVAT ID {{shop.vatId}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7.5,
+       "alignment": "center",
+       "lineHeight": 1.35
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Receipt data",
+     "type": "FREE_SECTION",
+     "x": 14.17,
+     "y": 119.06,
+     "width": 198.43,
+     "height": 34.02,
+     "elements": [
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.09,
+       "width": 99.21,
+       "text": "Receipt {{receipt.number}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 99.21,
+       "y": 7.09,
+       "width": 99.21,
+       "binding": "receipt.date",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8,
+       "format": "datetime",
+       "alignment": "right",
+       "overflow": "shrink"
+      },
+      {
+       "id": "line7",
+       "type": "LINE",
+       "x": 0,
+       "y": 25.51,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Items",
+     "type": "TABLE",
+     "x": 14.17,
+     "y": 150.24,
+     "width": 198.43,
+     "height": 68.04,
+     "binding": "items",
+     "header": "none",
+     "rowHeight": 17.01,
+     "tableStyle": {
+      "fontFamily": "Roboto Mono",
+      "fontSize": 8,
+      "lines": "none",
+      "padding": 0
+     },
+     "columns": [
+      {
+       "label": "",
+       "binding": "quantity",
+       "width": 22.68,
+       "format": "number",
+       "decimals": 0,
+       "align": "left"
+      },
+      {
+       "label": "",
+       "binding": "name",
+       "width": 119.06
+      },
+      {
+       "label": "",
+       "binding": "amount",
+       "width": 56.69,
+       "format": "number",
+       "decimals": 2,
+       "align": "right"
+      }
+     ],
+     "grow": true,
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Total",
+     "type": "TOTALS",
+     "x": 14.17,
+     "y": 221.11,
+     "width": 198.43,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "line8",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 99.21,
+       "text": "TOTAL",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 13,
+       "bold": true
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 85.04,
+       "y": 8.5,
+       "width": 113.39,
+       "binding": "receipt.total",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 13,
+       "bold": true,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 34.02,
+       "width": 113.39,
+       "text": "incl. 19 % VAT",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 113.39,
+       "y": 34.02,
+       "width": 85.04,
+       "binding": "receipt.vat",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 48.19,
+       "width": 113.39,
+       "text": "Paid by {{receipt.payment}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Goodbye",
+     "type": "FREE_SECTION",
+     "x": 14.17,
+     "y": 303.32,
+     "width": 198.43,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "qrCode14",
+       "type": "QR_CODE",
+       "x": 68.03,
+       "y": 0,
+       "width": 62.36,
+       "height": 62.36,
+       "text": "https://shop.example/r/{{receipt.number}}",
+       "margin": 0
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 0,
+       "y": 72.28,
+       "width": 198.43,
+       "text": "Thank you for your visit!",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 9,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 0,
+       "y": 87.87,
+       "width": 198.43,
+       "text": "We look forward to seeing you again.",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7,
+       "alignment": "center"
+      }
+     ],
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "shop": {
+    "name": "Corner Café",
+    "street": "3 Market Square",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "vatId": "DE123456789"
+   },
+   "receipt": {
+    "number": "004711",
+    "date": "2027-01-14T14:35",
+    "total": 17.3,
+    "vat": 2.76,
+    "payment": "card"
+   },
+   "items": [
+    {
+     "quantity": 2,
+     "name": "Cappuccino",
+     "amount": 7.6
+    },
+    {
+     "quantity": 1,
+     "name": "Apple cake",
+     "amount": 4.2
+    },
+    {
+     "quantity": 1,
+     "name": "Sandwich, cheese",
+     "amount": 3.9
+    },
+    {
+     "quantity": 1,
+     "name": "Mineral water",
+     "amount": 1.6
+    }
+   ]
+  }
+ },
+ "de": {
+  "name": "Kassenbon 80 mm",
+  "description": "Für Bondrucker, mit QR-Code",
+  "layout": {
+   "page": {
+    "format": "CUSTOM",
+    "width": 226.77,
+    "height": 481.89,
+    "margin": {
+     "top": 14.17,
+     "right": 14.17,
+     "bottom": 14.17,
+     "left": 14.17
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#111827",
+     "accent": "#0f766e",
+     "text": "#111827",
+     "muted": "#667085",
+     "line": "#111827",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Kassenbon"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Geschäft",
+     "type": "HEADER",
+     "x": 14.17,
+     "y": 17.01,
+     "width": 198.43,
+     "height": 96.38,
+     "elements": [
+      {
+       "id": "icon1",
+       "type": "ICON",
+       "x": 86.46,
+       "y": 0,
+       "width": 25.51,
+       "height": 25.51,
+       "icon": "coffee",
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 31.18,
+       "width": 198.43,
+       "binding": "shop.name",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 12,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 0,
+       "y": 49.61,
+       "width": 198.43,
+       "text": "{{shop.street}}\n{{shop.zip}} {{shop.city}}\nUSt-IdNr. {{shop.vatId}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7.5,
+       "alignment": "center",
+       "lineHeight": 1.35
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Bondaten",
+     "type": "FREE_SECTION",
+     "x": 14.17,
+     "y": 119.06,
+     "width": 198.43,
+     "height": 34.02,
+     "elements": [
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.09,
+       "width": 99.21,
+       "text": "Bon {{receipt.number}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 99.21,
+       "y": 7.09,
+       "width": 99.21,
+       "binding": "receipt.date",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8,
+       "format": "datetime",
+       "alignment": "right",
+       "overflow": "shrink"
+      },
+      {
+       "id": "line7",
+       "type": "LINE",
+       "x": 0,
+       "y": 25.51,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Positionen",
+     "type": "TABLE",
+     "x": 14.17,
+     "y": 150.24,
+     "width": 198.43,
+     "height": 68.04,
+     "binding": "items",
+     "header": "none",
+     "rowHeight": 17.01,
+     "tableStyle": {
+      "fontFamily": "Roboto Mono",
+      "fontSize": 8,
+      "lines": "none",
+      "padding": 0
+     },
+     "columns": [
+      {
+       "label": "",
+       "binding": "quantity",
+       "width": 22.68,
+       "format": "number",
+       "decimals": 0,
+       "align": "left"
+      },
+      {
+       "label": "",
+       "binding": "name",
+       "width": 119.06
+      },
+      {
+       "label": "",
+       "binding": "amount",
+       "width": 56.69,
+       "format": "number",
+       "decimals": 2,
+       "align": "right"
+      }
+     ],
+     "grow": true,
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Summe",
+     "type": "TOTALS",
+     "x": 14.17,
+     "y": 221.11,
+     "width": 198.43,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "line8",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 198.43,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line",
+       "lineStyle": "dashed"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 8.5,
+       "width": 99.21,
+       "text": "SUMME",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 13,
+       "bold": true
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 85.04,
+       "y": 8.5,
+       "width": 113.39,
+       "binding": "receipt.total",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 13,
+       "bold": true,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 34.02,
+       "width": 113.39,
+       "text": "inkl. 19 % MwSt.",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 113.39,
+       "y": 34.02,
+       "width": 85.04,
+       "binding": "receipt.vat",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8,
+       "format": "currency",
+       "alignment": "right"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 48.19,
+       "width": 113.39,
+       "text": "Bezahlt mit {{receipt.payment}}",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 8
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Verabschiedung",
+     "type": "FREE_SECTION",
+     "x": 14.17,
+     "y": 303.32,
+     "width": 198.43,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "qrCode14",
+       "type": "QR_CODE",
+       "x": 68.03,
+       "y": 0,
+       "width": 62.36,
+       "height": 62.36,
+       "text": "https://shop.example/r/{{receipt.number}}",
+       "margin": 0
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 0,
+       "y": 72.28,
+       "width": 198.43,
+       "text": "Vielen Dank für Ihren Besuch!",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 9,
+       "bold": true,
+       "alignment": "center"
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 0,
+       "y": 87.87,
+       "width": 198.43,
+       "text": "Wir freuen uns auf ein Wiedersehen.",
+       "fontFamily": "Roboto Mono",
+       "fontSize": 7,
+       "alignment": "center"
+      }
+     ],
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "shop": {
+    "name": "Eck-Café",
+    "street": "Marktplatz 3",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "vatId": "DE123456789"
+   },
+   "receipt": {
+    "number": "004711",
+    "date": "2027-01-14T14:35",
+    "total": 17.3,
+    "vat": 2.76,
+    "payment": "Karte"
+   },
+   "items": [
+    {
+     "quantity": 2,
+     "name": "Cappuccino",
+     "amount": 7.6
+    },
+    {
+     "quantity": 1,
+     "name": "Apfelkuchen",
+     "amount": 4.2
+    },
+    {
+     "quantity": 1,
+     "name": "Brötchen, Käse",
+     "amount": 3.9
+    },
+    {
+     "quantity": 1,
+     "name": "Mineralwasser",
+     "amount": 1.6
+    }
+   ]
+  }
+ }
+}

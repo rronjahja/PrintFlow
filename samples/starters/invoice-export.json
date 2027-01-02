@@ -1,0 +1,17 @@
+{
+ "group": "Invoices",
+ "order": 14,
+ "documentType": "INVOICE",
+ "en": {
+  "name": "Commercial invoice",
+  "description": "Export invoice with nested shipments and customs data",
+  "layoutFile": "invoice.layout.json",
+  "dataFile": "invoice.data.json"
+ },
+ "de": {
+  "name": "Handelsrechnung, englisch",
+  "description": "Für den Export, mit Sendungen und Zolldaten",
+  "layoutFile": "invoice.layout.json",
+  "dataFile": "invoice.data.json"
+ }
+}

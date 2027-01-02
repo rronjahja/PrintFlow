@@ -1,0 +1,583 @@
+{
+ "group": "Cards",
+ "order": 50,
+ "documentType": "CERTIFICATE",
+ "en": {
+  "name": "Certificate",
+  "description": "Landscape with frame, seal and signatures",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "landscape",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#1e3a5f",
+     "accent": "#b8862b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#fbf8f1"
+    }
+   },
+   "metadata": {
+    "title": "Certificate"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Frame",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 841.89,
+     "height": 595.28,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 841.89,
+       "height": 595.28,
+       "fill": "@surface"
+      },
+      {
+       "id": "rectangle2",
+       "type": "RECTANGLE",
+       "x": 28.35,
+       "y": 28.35,
+       "width": 785.2,
+       "height": 538.58,
+       "borderWidth": 2.5,
+       "borderColor": "@primary"
+      },
+      {
+       "id": "rectangle3",
+       "type": "RECTANGLE",
+       "x": 36.85,
+       "y": 36.85,
+       "width": 768.19,
+       "height": 521.57,
+       "borderWidth": 0.75,
+       "borderColor": "@accent"
+      },
+      {
+       "id": "polygon4",
+       "type": "POLYGON",
+       "x": 28.35,
+       "y": 28.35,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon5",
+       "type": "POLYGON",
+       "x": 768.19,
+       "y": 28.35,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon6",
+       "type": "POLYGON",
+       "x": 28.35,
+       "y": 521.57,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon7",
+       "type": "POLYGON",
+       "x": 768.19,
+       "y": 521.57,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      }
+     ],
+     "locked": true
+    },
+    {
+     "id": "B",
+     "name": "Text",
+     "type": "FREE_SECTION",
+     "x": 85.04,
+     "y": 73.7,
+     "width": 671.81,
+     "height": 340.16,
+     "elements": [
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 313.23,
+       "y": 0,
+       "width": 45.35,
+       "height": 45.35,
+       "icon": "award",
+       "color": "@accent",
+       "thickness": 1.3
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 56.69,
+       "width": 671.81,
+       "text": "Certificate",
+       "fontFamily": "Playfair Display",
+       "fontSize": 46,
+       "bold": true,
+       "color": "@primary",
+       "alignment": "center"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 116.22,
+       "width": 671.81,
+       "text": "OF ACHIEVEMENT",
+       "fontFamily": "Lato",
+       "fontSize": 11,
+       "color": "@accent",
+       "letterSpacing": 4,
+       "alignment": "center"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 153.07,
+       "width": 671.81,
+       "text": "This certificate is presented to",
+       "fontFamily": "Lato",
+       "fontSize": 12,
+       "color": "@muted",
+       "alignment": "center"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 172.91,
+       "width": 671.81,
+       "binding": "participant.name",
+       "fontFamily": "Great Vibes",
+       "fontSize": 46,
+       "color": "@primary",
+       "alignment": "center"
+      },
+      {
+       "id": "line13",
+       "type": "LINE",
+       "x": 178.58,
+       "y": 235.28,
+       "width": 314.65,
+       "height": 1,
+       "thickness": 1,
+       "color": "@accent"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 66.61,
+       "y": 249.45,
+       "width": 538.58,
+       "text": "for successfully completing the course “{{course.title}}” from {{course.from | date_long}} to {{course.to | date_long}} with {{course.hours}} hours of training.",
+       "fontFamily": "Lato",
+       "fontSize": 13,
+       "lineHeight": 1.5,
+       "alignment": "center",
+       "overflow": "wrap"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Signatures",
+     "type": "FREE_SECTION",
+     "x": 85.04,
+     "y": 425.2,
+     "width": 671.81,
+     "height": 107.72,
+     "elements": [
+      {
+       "id": "signature15",
+       "type": "SIGNATURE",
+       "x": 42.52,
+       "y": 28.35,
+       "width": 198.43,
+       "height": 45.35,
+       "label": "{{course.trainer}}",
+       "fontFamily": "Lato",
+       "fontSize": 9,
+       "color": "@primary"
+      },
+      {
+       "id": "signature16",
+       "type": "SIGNATURE",
+       "x": 430.87,
+       "y": 28.35,
+       "width": 198.43,
+       "height": 45.35,
+       "label": "{{course.place}}, {{course.to | date}}",
+       "fontFamily": "Lato",
+       "fontSize": 9,
+       "color": "@primary"
+      },
+      {
+       "id": "ellipse17",
+       "type": "ELLIPSE",
+       "x": 293.39,
+       "y": 5.67,
+       "width": 85.04,
+       "height": 85.04,
+       "fill": "@accent"
+      },
+      {
+       "id": "ellipse18",
+       "type": "ELLIPSE",
+       "x": 299.06,
+       "y": 11.34,
+       "width": 73.7,
+       "height": 73.7,
+       "borderWidth": 1,
+       "borderColor": "#ffffff"
+      },
+      {
+       "id": "icon19",
+       "type": "ICON",
+       "x": 316.06,
+       "y": 28.35,
+       "width": 39.69,
+       "height": 39.69,
+       "icon": "graduation-cap",
+       "color": "#ffffff",
+       "thickness": 1.3
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "participant": {
+    "name": "Alexandra Winter"
+   },
+   "course": {
+    "title": "Project management in practice",
+    "from": "2027-02-01",
+    "to": "2027-02-05",
+    "hours": 40,
+    "trainer": "Dr. Martin Berger, trainer",
+    "place": "Bristol"
+   }
+  }
+ },
+ "de": {
+  "name": "Urkunde",
+  "description": "Querformat mit Rahmen, Siegel und Unterschriften",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "landscape",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#1e3a5f",
+     "accent": "#b8862b",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#fbf8f1"
+    }
+   },
+   "metadata": {
+    "title": "Urkunde"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Rahmen",
+     "type": "FREE_SECTION",
+     "x": 0,
+     "y": 0,
+     "width": 841.89,
+     "height": 595.28,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 841.89,
+       "height": 595.28,
+       "fill": "@surface"
+      },
+      {
+       "id": "rectangle2",
+       "type": "RECTANGLE",
+       "x": 28.35,
+       "y": 28.35,
+       "width": 785.2,
+       "height": 538.58,
+       "borderWidth": 2.5,
+       "borderColor": "@primary"
+      },
+      {
+       "id": "rectangle3",
+       "type": "RECTANGLE",
+       "x": 36.85,
+       "y": 36.85,
+       "width": 768.19,
+       "height": 521.57,
+       "borderWidth": 0.75,
+       "borderColor": "@accent"
+      },
+      {
+       "id": "polygon4",
+       "type": "POLYGON",
+       "x": 28.35,
+       "y": 28.35,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon5",
+       "type": "POLYGON",
+       "x": 768.19,
+       "y": 28.35,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon6",
+       "type": "POLYGON",
+       "x": 28.35,
+       "y": 521.57,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      },
+      {
+       "id": "polygon7",
+       "type": "POLYGON",
+       "x": 768.19,
+       "y": 521.57,
+       "width": 45.35,
+       "height": 45.35,
+       "sides": 4,
+       "rotation": 0,
+       "fill": "@accent"
+      }
+     ],
+     "locked": true
+    },
+    {
+     "id": "B",
+     "name": "Text",
+     "type": "FREE_SECTION",
+     "x": 85.04,
+     "y": 73.7,
+     "width": 671.81,
+     "height": 340.16,
+     "elements": [
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 313.23,
+       "y": 0,
+       "width": 45.35,
+       "height": 45.35,
+       "icon": "award",
+       "color": "@accent",
+       "thickness": 1.3
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 0,
+       "y": 56.69,
+       "width": 671.81,
+       "text": "Urkunde",
+       "fontFamily": "Playfair Display",
+       "fontSize": 46,
+       "bold": true,
+       "color": "@primary",
+       "alignment": "center"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 116.22,
+       "width": 671.81,
+       "text": "FÜR DIE ERFOLGREICHE TEILNAHME",
+       "fontFamily": "Lato",
+       "fontSize": 11,
+       "color": "@accent",
+       "letterSpacing": 4,
+       "alignment": "center"
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 0,
+       "y": 153.07,
+       "width": 671.81,
+       "text": "Diese Urkunde wird verliehen an",
+       "fontFamily": "Lato",
+       "fontSize": 12,
+       "color": "@muted",
+       "alignment": "center"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 0,
+       "y": 172.91,
+       "width": 671.81,
+       "binding": "participant.name",
+       "fontFamily": "Great Vibes",
+       "fontSize": 46,
+       "color": "@primary",
+       "alignment": "center"
+      },
+      {
+       "id": "line13",
+       "type": "LINE",
+       "x": 178.58,
+       "y": 235.28,
+       "width": 314.65,
+       "height": 1,
+       "thickness": 1,
+       "color": "@accent"
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 66.61,
+       "y": 249.45,
+       "width": 538.58,
+       "text": "für den erfolgreichen Abschluss des Seminars „{{course.title}}“ vom {{course.from | date_long}} bis {{course.to | date_long}} mit {{course.hours}} Unterrichtsstunden.",
+       "fontFamily": "Lato",
+       "fontSize": 13,
+       "lineHeight": 1.5,
+       "alignment": "center",
+       "overflow": "wrap"
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Unterschriften",
+     "type": "FREE_SECTION",
+     "x": 85.04,
+     "y": 425.2,
+     "width": 671.81,
+     "height": 107.72,
+     "elements": [
+      {
+       "id": "signature15",
+       "type": "SIGNATURE",
+       "x": 42.52,
+       "y": 28.35,
+       "width": 198.43,
+       "height": 45.35,
+       "label": "{{course.trainer}}",
+       "fontFamily": "Lato",
+       "fontSize": 9,
+       "color": "@primary"
+      },
+      {
+       "id": "signature16",
+       "type": "SIGNATURE",
+       "x": 430.87,
+       "y": 28.35,
+       "width": 198.43,
+       "height": 45.35,
+       "label": "{{course.place}}, {{course.to | date}}",
+       "fontFamily": "Lato",
+       "fontSize": 9,
+       "color": "@primary"
+      },
+      {
+       "id": "ellipse17",
+       "type": "ELLIPSE",
+       "x": 293.39,
+       "y": 5.67,
+       "width": 85.04,
+       "height": 85.04,
+       "fill": "@accent"
+      },
+      {
+       "id": "ellipse18",
+       "type": "ELLIPSE",
+       "x": 299.06,
+       "y": 11.34,
+       "width": 73.7,
+       "height": 73.7,
+       "borderWidth": 1,
+       "borderColor": "#ffffff"
+      },
+      {
+       "id": "icon19",
+       "type": "ICON",
+       "x": 316.06,
+       "y": 28.35,
+       "width": 39.69,
+       "height": 39.69,
+       "icon": "graduation-cap",
+       "color": "#ffffff",
+       "thickness": 1.3
+      }
+     ]
+    }
+   ]
+  },
+  "data": {
+   "participant": {
+    "name": "Alexandra Winter"
+   },
+   "course": {
+    "title": "Projektmanagement in der Praxis",
+    "from": "2027-02-01",
+    "to": "2027-02-05",
+    "hours": 40,
+    "trainer": "Dr. Martin Berger, Seminarleitung",
+    "place": "Stuttgart"
+   }
+  }
+ }
+}

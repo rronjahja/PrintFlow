@@ -1,0 +1,17 @@
+{
+ "group": "Logistics",
+ "order": 30,
+ "documentType": "PURCHASE_ORDER",
+ "en": {
+  "name": "Purchase order",
+  "description": "Supplier, billing and shipping address, approvals",
+  "layoutFile": "purchase-order.layout.json",
+  "dataFile": "purchase-order.data.json"
+ },
+ "de": {
+  "name": "Bestellung, englisch",
+  "description": "Lieferant, Rechnungs- und Lieferadresse, Freigaben",
+  "layoutFile": "purchase-order.layout.json",
+  "dataFile": "purchase-order.data.json"
+ }
+}

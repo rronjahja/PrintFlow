@@ -4,13 +4,13 @@
     "name": "Meridian Steel & Alloys Ltd.",
     "tagline": "Trusted metals since 1971",
     "legal": "Meridian Steel & Alloys Ltd. · Company No. 03427781 · VAT GB 654 321 09 · Manchester, UK",
-    "logoUrl": "https://dummyimage.com/300x100/0d5c63/ffffff.png&text=MERIDIAN",
+    "logoUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABkCAMAAAAL3/3yAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAbUExURQ1cY+Ps7f7+/o+zt1mPlPX4+LHKzJ6+wD59gnFZC84AAAAHdElNRQfrAQEWGjclsI8iAAADCUlEQVR42u2Z2Y6EIBBFBarQ///iSStLAYUKyTSZzD1PNtCAhx23DQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAYYy11ro2nD7hVqSpoCaGjd+pzllJ90noqK2ELcP8GWaU2noZ4mznBX5NFnfCh2RdL0dVDp101rimsFJWUU4/4fdllY21pY41Lkv0hXtZ1rLuNbCHVF6prUy5QFbVgNvG07KSrSdZ1u43sjgm0morRsIKWdXcsBc1HZMVO8OzrGSrlUWtUZlPru4KWWVxR9ms2pSixJBXRLbP25ESxpC2gGyXtdrm0blEll6nIVmpP/h7WVta62KpTfSVkb9xGPUskSVn0jwGBmWF4cvPsuJA93q0v7Ix9QwhhjOtlGVJCRuVdYi/3csKfYvVaAoGXP03IYuXykot6Oy0rLA7Ol7I2kQT1dE+Fl73eblQmJWyUon8HVk+L3Z1dHJUz1pXQhZDeMEOXu7jzwoa38iS9Nb8gWEYXtMr0Xn0UdW1QkLOrbtAlqjU9UhzstzrCT4WZJRozqNMnrpywrgC0ZqzYe7v4aw6Jev91uFOFon3r1zEhKEgPtYcpGNrUph0JmRR3Pc/bEqfZBW9ia3cBJpzxqK0TzNrZMV5goOLVpYROPnvmu5xR5uzWlnlPOUrjywHgLV+zRXN9eDjz1ZWfzUs6R+kteuWdjUMF1n+wvTyjGfqJbLytv2szLQsX8Z1ZR22fvEQrXVW5RBJYofz/cu/dLo127ysziVVdwff7jJ2VZYytGmlrLQZpVFZfGKrVJNnQ1ZlXfvcMp99pSwn6z8iS3YJVuPe3zo43VVYf8t8/EJZxfO4rPqGeu4+qy3rEFqrWLNQFoly7/dZ6t3KwcWrTN2Uis1X1SJOkXXwOlkfQyY/jsoKb8rHW1nKHfzYuShN8os/hc3IKr/1PcnSvpqR1arDfZfu78oKr9U7Gxaq1O+G4tpGsKc2aDue/7uySMzbM1+kWZQqSLkqo9R8URYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+XH3AJG62hK0HcAAAAAElFTkSuQmCC",
     "street": "Unit 7, Trafford Park",
     "city": "M17 1WA Manchester",
     "country": "United Kingdom"
   },
   "consignee": {
-    "name": "Nordwind Plant II — Goods In",
+    "name": "Nordwind Plant II, Goods In",
     "street": "Industriering 40, Gate 3",
     "city": "21129 Hamburg",
     "country": "Germany"
@@ -22,7 +22,7 @@
   "shipment": {
     "carrier": "DB Schenker",
     "tracking": "SCHK 7741 9920 03",
-    "method": "Road freight — pallet",
+    "method": "Road freight, pallet",
     "trackUrl": "https://track.dbschenker.example/DN-2026-118034",
     "date": "2026-07-09"
   },
@@ -31,7 +31,7 @@
     {
       "pos": 1,
       "sku": "STL-4130-08",
-      "description": "Alloy steel plate 4130, 8 mm — cold rolled",
+      "description": "Alloy steel plate 4130, 8 mm, cold rolled",
       "ordered": 40,
       "delivered": 40,
       "backordered": 0,

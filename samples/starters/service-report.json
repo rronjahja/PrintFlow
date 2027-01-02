@@ -1,0 +1,1083 @@
+{
+ "group": "Letters",
+ "order": 41,
+ "documentType": "REPORT",
+ "en": {
+  "name": "Service report",
+  "description": "Work done, material, result and signatures",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#1d4ed8",
+     "accent": "#f97316",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Service report"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Header",
+     "type": "HEADER",
+     "x": 42.52,
+     "y": 34.02,
+     "width": 510.24,
+     "height": 62.36,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 39.69,
+       "height": 39.69,
+       "fill": "@primary",
+       "cornerRadius": 19.84
+      },
+      {
+       "id": "icon2",
+       "type": "ICON",
+       "x": 9.92,
+       "y": 9.92,
+       "width": 19.84,
+       "height": 19.84,
+       "icon": "wrench",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 51.02,
+       "y": 0.57,
+       "width": 283.46,
+       "text": "Service report",
+       "fontFamily": "Open Sans",
+       "fontSize": 17,
+       "bold": true
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 51.02,
+       "y": 24.38,
+       "width": 283.46,
+       "binding": "seller.name",
+       "fontFamily": "Open Sans",
+       "fontSize": 9,
+       "color": "@muted"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 2.83,
+       "width": 198.43,
+       "text": "No. {{report.number}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "alignment": "right"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 21.26,
+       "width": 198.43,
+       "binding": "report.date",
+       "fontFamily": "Open Sans",
+       "fontSize": 9,
+       "color": "@muted",
+       "format": "date_long",
+       "alignment": "right"
+      },
+      {
+       "id": "line7",
+       "type": "LINE",
+       "x": 0,
+       "y": 53.86,
+       "width": 510.24,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@primary"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Customer and system",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 107.72,
+     "width": 510.24,
+     "height": 119.06,
+     "elements": [
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "building",
+       "color": "@primary"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 198.43,
+       "text": "Customer",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 25.51,
+       "width": 232.44,
+       "text": "{{customer.name}}\n{{customer.street}}\n{{customer.zip}} {{customer.city}}\n{{customer.contactName}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 10,
+       "lineHeight": 1.5
+      },
+      {
+       "id": "icon11",
+       "type": "ICON",
+       "x": 269.29,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "cog",
+       "color": "@primary"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 290.55,
+       "y": 2.27,
+       "width": 198.43,
+       "text": "System",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 25.51,
+       "width": 240.94,
+       "label": "Type",
+       "binding": "system.type",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 41.39,
+       "width": 240.94,
+       "label": "Serial no.",
+       "binding": "system.serial",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 57.26,
+       "width": 240.94,
+       "label": "Operating hours",
+       "binding": "system.hours",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "format": "number",
+       "decimals": 0
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 73.13,
+       "width": 240.94,
+       "label": "Next service",
+       "binding": "system.nextService",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "format": "date"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Work done",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 238.11,
+     "width": 510.24,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "icon17",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "clipboard-check",
+       "color": "@primary"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 283.46,
+       "text": "Work done",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 25.51,
+       "width": 510.24,
+       "binding": "report.work",
+       "fontFamily": "Open Sans",
+       "fontSize": 10,
+       "lineHeight": 1.5,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Heading parts",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 351.5,
+     "width": 510.24,
+     "height": 19.84,
+     "elements": [
+      {
+       "id": "icon20",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "package",
+       "color": "@primary"
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 283.46,
+       "text": "Time and material",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Time and material",
+     "type": "TABLE",
+     "x": 42.52,
+     "y": 374.17,
+     "width": 510.24,
+     "height": 113.4,
+     "binding": "parts",
+     "grow": true,
+     "continueY": 113.39,
+     "rowHeight": 22.68,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Open Sans",
+      "fontSize": 9,
+      "headerFill": "@primary",
+      "headerColor": "#ffffff",
+      "stripe": "@surface",
+      "lines": "none",
+      "valign": "middle",
+      "padding": 6
+     },
+     "columns": [
+      {
+       "label": "Item",
+       "binding": "name",
+       "width": 311.81
+      },
+      {
+       "label": "Quantity",
+       "binding": "quantity",
+       "width": 99.21,
+       "format": "number",
+       "decimals": 1,
+       "align": "right"
+      },
+      {
+       "label": "Unit",
+       "binding": "unit",
+       "width": 99.21
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Result",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 498.91,
+     "width": 510.24,
+     "height": 68.03,
+     "elements": [
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 39.69,
+       "text": "System tested and ready for operation",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#14532d",
+       "fill": "#dcfce7",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 5.67,
+       "visibleIf": "report.ok"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 39.69,
+       "text": "Further work is necessary",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#7f1d1d",
+       "fill": "#fee2e2",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 5.67,
+       "visibleIf": "!report.ok"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Signatures",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 589.62,
+     "width": 510.24,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "signature24",
+       "type": "SIGNATURE",
+       "x": 0,
+       "y": 17.01,
+       "width": 226.77,
+       "height": 51.02,
+       "label": "Technician: {{report.technician}}",
+       "fontFamily": "Open Sans"
+      },
+      {
+       "id": "signature25",
+       "type": "SIGNATURE",
+       "x": 283.46,
+       "y": 17.01,
+       "width": 226.77,
+       "height": 51.02,
+       "label": "Customer",
+       "fontFamily": "Open Sans"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "H",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 793.7,
+     "width": 510.24,
+     "height": 22.68,
+     "elements": [
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 396.85,
+       "text": "{{seller.name}} · {{seller.phone}} · {{seller.email}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 0,
+       "width": 113.39,
+       "text": "Page {{page}} of {{pages}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "customer": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "system": {
+    "type": "Packaging line VL-300",
+    "serial": "VL300-22-0187",
+    "hours": 12840,
+    "nextService": "2027-07-15"
+   },
+   "report": {
+    "number": "SB-2027-019",
+    "date": "2027-01-14",
+    "technician": "Jonas Weber",
+    "ok": true,
+    "work": "Annual maintenance carried out. Drive belt and two bearings replaced, all safety switches tested, lubrication renewed. Test run of 30 minutes without findings."
+   },
+   "parts": [
+    {
+     "name": "Working time technician",
+     "quantity": 4.5,
+     "unit": "hours"
+    },
+    {
+     "name": "Travel",
+     "quantity": 86,
+     "unit": "km"
+    },
+    {
+     "name": "Drive belt HTD 8M-1200",
+     "quantity": 1,
+     "unit": "piece"
+    },
+    {
+     "name": "Ball bearing 6205",
+     "quantity": 2,
+     "unit": "pieces"
+    }
+   ]
+  }
+ },
+ "de": {
+  "name": "Servicebericht",
+  "description": "Arbeiten, Material, Ergebnis und Unterschriften",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#1d4ed8",
+     "accent": "#f97316",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Servicebericht"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Kopf",
+     "type": "HEADER",
+     "x": 42.52,
+     "y": 34.02,
+     "width": 510.24,
+     "height": 62.36,
+     "elements": [
+      {
+       "id": "rectangle1",
+       "type": "RECTANGLE",
+       "x": 0,
+       "y": 0,
+       "width": 39.69,
+       "height": 39.69,
+       "fill": "@primary",
+       "cornerRadius": 19.84
+      },
+      {
+       "id": "icon2",
+       "type": "ICON",
+       "x": 9.92,
+       "y": 9.92,
+       "width": 19.84,
+       "height": 19.84,
+       "icon": "wrench",
+       "color": "#ffffff"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 51.02,
+       "y": 0.57,
+       "width": 283.46,
+       "text": "Servicebericht",
+       "fontFamily": "Open Sans",
+       "fontSize": 17,
+       "bold": true
+      },
+      {
+       "id": "text4",
+       "type": "TEXT",
+       "x": 51.02,
+       "y": 24.38,
+       "width": 283.46,
+       "binding": "seller.name",
+       "fontFamily": "Open Sans",
+       "fontSize": 9,
+       "color": "@muted"
+      },
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 2.83,
+       "width": 198.43,
+       "text": "Nr. {{report.number}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "alignment": "right"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 21.26,
+       "width": 198.43,
+       "binding": "report.date",
+       "fontFamily": "Open Sans",
+       "fontSize": 9,
+       "color": "@muted",
+       "format": "date_long",
+       "alignment": "right"
+      },
+      {
+       "id": "line7",
+       "type": "LINE",
+       "x": 0,
+       "y": 53.86,
+       "width": 510.24,
+       "height": 1,
+       "thickness": 1.5,
+       "color": "@primary"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Kunde und Anlage",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 107.72,
+     "width": 510.24,
+     "height": 119.06,
+     "elements": [
+      {
+       "id": "icon8",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "building",
+       "color": "@primary"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 198.43,
+       "text": "Kunde",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 0,
+       "y": 25.51,
+       "width": 232.44,
+       "text": "{{customer.name}}\n{{customer.street}}\n{{customer.zip}} {{customer.city}}\n{{customer.contactName}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 10,
+       "lineHeight": 1.5
+      },
+      {
+       "id": "icon11",
+       "type": "ICON",
+       "x": 269.29,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "cog",
+       "color": "@primary"
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 290.55,
+       "y": 2.27,
+       "width": 198.43,
+       "text": "Anlage",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 25.51,
+       "width": 240.94,
+       "label": "Typ",
+       "binding": "system.type",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text14",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 41.39,
+       "width": 240.94,
+       "label": "Seriennummer",
+       "binding": "system.serial",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 57.26,
+       "width": 240.94,
+       "label": "Betriebsstunden",
+       "binding": "system.hours",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "format": "number",
+       "decimals": 0
+      },
+      {
+       "id": "text16",
+       "type": "TEXT",
+       "x": 269.29,
+       "y": 73.13,
+       "width": 240.94,
+       "label": "Nächste Wartung",
+       "binding": "system.nextService",
+       "fontFamily": "Open Sans",
+       "fontSize": 9.5,
+       "format": "date"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Durchgeführte Arbeiten",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 238.11,
+     "width": 510.24,
+     "height": 102.05,
+     "elements": [
+      {
+       "id": "icon17",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "clipboard-check",
+       "color": "@primary"
+      },
+      {
+       "id": "text18",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 283.46,
+       "text": "Durchgeführte Arbeiten",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 25.51,
+       "width": 510.24,
+       "binding": "report.work",
+       "fontFamily": "Open Sans",
+       "fontSize": 10,
+       "lineHeight": 1.5,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Überschrift Material",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 351.5,
+     "width": 510.24,
+     "height": 19.84,
+     "elements": [
+      {
+       "id": "icon20",
+       "type": "ICON",
+       "x": 0,
+       "y": 0.28,
+       "width": 14.17,
+       "height": 14.17,
+       "icon": "package",
+       "color": "@primary"
+      },
+      {
+       "id": "text21",
+       "type": "TEXT",
+       "x": 21.26,
+       "y": 2.27,
+       "width": 283.46,
+       "text": "Zeit und Material",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "@primary"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Zeit und Material",
+     "type": "TABLE",
+     "x": 42.52,
+     "y": 374.17,
+     "width": 510.24,
+     "height": 113.4,
+     "binding": "parts",
+     "grow": true,
+     "continueY": 113.39,
+     "rowHeight": 22.68,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Open Sans",
+      "fontSize": 9,
+      "headerFill": "@primary",
+      "headerColor": "#ffffff",
+      "stripe": "@surface",
+      "lines": "none",
+      "valign": "middle",
+      "padding": 6
+     },
+     "columns": [
+      {
+       "label": "Position",
+       "binding": "name",
+       "width": 311.81
+      },
+      {
+       "label": "Menge",
+       "binding": "quantity",
+       "width": 99.21,
+       "format": "number",
+       "decimals": 1,
+       "align": "right"
+      },
+      {
+       "label": "Einheit",
+       "binding": "unit",
+       "width": 99.21
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Ergebnis",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 498.91,
+     "width": 510.24,
+     "height": 68.03,
+     "elements": [
+      {
+       "id": "text22",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 39.69,
+       "text": "Anlage geprüft und betriebsbereit",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#14532d",
+       "fill": "#dcfce7",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 5.67,
+       "visibleIf": "report.ok"
+      },
+      {
+       "id": "text23",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 510.24,
+       "height": 39.69,
+       "text": "Weitere Arbeiten sind notwendig",
+       "fontFamily": "Open Sans",
+       "fontSize": 11,
+       "bold": true,
+       "color": "#7f1d1d",
+       "fill": "#fee2e2",
+       "alignment": "center",
+       "valign": "middle",
+       "cornerRadius": 5.67,
+       "visibleIf": "!report.ok"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Unterschriften",
+     "type": "FREE_SECTION",
+     "x": 42.52,
+     "y": 589.62,
+     "width": 510.24,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "signature24",
+       "type": "SIGNATURE",
+       "x": 0,
+       "y": 17.01,
+       "width": 226.77,
+       "height": 51.02,
+       "label": "Techniker: {{report.technician}}",
+       "fontFamily": "Open Sans"
+      },
+      {
+       "id": "signature25",
+       "type": "SIGNATURE",
+       "x": 283.46,
+       "y": 17.01,
+       "width": 226.77,
+       "height": 51.02,
+       "label": "Kunde",
+       "fontFamily": "Open Sans"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "H",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 42.52,
+     "y": 793.7,
+     "width": 510.24,
+     "height": 22.68,
+     "elements": [
+      {
+       "id": "text26",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 396.85,
+       "text": "{{seller.name}} · {{seller.phone}} · {{seller.email}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text27",
+       "type": "TEXT",
+       "x": 396.85,
+       "y": 0,
+       "width": 113.39,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontFamily": "Open Sans",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "customer": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "system": {
+    "type": "Verpackungslinie VL-300",
+    "serial": "VL300-22-0187",
+    "hours": 12840,
+    "nextService": "2027-07-15"
+   },
+   "report": {
+    "number": "SB-2027-019",
+    "date": "2027-01-14",
+    "technician": "Jonas Weber",
+    "ok": true,
+    "work": "Jährliche Wartung durchgeführt. Antriebsriemen und zwei Lager ersetzt, alle Sicherheitsschalter geprüft, Schmierung erneuert. Probelauf über 30 Minuten ohne Beanstandung."
+   },
+   "parts": [
+    {
+     "name": "Arbeitszeit Techniker",
+     "quantity": 4.5,
+     "unit": "Stunden"
+    },
+    {
+     "name": "Anfahrt",
+     "quantity": 86,
+     "unit": "km"
+    },
+    {
+     "name": "Antriebsriemen HTD 8M-1200",
+     "quantity": 1,
+     "unit": "Stück"
+    },
+    {
+     "name": "Kugellager 6205",
+     "quantity": 2,
+     "unit": "Stück"
+    }
+   ]
+  }
+ }
+}

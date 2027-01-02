@@ -1,0 +1,963 @@
+{
+ "group": "Sales",
+ "order": 20,
+ "documentType": "QUOTATION",
+ "fileNamePattern": "quotation-{offer.number}.pdf",
+ "en": {
+  "name": "Quotation",
+  "description": "With conditions and signature lines to place the order",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#2c3e50",
+     "accent": "#c08a3e",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Quotation"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Header",
+     "type": "HEADER",
+     "x": 56.69,
+     "y": 39.69,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontFamily": "Lora",
+       "fontSize": 18,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 23.81,
+       "width": 311.81,
+       "text": "{{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontFamily": "Lato",
+       "fontSize": 8.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 1.42,
+       "width": 170.08,
+       "text": "{{seller.phone}}\n{{seller.email}}",
+       "fontFamily": "Lato",
+       "fontSize": 8.5,
+       "color": "@muted",
+       "alignment": "right",
+       "lineHeight": 1.5
+      },
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 51.02,
+       "width": 481.89,
+       "height": 1,
+       "thickness": 2,
+       "color": "@accent"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Title",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 130.39,
+     "width": 481.89,
+     "height": 119.06,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 283.46,
+       "text": "Quotation",
+       "fontFamily": "Lora",
+       "fontSize": 30,
+       "color": "@text"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 42.52,
+       "width": 283.46,
+       "text": "No. {{offer.number}} of {{offer.date | date_long}}",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "color": "@muted"
+      },
+      {
+       "id": "rectangle7",
+       "type": "RECTANGLE",
+       "x": 317.48,
+       "y": 0,
+       "width": 164.41,
+       "height": 96.38,
+       "fill": "@surface",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 11.34,
+       "width": 136.06,
+       "text": "Prepared for",
+       "fontFamily": "Lato",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 25.51,
+       "width": 141.73,
+       "binding": "buyer.name",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "bold": true
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 41.1,
+       "width": 136.06,
+       "binding": "buyer.contactName",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 55.28,
+       "width": 136.06,
+       "binding": "buyer.street",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 69.45,
+       "width": 136.06,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Introduction",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 260.79,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "text": "{{buyer.salutation}},\n\nthank you for your enquiry. We are pleased to offer you the following. Our prices are valid until {{offer.validUntil | date_long}}.",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Services",
+     "type": "TABLE",
+     "x": 56.69,
+     "y": 345.83,
+     "width": 481.89,
+     "height": 153.06,
+     "binding": "items",
+     "grow": true,
+     "continueY": 130.39,
+     "rowHeight": 25.51,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Lato",
+      "fontSize": 9.5,
+      "headerLineWidth": 1,
+      "headerLineColor": "@accent",
+      "stripe": "@surface",
+      "lines": "none",
+      "valign": "middle",
+      "padding": 6,
+      "totalFill": "@primary",
+      "totalColor": "#ffffff",
+      "totalLabel": "Net total"
+     },
+     "columns": [
+      {
+       "label": "Service",
+       "binding": "description",
+       "width": 255.12
+      },
+      {
+       "label": "Qty",
+       "binding": "quantity",
+       "width": 51.02,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "",
+       "binding": "unitLabel",
+       "width": 39.69
+      },
+      {
+       "label": "Unit price",
+       "binding": "unitPrice",
+       "width": 68.03,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Amount",
+       "binding": "amount",
+       "width": 68.03,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Conditions",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 515.9,
+     "width": 481.89,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "callout14",
+       "type": "CALLOUT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "height": 62.36,
+       "text": "Delivery within three weeks after receipt of order. {{payment.terms}} All prices are net plus statutory VAT.",
+       "fill": "@surface",
+       "accentColor": "@accent",
+       "fontFamily": "Lato",
+       "fontSize": 9.5,
+       "padding": 10,
+       "cornerRadius": 3
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Order",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 617.95,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "text": "We accept this quotation and place the order:",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "signature16",
+       "type": "SIGNATURE",
+       "x": 0,
+       "y": 22.68,
+       "width": 212.6,
+       "height": 45.35,
+       "label": "Place, date",
+       "fontFamily": "Lato"
+      },
+      {
+       "id": "signature17",
+       "type": "SIGNATURE",
+       "x": 269.29,
+       "y": 22.68,
+       "width": 212.6,
+       "height": 45.35,
+       "label": "Company stamp, signature",
+       "fontFamily": "Lato"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Footer",
+     "type": "FOOTER",
+     "x": 56.69,
+     "y": 782.36,
+     "width": 481.89,
+     "height": 28.35,
+     "elements": [
+      {
+       "id": "line18",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line"
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.37,
+       "width": 368.5,
+       "text": "{{seller.name}} · {{seller.register}} · {{seller.vatId}}",
+       "fontFamily": "Lato",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text20",
+       "type": "TEXT",
+       "x": 368.5,
+       "y": 7.37,
+       "width": 113.39,
+       "text": "Page {{page}} of {{pages}}",
+       "fontFamily": "Lato",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Sample Engineering Ltd.",
+    "street": "12 Harbour Street",
+    "zip": "BS1 4RW",
+    "city": "Bristol",
+    "country": "GB",
+    "phone": "+44 117 496 0100",
+    "email": "office@sample-engineering.example",
+    "web": "www.sample-engineering.example",
+    "contactName": "Laura Bennett",
+    "vatId": "GB123456789",
+    "register": "Company No. 01234567",
+    "ceo": "Laura Bennett"
+   },
+   "buyer": {
+    "name": "Riverside Components Ltd.",
+    "contactName": "Thomas Keller",
+    "salutation": "Dear Mr Keller",
+    "street": "48 Mill Lane",
+    "zip": "LS10 1JQ",
+    "city": "Leeds",
+    "country": "GB",
+    "number": "K-10482",
+    "vatId": "GB987654321",
+    "email": "accounts@riverside.example"
+   },
+   "offer": {
+    "number": "Q-2027-0108",
+    "date": "2027-01-14",
+    "validUntil": "2027-02-28"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Sample Bank",
+    "terms": "Payable within 14 days without deduction."
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Precision shaft, hardened, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Ball bearing 6205, sealed",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Drive unit, 1.5 kW, including mounting kit",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "pcs",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Commissioning on site",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "hrs",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ },
+ "de": {
+  "fileNamePattern": "Angebot-{offer.number}.pdf",
+  "name": "Angebot",
+  "description": "Mit Bedingungen und Unterschriftsfeldern zur Beauftragung",
+  "layout": {
+   "page": {
+    "format": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": 42.52,
+     "right": 42.52,
+     "bottom": 42.52,
+     "left": 42.52
+    }
+   },
+   "theme": {
+    "colors": {
+     "primary": "#2c3e50",
+     "accent": "#c08a3e",
+     "text": "#1b2430",
+     "muted": "#667085",
+     "line": "#d9dee7",
+     "surface": "#f3f6fb"
+    }
+   },
+   "metadata": {
+    "title": "Angebot"
+   },
+   "windows": [
+    {
+     "id": "A",
+     "name": "Kopf",
+     "type": "HEADER",
+     "x": 56.69,
+     "y": 39.69,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text1",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 311.81,
+       "binding": "seller.name",
+       "fontFamily": "Lora",
+       "fontSize": 18,
+       "bold": true,
+       "color": "@primary"
+      },
+      {
+       "id": "text2",
+       "type": "TEXT",
+       "x": 0,
+       "y": 23.81,
+       "width": 311.81,
+       "text": "{{seller.street}} · {{seller.zip}} {{seller.city}}",
+       "fontFamily": "Lato",
+       "fontSize": 8.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text3",
+       "type": "TEXT",
+       "x": 311.81,
+       "y": 1.42,
+       "width": 170.08,
+       "text": "{{seller.phone}}\n{{seller.email}}",
+       "fontFamily": "Lato",
+       "fontSize": 8.5,
+       "color": "@muted",
+       "alignment": "right",
+       "lineHeight": 1.5
+      },
+      {
+       "id": "line4",
+       "type": "LINE",
+       "x": 0,
+       "y": 51.02,
+       "width": 481.89,
+       "height": 1,
+       "thickness": 2,
+       "color": "@accent"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    },
+    {
+     "id": "B",
+     "name": "Titel",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 130.39,
+     "width": 481.89,
+     "height": 119.06,
+     "elements": [
+      {
+       "id": "text5",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 283.46,
+       "text": "Angebot",
+       "fontFamily": "Lora",
+       "fontSize": 30,
+       "color": "@text"
+      },
+      {
+       "id": "text6",
+       "type": "TEXT",
+       "x": 0,
+       "y": 42.52,
+       "width": 283.46,
+       "text": "Nr. {{offer.number}} vom {{offer.date | date_long}}",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "color": "@muted"
+      },
+      {
+       "id": "rectangle7",
+       "type": "RECTANGLE",
+       "x": 317.48,
+       "y": 0,
+       "width": 164.41,
+       "height": 96.38,
+       "fill": "@surface",
+       "cornerRadius": 4.25
+      },
+      {
+       "id": "text8",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 11.34,
+       "width": 136.06,
+       "text": "Erstellt für",
+       "fontFamily": "Lato",
+       "fontSize": 8,
+       "color": "@muted"
+      },
+      {
+       "id": "text9",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 25.51,
+       "width": 141.73,
+       "binding": "buyer.name",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "bold": true
+      },
+      {
+       "id": "text10",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 41.1,
+       "width": 136.06,
+       "binding": "buyer.contactName",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text11",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 55.28,
+       "width": 136.06,
+       "binding": "buyer.street",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "text12",
+       "type": "TEXT",
+       "x": 331.65,
+       "y": 69.45,
+       "width": 136.06,
+       "text": "{{buyer.zip}} {{buyer.city}}",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "C",
+     "name": "Einleitung",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 260.79,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text13",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "text": "{{buyer.salutation}},\n\nvielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen das folgende Angebot. Unsere Preise gelten bis zum {{offer.validUntil | date_long}}.",
+       "fontFamily": "Lato",
+       "fontSize": 10.5,
+       "lineHeight": 1.45,
+       "overflow": "wrap"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "D",
+     "name": "Leistungen",
+     "type": "TABLE",
+     "x": 56.69,
+     "y": 345.83,
+     "width": 481.89,
+     "height": 153.06,
+     "binding": "items",
+     "grow": true,
+     "continueY": 130.39,
+     "rowHeight": 25.51,
+     "repeatHeader": true,
+     "tableStyle": {
+      "fontFamily": "Lato",
+      "fontSize": 9.5,
+      "headerLineWidth": 1,
+      "headerLineColor": "@accent",
+      "stripe": "@surface",
+      "lines": "none",
+      "valign": "middle",
+      "padding": 6,
+      "totalFill": "@primary",
+      "totalColor": "#ffffff",
+      "totalLabel": "Gesamt netto"
+     },
+     "columns": [
+      {
+       "label": "Leistung",
+       "binding": "description",
+       "width": 255.12
+      },
+      {
+       "label": "Menge",
+       "binding": "quantity",
+       "width": 51.02,
+       "format": "number",
+       "decimals": 0,
+       "align": "right"
+      },
+      {
+       "label": "",
+       "binding": "unitLabel",
+       "width": 39.69
+      },
+      {
+       "label": "Einzelpreis",
+       "binding": "unitPrice",
+       "width": 68.03,
+       "format": "currency",
+       "align": "right"
+      },
+      {
+       "label": "Betrag",
+       "binding": "amount",
+       "width": 68.03,
+       "format": "currency",
+       "align": "right",
+       "total": "sum"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "E",
+     "name": "Bedingungen",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 515.9,
+     "width": 481.89,
+     "height": 85.04,
+     "elements": [
+      {
+       "id": "callout14",
+       "type": "CALLOUT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "height": 62.36,
+       "text": "Lieferung innerhalb von drei Wochen nach Auftragseingang. {{payment.terms}} Alle Preise verstehen sich netto zuzüglich der gesetzlichen MwSt.",
+       "fill": "@surface",
+       "accentColor": "@accent",
+       "fontFamily": "Lato",
+       "fontSize": 9.5,
+       "padding": 10,
+       "cornerRadius": 3
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "F",
+     "name": "Auftragserteilung",
+     "type": "FREE_SECTION",
+     "x": 56.69,
+     "y": 617.95,
+     "width": 481.89,
+     "height": 73.7,
+     "elements": [
+      {
+       "id": "text15",
+       "type": "TEXT",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "text": "Wir nehmen dieses Angebot an und erteilen den Auftrag:",
+       "fontFamily": "Lato",
+       "fontSize": 9.5
+      },
+      {
+       "id": "signature16",
+       "type": "SIGNATURE",
+       "x": 0,
+       "y": 22.68,
+       "width": 212.6,
+       "height": 45.35,
+       "label": "Ort, Datum",
+       "fontFamily": "Lato"
+      },
+      {
+       "id": "signature17",
+       "type": "SIGNATURE",
+       "x": 269.29,
+       "y": 22.68,
+       "width": 212.6,
+       "height": 45.35,
+       "label": "Firmenstempel, Unterschrift",
+       "fontFamily": "Lato"
+      }
+     ],
+     "flow": true
+    },
+    {
+     "id": "G",
+     "name": "Fußzeile",
+     "type": "FOOTER",
+     "x": 56.69,
+     "y": 782.36,
+     "width": 481.89,
+     "height": 28.35,
+     "elements": [
+      {
+       "id": "line18",
+       "type": "LINE",
+       "x": 0,
+       "y": 0,
+       "width": 481.89,
+       "height": 1,
+       "thickness": 0.75,
+       "color": "@line"
+      },
+      {
+       "id": "text19",
+       "type": "TEXT",
+       "x": 0,
+       "y": 7.37,
+       "width": 368.5,
+       "text": "{{seller.name}} · {{seller.register}} · {{seller.vatId}}",
+       "fontFamily": "Lato",
+       "fontSize": 7.5,
+       "color": "@muted"
+      },
+      {
+       "id": "text20",
+       "type": "TEXT",
+       "x": 368.5,
+       "y": 7.37,
+       "width": 113.39,
+       "text": "Seite {{page}} von {{pages}}",
+       "fontFamily": "Lato",
+       "fontSize": 7.5,
+       "color": "@muted",
+       "alignment": "right"
+      }
+     ],
+     "repeatOnEveryPage": true,
+     "flow": true
+    }
+   ]
+  },
+  "data": {
+   "seller": {
+    "name": "Muster Maschinenbau GmbH",
+    "street": "Werkstraße 12",
+    "zip": "70565",
+    "city": "Stuttgart",
+    "country": "DE",
+    "phone": "+49 711 5550-100",
+    "email": "info@muster-maschinenbau.example",
+    "web": "www.muster-maschinenbau.example",
+    "contactName": "Laura Brandt",
+    "vatId": "DE123456789",
+    "register": "Amtsgericht Stuttgart, HRB 12345",
+    "ceo": "Laura Brandt"
+   },
+   "buyer": {
+    "name": "Rheinblick Komponenten GmbH",
+    "contactName": "Thomas Keller",
+    "salutation": "Sehr geehrter Herr Keller",
+    "street": "Uferweg 48",
+    "zip": "50668",
+    "city": "Köln",
+    "country": "DE",
+    "number": "K-10482",
+    "vatId": "DE987654321",
+    "email": "buchhaltung@rheinblick.example"
+   },
+   "offer": {
+    "number": "AN-2027-0108",
+    "date": "2027-01-14",
+    "validUntil": "2027-02-28"
+   },
+   "payment": {
+    "iban": "DE02120300000000202051",
+    "bic": "BYLADEM1001",
+    "bank": "Musterbank",
+    "terms": "Zahlbar innerhalb von 14 Tagen ohne Abzug."
+   },
+   "items": [
+    {
+     "pos": 1,
+     "number": "A-2041",
+     "description": "Präzisionswelle, gehärtet, 40 mm",
+     "quantity": 12,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 86.5,
+     "amount": 1038,
+     "taxPercent": 19
+    },
+    {
+     "pos": 2,
+     "number": "A-3310",
+     "description": "Kugellager 6205, abgedichtet",
+     "quantity": 48,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 7.9,
+     "amount": 379.2,
+     "taxPercent": 19
+    },
+    {
+     "pos": 3,
+     "number": "B-0098",
+     "description": "Antriebseinheit 1,5 kW inkl. Montagesatz",
+     "quantity": 2,
+     "unit": "C62",
+     "unitLabel": "Stk.",
+     "unitPrice": 645,
+     "amount": 1290,
+     "taxPercent": 19
+    },
+    {
+     "pos": 4,
+     "number": "S-0001",
+     "description": "Inbetriebnahme vor Ort",
+     "quantity": 6,
+     "unit": "HUR",
+     "unitLabel": "Std.",
+     "unitPrice": 98,
+     "amount": 588,
+     "taxPercent": 19
+    }
+   ],
+   "totals": {
+    "net": 3295.2,
+    "vat": 626.09,
+    "gross": 3921.29
+   }
+  }
+ }
+}

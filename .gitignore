@@ -3,3 +3,10 @@
 .env
 .env.example
 /app/designer/dist/*
+
+/app/designer/dist
+/app/designer/package-lock.json
+**/app/designer/package-lock.json
+
+package-lock.json
+.package-lock.json
